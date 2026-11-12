@@ -9,7 +9,8 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(data.title || 'GymBrogress', {
       body: data.body,
       icon: '/icon-192x192.png',
-      badge: '/icon-192x192.png',
+      // Android shows only the shape of the badge, in white, in the status bar.
+      badge: '/badge-96x96.png',
       // A newer reminder replaces an unread one.
       tag: 'weekly-check-in',
       data: { url: data.url || '/dashboard' },

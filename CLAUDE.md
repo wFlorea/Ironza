@@ -11,7 +11,7 @@ Planned: photo scanning of meals (v1.7), weight goals with a deadline.
 - Tailwind CSS v4 (via @tailwindcss/postcss, no tailwind.config); theme tokens live in `@theme` in `src/app/globals.css`
 - Supabase (auth + DB) via @supabase/ssr — clients in `src/utils/supabase/` (client.ts, server.ts, auth-user.ts;
   admin.ts = service-role client, server-only, for the crons and account deletion)
-- Push reminders via web-push; `public/sw.js` = service worker; `src/app/api/cron/weight-reminder` runs on a Monday Vercel cron
+- Push reminders via web-push; `public/sw.js` = service worker; `public/icon.svg` = source drawing of the app icon (the PNGs and `favicon.ico` are rendered from it); `src/app/api/cron/weight-reminder` runs on a Monday Vercel cron
 - `src/app/api/cron/cleanup` runs on a Sunday Vercel cron and deletes old unused data (see `retention.ts`)
 - Tests: vitest (`*.test.ts` next to the code)
 - Icons: lucide-react

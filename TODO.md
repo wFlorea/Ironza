@@ -25,7 +25,8 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 **2. Before real people use it**
 
 - [ ] Have a lawyer read the Privacy and Terms pages
-- [ ] Replace the Gemini-generated app icons
+- [x] Replace the Gemini-generated app icons (2026-11-12: the Ironza "Iron Bar" icon, dark tile with an orange bar;
+      source drawing in `public/icon.svg`)
 
 **3. Supabase settings (Auth section of the dashboard)**
 
@@ -38,11 +39,15 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 - [x] Remove the permissions logged-out visitors had on four older tables (`routine_templates`, `weekly_plans`,
       `workout_logs`, `workout_sets`) (done on the live database 2026-11-09)
 
-**4. Domain and Google**
+**4. New name and domain: Ironza**
 
-- [ ] DNS for `florea.lol`: add TXT record `_dmarc` = `v=DMARC1; p=none;`, so emails stay out of spam
-- [ ] Google Search Console: verify `gym.florea.lol`, submit `sitemap.xml`, request indexing for
-      `https://gym.florea.lol/welcome`
+- [x] Pick a name: **Ironza** (2026-11-12). Screened: no app on either store, no close trademark in TMview.
+- [ ] Buy `ironza.app` (`ironza.io` is free too, optional)
+- [ ] Optional: have the trademark checked properly before spending money on branding
+- [ ] Then Claude does the move in one go: app name, `site.ts`, manifest, legal pages, `OPERATOR.email`, Supabase
+      redirect URLs and email sender, and a redirect from `gym.florea.lol`
+- [ ] After the move, on the new domain: DMARC record, and Google Search Console (verify, submit `sitemap.xml`,
+      request indexing for `/welcome`). The old `florea.lol` steps are on hold until then.
 
 **5. Reminder test**
 
@@ -110,7 +115,8 @@ password emails a link; the new-password page only takes a password within 30 mi
 - [ ] **Launch fixes:** a weekly cleanup of old unused data (`api/cron/cleanup`, which needs the shared-products
       migration above), a lower limit on the calories a cut suggests, readable colours, keyboard use in dialogs, credits
       in the Terms. Built, not released.
-- [ ] **App icons:** replace the Gemini-generated ones
+- [x] **App icons:** replace the Gemini-generated ones (new icon, Android round icons and a notification badge;
+      not released yet)
 - [ ] **Photo scanning of meals** (v1.7): recognise the food in a photo, with grams you can correct
 - [ ] **Weight goals with a deadline:** reach the goal weight by a date, and the pace follows from it
 
