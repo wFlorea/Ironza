@@ -1,11 +1,23 @@
 # Changelog
 
-Every release of GymBrogress, newest first. The version number lives in `package.json` and shows at the
+Every release of Ironza, newest first. The version number lives in `package.json` and shows at the
 bottom of the Profile page.
 
 - **New features** raise the middle number: v1.1, v1.2, …
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
+
+## v1.7 (2026-11-17)
+
+GymBrogress is now **Ironza**.
+
+- **New name:** the app, its name on your home screen, the reminders and the data export are now called Ironza. Your
+  account, workouts and food log stay as they were, and so does the web address for now. Sets logged without signal
+  before the update are still sent.
+- **New icon:** an orange barbell standing on end, on a dark tile. It shows on your home screen and in notifications,
+  with a version that fits Android's round icons, and it's now on the welcome and sign-in pages and next to the
+  version on the Profile page.
+- **Privacy and Terms:** updated with the new name.
 
 ## v1.6 (2026-11-11)
 

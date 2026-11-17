@@ -1,6 +1,6 @@
 {
-  "name": "gymbrogress",
-  "version": "1.6.0",
+  "name": "ironza",
+  "version": "1.7.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
