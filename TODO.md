@@ -1,6 +1,6 @@
 # TODO
 
-What's next for GymBrogress, most important first. Tick items off as they land; shipped work goes in `CHANGELOG.md`.
+What's next for Ironza, most important first. Tick items off as they land; shipped work goes in `CHANGELOG.md`.
 
 ## When I get home
 
@@ -43,15 +43,77 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 
 - [x] Pick a name: **Ironza** (2026-11-12). Screened: no app on either store, no close trademark in TMview.
 - [ ] Buy `ironza.app` (`ironza.io` is free too, optional)
-- [ ] Optional: have the trademark checked properly before spending money on branding
-- [ ] Then Claude does the move in one go: app name, `site.ts`, manifest, legal pages, `OPERATOR.email`, Supabase
-      redirect URLs and email sender, and a redirect from `gym.florea.lol`
+- [ ] Trademark (homework done 2026-11-12): file the word **IRONZA** at the EU office (EUIPO), which covers Romania
+      too. Classes: 9 (the app), 42 (the web app as an online service), optionally 41 (fitness information).
+      Online fees: €850 for one class, +€50 for the second, +€150 for each one after, so €900 for 9 + 42 and
+      €1,050 with 41. Romania only (OSIM) would be 1,016 lei for one class + 254 lei per extra class.
+  - Plan (2026-11-16): I'll set up an SRL anyway, for the Play Store and to earn money. An SRL counts for the grant:
+    if it's registered in time to apply by 4 December, the SRL gets the grant first, then files the EU mark in its
+    own name (about €225–350 instead of €900). If not, the SRL files later, maybe with the 2027 grant.
+    SRL basics (2026, to confirm with an accountant): 500 lei share capital + about 152 lei ONRC fee, about 3–5
+    working days. The grant form also needs the company's tax number and a bank certificate.
+  - Why an SRL helps with the Play Store: an app that earns money must show the developer's address, phone and
+    email on its store page (EU "trader" rule), so the company's details go there instead of mine. A company
+    account also skips the 12-testers-for-14-days test that new personal accounts need, but it needs a free
+    D-U-N-S number, which can take up to 30 days.
+  - EU grant (SME Fund 2026): pays back 75% of the fees, up to €700. Only for businesses; self-employed counts
+    (a PFA with its certificate), a private person doesn't. It has run every year so far, so maybe again in 2027. Apply by **4 December 2026** (it closes earlier if the
+    money runs out), wait for the yes, and only *then* file the trademark, within 1 month. With it: about €225 for
+    two classes, €350 for three.
+  - Close names: none for IRONZA. The old IRONZ fitness marks have all lapsed; IRONZON (EU, class 9) covers alarms
+    and locks, not apps.
+  - Optional: a trademark lawyer's check before filing
+- [x] App name changed to Ironza everywhere in the code, with the new icon on the welcome, sign-in and Profile
+      pages (v1.7, 2026-11-17). The web address is still `gym.florea.lol`.
+- [ ] Mine, outside the code: rename the GitHub repo to `Ironza` (GitHub → the repo's Settings → Repository name;
+      the old link keeps redirecting), the Vercel project name, the Supabase project name, and the sender name and
+      text of the Supabase Auth emails (Authentication → Emails)
+- [ ] Then Claude does the domain move in one go: `site.ts`, the legal pages, `OPERATOR.email`, Supabase redirect
+      URLs and email sender, and a redirect from `gym.florea.lol`
 - [ ] After the move, on the new domain: DMARC record, and Google Search Console (verify, submit `sitemap.xml`,
       request indexing for `/welcome`). The old `florea.lol` steps are on hold until then.
 
 **5. Reminder test**
 
 - [ ] Try the Monday reminder on Android Chrome, and on an iPhone with the app on the Home Screen
+
+**6. Company (SRL), for the Play Store and earning money**
+
+Looked up 2026-11-16 from accounting guides, not official texts: confirm with an accountant.
+
+- Plan: one general company for all my apps, with a neutral name that isn't tied to one app; each app is its own
+  brand. Start it about 2 months before going on the Play Store with paid features (the D-U-N-S number can take up
+  to 30 days); the costs start the day it exists.
+- Trademarks: one application per app name, all owned by the SRL (EU: €900 each for classes 9 + 42). Register only
+  the names that matter or earn money. The grant pays back at most €700 per company per year, across all of them.
+- Timeline (2026-11-16: aim for the Play Store in about February–March 2027):
+  - [ ] November: buy `ironza.app`, then Claude does the move. Find an accountant and pick the company name.
+  - [ ] Late November / December: set up the SRL and its bank account, then ask for the D-U-N-S number right away.
+        If the SRL is ready before **4 December** (and the 2026 grant still has money), apply for the grant at once.
+  - [ ] December–January: with the grant's yes, file IRONZA at EUIPO in the SRL's name within the month. Without
+        it, wait for the 2027 round (the 2026 one opened on 2 February). Switch the legal pages to the company.
+  - [ ] January: when the D-U-N-S number arrives, open a Play Console account as an organization ($25 once).
+        Claude builds the Android app: a wrapper around the web app (Trusted Web Activity), which needs `ironza.app`.
+  - [ ] February–March: store page, the Data safety and Health apps forms, then launch. Paid features inside the
+        app go through Google Play's billing (Google keeps 15%).
+
+- [ ] Find an accountant first: about 150–500 lei a month for a small SRL with few documents, about 100–170 lei
+      with no activity. Ask for a written offer and what it includes (yearly accounts are often extra).
+- [ ] Set up: check the name (e.g. "Ironza SRL") at ONRC, a registered office (home works with the owner's
+      consent), 500 lei share capital, about 152 lei ONRC fee, 3–5 working days. Online with an electronic
+      signature, or through a firm. Then a business bank account.
+- Taxes:
+  - Micro tax is 1% of revenue (up to €100,000 a year), but only with an employee or a paid administrator at the
+    minimum wage, hired within 90 days. Without one it's 16% of profit, so nothing while there's no profit.
+    Start without the employee.
+  - Below the VAT threshold the SRL doesn't charge VAT, but it needs a special VAT code (art. 317) to work with
+    Google, and pays 21% Romanian VAT on services bought abroad (Vercel, Supabase, the Play Store fee).
+  - Taking money out: dividends, 16% tax in 2026, plus 10% health contribution (CASS) above 6 minimum wages a year.
+- With no income: no tax, but the accountant still files the (zero) declarations and the yearly accounts (by the end
+  of May). Missing them means fines and being marked "inactive". A pause of up to 3 years is possible (suspension at
+  ONRC), but the yearly accounts are still due.
+- No ANAF visits: everything goes online through ANAF's SPV, and the accountant files it.
+- After it exists: the app's legal pages name the company as the operator (`OPERATOR` in `src/lib/legal.ts`).
 
 ## Next release: weekly weigh-in (v1.4)
 
@@ -117,7 +179,7 @@ password emails a link; the new-password page only takes a password within 30 mi
       in the Terms. Built, not released.
 - [x] **App icons:** replace the Gemini-generated ones (new icon, Android round icons and a notification badge;
       not released yet)
-- [ ] **Photo scanning of meals** (v1.7): recognise the food in a photo, with grams you can correct
+- [ ] **Photo scanning of meals** (v1.8): recognise the food in a photo, with grams you can correct
 - [ ] **Weight goals with a deadline:** reach the goal weight by a date, and the pace follows from it
 
 ## Upgrades

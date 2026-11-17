@@ -6,7 +6,7 @@ self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim(
 self.addEventListener('push', (event) => {
   const data = event.data ? event.data.json() : {}
   event.waitUntil(
-    self.registration.showNotification(data.title || 'GymBrogress', {
+    self.registration.showNotification(data.title || 'Ironza', {
       body: data.body,
       icon: '/icon-192x192.png',
       // Android shows only the shape of the badge, in white, in the status bar.

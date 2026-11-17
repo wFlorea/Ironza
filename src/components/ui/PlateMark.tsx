@@ -1,4 +1,4 @@
-/** The app's mark: a weight plate seen from the front. Takes the text colour. */
+/** A weight plate seen from the front, used as a faint background decoration. Takes the text colour. */
 export function PlateMark({ size = 48, className = '' }: { size?: number; className?: string }) {
   return (
     <svg viewBox="0 0 48 48" width={size} height={size} fill="none" stroke="currentColor" aria-hidden className={className}>

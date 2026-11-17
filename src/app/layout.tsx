@@ -20,22 +20,22 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  applicationName: 'GymBrogress',
-  title: { default: 'GymBrogress', template: '%s · GymBrogress' },
+  applicationName: 'Ironza',
+  title: { default: 'Ironza', template: '%s · Ironza' },
   description:
-    'GymBrogress (gym.florea.lol) is a gym tracker: plan your weekly split, log every set with a rest timer, keep your streak and track calories and macros.',
+    'Ironza (gym.florea.lol) is a gym tracker: plan your weekly split, log every set with a rest timer, keep your streak and track calories and macros.',
   // Link previews in chats and on social media.
   openGraph: {
     type: 'website',
-    siteName: 'GymBrogress',
-    images: [{ url: '/icon-512x512.png', width: 512, height: 512, alt: 'GymBrogress' }],
+    siteName: 'Ironza',
+    images: [{ url: '/icon-512x512.png', width: 512, height: 512, alt: 'Ironza' }],
   },
   twitter: { card: 'summary' },
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'GymBrogress',
+    title: 'Ironza',
   },
   icons: {
     icon: [

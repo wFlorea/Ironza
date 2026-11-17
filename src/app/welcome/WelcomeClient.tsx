@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { ChevronLeft } from 'lucide-react'
 import { LegalLinks } from '@/components/LegalPage'
+import { Logo } from '@/components/ui/Logo'
 import { markWelcomeSeen } from '@/lib/welcome'
 import { WelcomePlate } from './WelcomePlate'
 
@@ -34,9 +35,14 @@ export function WelcomeClient() {
 
   return (
     <div className="bg-glow flex h-dvh flex-col overflow-hidden">
-      <h1 className="sr-only">Welcome to GymBrogress</h1>
+      <h1 className="sr-only">Welcome to Ironza</h1>
 
-      <header className="mx-auto flex w-full max-w-md items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+      <header className="relative mx-auto flex w-full max-w-md items-center justify-between px-4 pt-[max(1rem,env(safe-area-inset-top))]">
+        {/* Centred on the page whatever the buttons' widths; the hidden heading already says the name. */}
+        <div aria-hidden className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2">
+          <Logo size={28} className="rounded-[22%]" />
+          <span className="font-display text-lg font-bold">Ironza</span>
+        </div>
         <button
           type="button"
           onClick={() => goTo(index - 1)}

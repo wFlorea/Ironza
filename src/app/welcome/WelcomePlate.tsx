@@ -6,7 +6,7 @@ import { Flame } from 'lucide-react'
 const REST_SECONDS = 90
 const RIM_RADIUS = 105
 // The non-breaking space survives where the circle closes; a normal trailing space would be trimmed.
-const RIM_TEXT = 'GYMBROGRESS • 20 KG • '.repeat(3)
+const RIM_TEXT = 'IRONZA • 20 KG • '.repeat(4)
 const TIMER_RADIUS = 142
 const TIMER_LENGTH = 2 * Math.PI * TIMER_RADIUS
 

@@ -8,7 +8,7 @@ import type { BarcodeLookup, CatalogFood } from '@/lib/types'
 const SEARCH_URL = 'https://search.openfoodfacts.org/search'
 const PRODUCT_URL = 'https://world.openfoodfacts.org/api/v2/product'
 const HEADERS = {
-  'User-Agent': `GymBrogress/${APP_VERSION} (https://github.com/wFlorea/GymBrogress)`,
+  'User-Agent': `Ironza/${APP_VERSION} (https://github.com/wFlorea/Ironza)`,
   Accept: 'application/json',
 }
 const FIELDS = 'code,product_name,product_name_en,brands,nutriments'

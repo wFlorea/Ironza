@@ -6,20 +6,20 @@ import { UNCONFIRMED_SIGNUP_DAYS, WAITING_PRODUCT_DAYS } from '@/lib/retention'
 
 export const metadata = {
   title: 'Privacy Policy',
-  description: 'What GymBrogress keeps about you, why, who else sees it, and how to get it deleted.',
+  description: 'What Ironza keeps about you, why, who else sees it, and how to get it deleted.',
 }
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy">
       <p>
-        GymBrogress is a free gym and food tracker. There are no ads and no analytics, and your data is never sold. This
+        Ironza is a free gym and food tracker. There are no ads and no analytics, and your data is never sold. This
         page explains what the app keeps, why, and what you can do about it.
       </p>
 
       <LegalSection title="Who is responsible for your data">
         <p>
-          {OPERATOR.name}, an individual based in {OPERATOR.country}, runs GymBrogress and is the data controller. For
+          {OPERATOR.name}, an individual based in {OPERATOR.country}, runs Ironza and is the data controller. For
           anything about your data, or to reach me if you can&apos;t sign in, email <ContactEmail />.
         </p>
       </LegalSection>
@@ -147,7 +147,7 @@ export default function PrivacyPage() {
             <strong>checkin_dismissed</strong> hides the weekly check-in after you skip it, for 7 days.
           </li>
           <li>
-            <strong>gymbrogress:set-changes</strong>{' '}
+            <strong>ironza:set-changes</strong>{' '}
             in your browser&apos;s storage holds sets logged without signal until
             they&apos;re sent.
           </li>
@@ -194,7 +194,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Age">
         <p>
-          GymBrogress is for people aged {MIN_AGE} or older. If you believe someone younger has an account, email{' '}
+          Ironza is for people aged {MIN_AGE} or older. If you believe someone younger has an account, email{' '}
           <ContactEmail /> and it will be deleted.
         </p>
       </LegalSection>

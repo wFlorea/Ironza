@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock, Mail, User, type LucideIcon } from 'lucide-react'
 import { LegalLinks } from '@/components/LegalPage'
 import { Alert } from '@/components/ui/Card'
+import { Logo } from '@/components/ui/Logo'
 import { PlateMark } from '@/components/ui/PlateMark'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { MIN_AGE } from '@/lib/body'
@@ -61,8 +62,8 @@ export function LoginForm({
 
       <div className="relative mx-auto flex min-h-dvh w-full flex-col justify-center px-8 py-12 sm:max-w-md">
         <div className="mb-10 text-center">
-          <PlateMark size={56} className="mx-auto text-primary" />
-          <h1 className="mt-4 font-display text-[2rem] font-bold">GymBrogress</h1>
+          <Logo size={64} className="mx-auto rounded-[22%] shadow-lg shadow-primary/20" />
+          <h1 className="mt-4 font-display text-[2rem] font-bold">Ironza</h1>
           <p className="mt-1 text-sm italic text-muted">
             {isForgot
               ? 'Forgot your password? We’ll email you a link to set a new one.'

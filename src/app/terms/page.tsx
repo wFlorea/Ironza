@@ -5,7 +5,7 @@ import { OPERATOR } from '@/lib/legal'
 
 export const metadata = {
   title: 'Terms of Service',
-  description: 'The rules for using GymBrogress, and the limits of what it can tell you.',
+  description: 'The rules for using Ironza, and the limits of what it can tell you.',
 }
 
 export default function TermsPage() {
@@ -13,7 +13,7 @@ export default function TermsPage() {
     <LegalPage title="Terms of Service">
       <LegalSection title="Who runs this">
         <p>
-          GymBrogress is run by {OPERATOR.name}, an individual based in {OPERATOR.country}. Contact: <ContactEmail />. By
+          Ironza is run by {OPERATOR.name}, an individual based in {OPERATOR.country}. Contact: <ContactEmail />. By
           creating an account or using the app, you accept these terms. How your data is handled is explained in the{' '}
           <Link href="/privacy" className={legalLinkStyles}>
             Privacy Policy
@@ -24,7 +24,7 @@ export default function TermsPage() {
 
       <LegalSection title="Not medical advice">
         <p>
-          <strong>GymBrogress is a tracker, not a doctor, dietitian or coach.</strong> Calories, macros, BMI, one-rep maxes,
+          <strong>Ironza is a tracker, not a doctor, dietitian or coach.</strong> Calories, macros, BMI, one-rep maxes,
           weight plans and exercise descriptions are estimates and general information for healthy adults. They may not suit
           you.
         </p>
@@ -74,7 +74,7 @@ export default function TermsPage() {
 
       <LegalSection title="The app itself">
         <p>
-          GymBrogress is free. If that ever changes, you&apos;ll be told first and nothing will be charged without your
+          Ironza is free. If that ever changes, you&apos;ll be told first and nothing will be charged without your
           agreement. The app&apos;s design and code belong to its operator, apart from open-source parts under their own
           licences.
         </p>
@@ -107,7 +107,7 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection title="Credits and licences">
-        <p>GymBrogress is built on open data and open-source software.</p>
+        <p>Ironza is built on open data and open-source software.</p>
         <LegalList>
           <li>
             <strong>Packaged foods:</strong> © Open Food Facts contributors, available under the{' '}

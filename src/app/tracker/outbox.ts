@@ -13,7 +13,9 @@ export type SetChange =
 
 type Result = ActionResult<WorkoutSet | undefined>
 
-const STORAGE_KEY = 'gymbrogress:set-changes'
+const STORAGE_KEY = 'ironza:set-changes'
+/** The key from before the rename to Ironza; changes still waiting under it are picked up once. */
+const OLD_STORAGE_KEY = 'gymbrogress:set-changes'
 const FIRST_RETRY_MS = 2_000
 const MAX_RETRY_MS = 30_000
 
@@ -40,8 +42,12 @@ function load(): SetChange[] {
   if (queue) return queue
   queue = []
   try {
-    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY) ?? '[]')
     if (Array.isArray(saved)) queue = saved.filter(isSetChange)
+    if (localStorage.getItem(OLD_STORAGE_KEY) !== null) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(queue))
+      localStorage.removeItem(OLD_STORAGE_KEY)
+    }
   } catch {
     // Unreadable or blocked storage: start empty.
   }
@@ -67,6 +73,7 @@ export function clearOutbox() {
   load().length = 0
   try {
     localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(OLD_STORAGE_KEY)
   } catch {
     // Blocked storage has nothing to remove.
   }

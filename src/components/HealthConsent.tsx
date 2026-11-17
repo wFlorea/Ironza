@@ -11,7 +11,7 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
         className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
       />
       <span>
-        I agree that GymBrogress keeps my body details (weight, height, age, sex, body fat, activity level and weigh-ins),
+        I agree that Ironza keeps my body details (weight, height, age, sex, body fat, activity level and weigh-ins),
         which can count as health data, to work out my BMI, calories and progress. I can withdraw this any time in Settings.{' '}
         <Link href="/privacy" target="_blank" className="font-semibold text-primary hover:underline">
           Privacy Policy

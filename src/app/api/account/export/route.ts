@@ -49,7 +49,7 @@ export async function GET() {
   return new Response(JSON.stringify(data, null, 2), {
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="gymbrogress-${today}.json"`,
+      'Content-Disposition': `attachment; filename="ironza-${today}.json"`,
       'Cache-Control': 'no-store',
     },
   })

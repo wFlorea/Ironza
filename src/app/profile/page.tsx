@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { BookOpen, PackageCheck, Settings, TrendingUp } from 'lucide-react'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
+import { Logo } from '@/components/ui/Logo'
 import { MenuLink } from '@/components/ui/MenuLink'
 import { Page, SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
@@ -95,7 +96,10 @@ export default async function ProfilePage() {
 
       <SignOutForm />
 
-      <p className="mt-6 text-center text-xs text-muted">GymBrogress {APP_VERSION}</p>
+      <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-muted">
+        <Logo size={16} className="rounded-[22%]" />
+        Ironza {APP_VERSION}
+      </p>
     </Page>
   )
 }

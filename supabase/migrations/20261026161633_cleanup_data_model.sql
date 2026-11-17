@@ -1,4 +1,4 @@
--- GymBrogress: normalize the data model.
+-- Ironza: normalize the data model.
 --
 -- * workout_logs      one row per user per day, with a typed `split` column
 --                     (was JSON / free text in workout_name) and `finished_at`

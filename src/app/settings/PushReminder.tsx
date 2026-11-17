@@ -11,7 +11,7 @@ const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
 type Status = 'loading' | 'install' | 'unsupported' | 'denied' | 'off' | 'on'
 
 const NOTES: Partial<Record<Status, string>> = {
-  install: 'On iPhone, add GymBrogress to your Home Screen first (Share, then Add to Home Screen) and open it from there.',
+  install: 'On iPhone, add Ironza to your Home Screen first (Share, then Add to Home Screen) and open it from there.',
   unsupported: 'This browser can’t show notifications.',
   denied: 'Notifications are blocked for this site. Allow them in your browser settings to get the reminder.',
 }

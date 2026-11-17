@@ -1,8 +1,12 @@
-# GymBrogress
+<p align="center">
+  <img src="public/icon.svg" width="112" height="112" alt="The Ironza app icon: an orange barbell standing on end, on a dark tile">
+</p>
+
+# Ironza
 
 **Just your (above) average gym app.**
 
-GymBrogress is a mobile-first fitness app for people who train on a split. You plan which workout you do on each
+Ironza is a mobile-first fitness app for people who train on a split. You plan which workout you do on each
 day, build a routine for every split, and log your workouts set by set with a rest timer. Streaks, a gym-history
 calendar and per-exercise progress charts show how you're doing over time. It installs on your phone's home screen
 as a PWA and works like a native app.

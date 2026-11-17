@@ -2,8 +2,8 @@ import { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'GymBrogress Tracker',
-    short_name: 'GymBrogress',
+    name: 'Ironza: Gym Tracker',
+    short_name: 'Ironza',
     description: 'Track your gym progress and plan workouts',
     start_url: '/',
     scope: '/',

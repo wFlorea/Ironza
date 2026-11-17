@@ -1,4 +1,4 @@
--- GymBrogress database schema (state after all migrations in supabase/migrations/).
+-- Ironza database schema (state after all migrations in supabase/migrations/).
 -- Every table is private to its owner through RLS.
 
 -- Repeating weekly plan: which split each weekday (0 = Monday … 6 = Sunday) defaults to.

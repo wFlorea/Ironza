@@ -4,7 +4,7 @@ import { WelcomeClient } from './WelcomeClient'
 
 // The page signed-out visitors and search engines land on, so it's the one search results show.
 export const metadata: Metadata = {
-  title: { absolute: 'GymBrogress · Workout and calorie tracker' },
+  title: { absolute: 'Ironza · Workout and calorie tracker' },
   alternates: { canonical: '/welcome' },
 }
 
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 const siteData = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
-  name: 'GymBrogress',
+  name: 'Ironza',
   alternateName: ['Gym Florea', 'gym.florea.lol'],
   url: `${SITE_URL}/`,
 }
