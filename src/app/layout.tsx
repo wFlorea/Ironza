@@ -10,7 +10,7 @@ import { lora } from './fonts'
 const inter = Inter({ subsets: ['latin'] })
 
 export const viewport: Viewport = {
-  themeColor: '#FF4500',
+  themeColor: '#6b5b7b',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,

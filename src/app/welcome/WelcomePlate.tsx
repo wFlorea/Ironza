@@ -47,8 +47,8 @@ export function WelcomePlate({ progress }: { progress: number }) {
     <svg viewBox="-180 -180 360 360" aria-hidden className="h-full w-full max-w-[24rem] overflow-visible">
       <defs>
         <radialGradient id="plate-glow">
-          <stop offset="0%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0.3 }} />
-          <stop offset="100%" style={{ stopColor: 'var(--color-primary)', stopOpacity: 0 }} />
+          <stop offset="0%" style={{ stopColor: 'var(--color-foreground)', stopOpacity: 0.25 }} />
+          <stop offset="100%" style={{ stopColor: 'var(--color-foreground)', stopOpacity: 0 }} />
         </radialGradient>
         <radialGradient id="plate-metal" cx="38%" cy="30%" r="80%">
           <stop offset="0%" style={{ stopColor: 'var(--color-surface-hover)' }} />
@@ -71,7 +71,7 @@ export function WelcomePlate({ progress }: { progress: number }) {
           </textPath>
         </text>
       </g>
-      <circle r="96" className="fill-background/50 stroke-black/60" strokeWidth="2" />
+      <circle r="96" className="fill-black/25 stroke-black/60" strokeWidth="2" />
       <circle r="84" fill="none" className="stroke-white/5" />
       <circle r="62" fill="none" className="stroke-white/5" />
 
@@ -81,8 +81,8 @@ export function WelcomePlate({ progress }: { progress: number }) {
           return (
             <g key={i} transform={`translate(${x} ${y})`}>
               {i === 0 && <circle r="19" fill="none" className="stroke-primary/50" strokeWidth="1.5" />}
-              <circle r="14" className={train ? 'fill-primary' : 'fill-none stroke-border'} strokeWidth="1.5" />
-              <text textAnchor="middle" dy="0.35em" className={`text-[11px] font-bold ${train ? 'fill-white' : 'fill-muted'}`}>
+              <circle r="14" className={train ? 'fill-primary-solid' : 'fill-none stroke-white/40'} strokeWidth="1.5" />
+              <text textAnchor="middle" dy="0.35em" className={`text-[11px] font-bold ${train ? 'fill-on-primary' : 'fill-muted'}`}>
                 {day}
               </text>
             </g>
@@ -92,7 +92,7 @@ export function WelcomePlate({ progress }: { progress: number }) {
       </g>
 
       <g style={shown(1)}>
-        <circle r={TIMER_RADIUS} fill="none" className="stroke-white/5" strokeWidth="8" />
+        <circle r={TIMER_RADIUS} fill="none" className="stroke-black/20" strokeWidth="8" />
         <circle
           r={TIMER_RADIUS}
           fill="none"
@@ -101,7 +101,7 @@ export function WelcomePlate({ progress }: { progress: number }) {
           strokeLinecap="round"
           strokeDasharray={TIMER_LENGTH}
           strokeDashoffset={TIMER_LENGTH * (1 - restLeft / REST_SECONDS)}
-          className="stroke-primary motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
+          className="stroke-primary-solid motion-safe:transition-[stroke-dashoffset] motion-safe:duration-1000 motion-safe:ease-linear"
         />
         <CenterText
           label="Rest"
@@ -125,7 +125,7 @@ export function WelcomePlate({ progress }: { progress: number }) {
               y2={to.y}
               strokeWidth="5"
               strokeLinecap="round"
-              className={recent ? 'stroke-primary' : 'stroke-white'}
+              className={recent ? 'stroke-primary-solid' : 'stroke-white'}
               style={recent ? undefined : { opacity: 0.1 + 0.3 * (i / BARS.length) }}
             />
           )

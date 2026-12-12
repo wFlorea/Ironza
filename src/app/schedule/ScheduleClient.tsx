@@ -84,7 +84,7 @@ export function ScheduleClient({
               setOpenKey(null)
             }}
             className={`rounded-xl py-2 text-xs font-bold transition-colors ${
-              mode === value ? 'bg-primary-solid text-white' : 'text-foreground/60 hover:text-white'
+              mode === value ? 'bg-primary-solid text-on-primary' : 'text-foreground/60 hover:text-white'
             }`}
           >
             {label}
@@ -242,9 +242,9 @@ function DayRow({
     <li
       className={`overflow-hidden rounded-2xl border transition-all ${
         isPast
-          ? 'border-border bg-surface/50 opacity-50'
+          ? 'border-transparent bg-surface/65'
           : isToday
-            ? 'border-primary bg-primary/10'
+            ? 'border-primary bg-surface'
             : isRest
               ? 'border-border bg-surface/70'
               : 'border-primary/30 bg-surface'
@@ -260,18 +260,18 @@ function DayRow({
         <div className="flex min-w-0 items-center gap-3.5">
           <div
             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
-              isRest ? 'bg-surface/80' : 'bg-primary/20'
-            }`}
+              isRest ? 'bg-surface-hover/60' : 'bg-primary/20'
+            } ${isPast ? 'opacity-50' : ''}`}
             aria-hidden
           >
             {getSplitOption(split).emoji}
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-base font-extrabold text-white">{title}</span>
+              <span className={`text-base font-extrabold ${isPast ? 'text-foreground/70' : 'text-white'}`}>{title}</span>
               {detail && <span className="text-xs font-semibold text-muted">{detail}</span>}
               {isToday && (
-                <span className="rounded-full bg-primary-solid px-2 py-0.5 text-[10px] font-black uppercase text-white">Today</span>
+                <span className="rounded-full bg-primary-solid px-2 py-0.5 text-[10px] font-black uppercase text-on-primary">Today</span>
               )}
               {isCustom && (
                 <span className="rounded-full border border-foreground/25 px-2 py-0.5 text-[10px] font-bold uppercase text-foreground/80">

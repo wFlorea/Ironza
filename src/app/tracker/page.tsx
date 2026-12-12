@@ -59,7 +59,7 @@ export default async function TrackerPage() {
         <PageHeader eyebrow={dateLabel} title="Rest day" />
         <Card className="space-y-5 shadow-xl">
           <div className="space-y-2 text-center">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/15 text-amber-500">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary">
               <Coffee size={30} />
             </div>
             <h2 className="text-xl font-black text-white">Recover well, champ!</h2>

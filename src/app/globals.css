@@ -1,31 +1,36 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #121212;
+  /* 60% dusty purple (the page), 30% charcoal (cards, bars, inputs), 10% gold (the accent). */
+  --color-background: #6b5b7b;
   --color-foreground: #ffffff;
 
   /* Cards and raised surfaces */
-  --color-surface: #252525;
-  --color-surface-hover: #333333;
+  --color-surface: #2b2b2e;
+  --color-surface-hover: #3a3a3f;
   /* Rows, list items and inputs that sit inside a card */
-  --color-sunken: #171717;
+  --color-sunken: #1f1f22;
 
-  /* Accent. `primary` is bright enough to read as text on the dark surfaces; anything with white text on it
-     (buttons, badges) uses `primary-solid`, which is dark enough for that. */
-  --color-primary: #FF6B35;
-  --color-primary-solid: #D93A00;
-  --color-primary-hover: #C23400;
+  /* Accent. `primary` is for text, icons and lines; filled buttons and badges use `primary-solid` with
+     `on-primary` text, because white can't be read on gold. */
+  --color-primary: #F2C14E;
+  --color-primary-solid: #F2C14E;
+  --color-primary-hover: #DFAE3A;
+  --color-on-primary: #2b2b2e;
 
-  --color-muted: #A0A0A0;
-  --color-border: #333333;
-  /* The edge of something you can use, like an input: must stand out from what's behind it. */
-  --color-control: #767676;
+  /* These four (and `primary`) are the shades for charcoal; on the purple page they are lighter, see `body` below. */
+  --color-muted: #B9B2C1;
   --color-error: #F87171;
   --color-success: #22c55e;
+  --color-success-solid: #22c55e;
+
+  --color-border: #45454b;
+  /* The edge of something you can use, like an input: must stand out from what's behind it. */
+  --color-control: #8c8593;
 
   /* Macros in the food log */
   --color-protein: #38bdf8;
-  --color-carbs: #fbbf24;
+  --color-carbs: #fb923c;
   --color-fat: #a78bfa;
 
   /* Springs. These are fallbacks: browsers with linear() get real spring curves (see below). */
@@ -183,11 +188,11 @@
   --font-display: var(--font-lora), Georgia, serif;
 }
 
-/* Soft accent light from the top of the screen (welcome and sign-in). */
+/* Soft light from the top of the screen (welcome and sign-in). White, because gold over the purple turns brown. */
 @utility bg-glow {
   background-image: radial-gradient(
     ellipse 90% 50% at 50% 0%,
-    color-mix(in oklab, var(--color-primary) 18%, transparent),
+    color-mix(in oklab, var(--color-foreground) 12%, transparent),
     transparent
   );
 }
@@ -213,11 +218,32 @@
   color-scheme: dark;
 }
 
+/* Coloured text needs a lighter shade on the purple page than on charcoal, so the same class
+   (`text-muted`, `text-primary`…) takes the shade that can be read where it stands. */
 body {
+  --color-muted: #E8E3ED;
+  --color-primary: #FADD95;
+  --color-error: #FFD2D2;
+  --color-success: #A9F2C4;
+
   background-color: var(--color-background);
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Anything filled with charcoal: cards, rows, inputs, the bottom bar. */
+:is(
+  [class^='bg-surface'],
+  [class*=' bg-surface'],
+  [class^='bg-sunken'],
+  [class*=' bg-sunken'],
+  [class*=' from-surface']
+) {
+  --color-muted: #B9B2C1;
+  --color-primary: #F2C14E;
+  --color-error: #F87171;
+  --color-success: #22c55e;
 }
 
 /* Number inputs: no spinner arrows, the values are typed. */
@@ -236,7 +262,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-background);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {

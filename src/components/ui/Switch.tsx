@@ -21,7 +21,7 @@ export function Switch({
       {...label}
       className={`relative h-7 w-12 shrink-0 rounded-full transition-colors disabled:opacity-60 ${on ? 'bg-primary-solid' : 'bg-control'}`}
     >
-      <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`} />
+      <span className={`absolute left-1 top-1 h-5 w-5 rounded-full shadow transition ${on ? 'translate-x-5 bg-on-primary' : 'bg-white'}`} />
     </button>
   )
 }

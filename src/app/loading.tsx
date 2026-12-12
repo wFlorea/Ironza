@@ -1,7 +1,7 @@
 export default function Loading() {
   return (
     <div className="mx-auto max-w-lg animate-pulse space-y-6 p-4 pt-8 pb-page" aria-busy="true" aria-label="Loading">
-      <div className="fixed inset-x-0 top-0 z-[200] h-1 bg-gradient-to-r from-transparent via-primary to-transparent" />
+      <div className="fixed inset-x-0 top-0 z-[200] h-1 bg-gradient-to-r from-transparent via-primary-solid to-transparent" />
 
       <div className="space-y-2">
         <div className="h-7 w-48 rounded-xl bg-surface/80" />

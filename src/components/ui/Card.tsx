@@ -42,9 +42,9 @@ export function EmptyState({
 }
 
 const ALERT_TONES = {
-  error: 'border-error/40 bg-error/10 text-red-300',
-  success: 'border-success/40 bg-success/10 text-emerald-200',
-  info: 'border-primary/40 bg-primary/10 text-primary',
+  error: 'border-error/50 bg-sunken text-error',
+  success: 'border-success/50 bg-sunken text-success',
+  info: 'border-primary/50 bg-sunken text-primary',
 } as const
 
 export function Alert({

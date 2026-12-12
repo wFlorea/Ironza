@@ -67,7 +67,7 @@ export default async function DashboardPage() {
   return (
     <Page>
       {missedYesterday && !trainedToday && (
-        <div className="mb-5 rounded-2xl border border-primary/40 bg-primary/15 p-3.5 text-center font-black text-primary">
+        <div className="mb-5 rounded-2xl border border-primary/50 bg-surface p-3.5 text-center font-black text-primary">
           You skipped yesterday — make today count! 💪
         </div>
       )}
@@ -79,7 +79,7 @@ export default async function DashboardPage() {
           <p className="mt-0.5 text-xs text-muted">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         </div>
         {streak > 0 && (
-          <div className="mt-1 flex shrink-0 items-center gap-1.5 rounded-full border border-primary/30 bg-primary/15 px-3 py-1.5 text-sm font-bold text-primary">
+          <div className="mt-1 flex shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-surface px-3 py-1.5 text-sm font-bold text-primary">
             <Flame size={18} className="fill-primary" />
             {plural(streak, 'day')}
           </div>
@@ -115,7 +115,7 @@ export default async function DashboardPage() {
           <div className="relative space-y-4">
             <div>
               <h3 className="flex items-center gap-2 font-display text-2xl font-bold">
-                <Coffee size={22} className="text-amber-500" /> Rest day
+                <Coffee size={22} className="text-primary" /> Rest day
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
                 Muscles grow while you recover. Get enough sleep, stay hydrated and eat balanced meals.

@@ -8,7 +8,7 @@ export function HealthConsent({ checked, onChange }: { checked: boolean; onChang
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+        className="mt-0.5 h-4 w-4 shrink-0 accent-primary-solid"
       />
       <span>
         I agree that Ironza keeps my body details (weight, height, age, sex, body fat, activity level and weigh-ins),

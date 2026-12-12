@@ -19,7 +19,7 @@ export type LinkResult = 'expired' | 'confirmed'
 
 // Pill-shaped, like the buttons.
 const pillInputStyles =
-  'h-13 w-full rounded-full border border-control bg-black/40 pl-12 pr-5 text-sm text-white shadow-inner placeholder:text-muted transition-colors focus:border-primary focus:outline-none'
+  'h-13 w-full rounded-full border border-control bg-sunken pl-12 pr-5 text-sm text-white shadow-inner placeholder:text-muted transition-colors focus:border-primary focus:outline-none'
 
 export function LoginForm({
   initialMode = 'login',
@@ -134,11 +134,11 @@ export function LoginForm({
               hint={
                 passwordsChecked &&
                 (passwordsMatch ? (
-                  <span className="flex items-center gap-1.5 text-emerald-400">
+                  <span className="flex items-center gap-1.5 text-success">
                     <CheckCircle2 size={14} /> Passwords match.
                   </span>
                 ) : (
-                  <span className="flex items-center gap-1.5 text-red-400">
+                  <span className="flex items-center gap-1.5 text-error">
                     <AlertCircle size={14} /> Passwords don’t match.
                   </span>
                 ))
@@ -156,7 +156,7 @@ export function LoginForm({
                 checked={accepted}
                 onChange={(e) => setAccepted(e.target.checked)}
                 required
-                className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                className="mt-0.5 h-4 w-4 shrink-0 accent-primary-solid"
               />
               <span>
                 I’m {MIN_AGE} or older and I accept the{' '}
@@ -281,8 +281,8 @@ function SignupButton({ disabled }: { disabled: boolean }) {
 
 // A ring, so it doesn't fight the focus border colour.
 const TONE_RINGS = {
-  valid: 'ring-1 ring-emerald-500',
-  invalid: 'ring-1 ring-red-500',
+  valid: 'ring-1 ring-success',
+  invalid: 'ring-1 ring-error',
 } as const
 
 function Field({

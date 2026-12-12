@@ -98,7 +98,7 @@ export function WelcomeClient() {
             >
               <span
                 className={`block h-1.5 rounded-full transition-all duration-500 ease-spring ${
-                  i === index ? 'w-6 bg-primary' : 'w-1.5 bg-white/20 group-hover:bg-white/40'
+                  i === index ? 'w-6 bg-primary-solid' : 'w-1.5 bg-white/20 group-hover:bg-white/40'
                 }`}
               />
             </button>
@@ -109,7 +109,7 @@ export function WelcomeClient() {
           <Link
             href="/login?mode=signup"
             onClick={markWelcomeSeen}
-            className="press flex h-13 w-full items-center justify-center rounded-full bg-primary-solid font-semibold text-white shadow-lg shadow-primary/30 hover:bg-primary-hover"
+            className="press flex h-13 w-full items-center justify-center rounded-full bg-primary-solid font-semibold text-on-primary shadow-lg shadow-primary/30 hover:bg-primary-hover"
           >
             Create account
           </Link>

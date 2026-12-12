@@ -202,7 +202,7 @@ export function PlanClient({
                                 type="button"
                                 onClick={() => removeExercise(split, exercise.id)}
                                 aria-label={`Remove ${exercise.name}`}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-400 transition-colors hover:bg-red-950/40 hover:text-red-300"
+                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-error transition-colors hover:bg-error/15"
                               >
                                 <Trash2 size={16} />
                               </button>

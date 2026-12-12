@@ -40,7 +40,7 @@ export default async function ProfilePage() {
         <Link href="/settings" aria-label="Settings" className={`${buttonStyles.icon} absolute right-0 top-0`}>
           <Settings size={18} />
         </Link>
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-solid font-display text-[2rem] font-bold text-white shadow-[0_0_40px_-8px_var(--color-primary)] ring-4 ring-primary/25">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-solid font-display text-[2rem] font-bold text-on-primary shadow-[0_0_40px_-8px_var(--color-primary)] ring-4 ring-primary/25">
           {name.charAt(0).toUpperCase()}
         </div>
         <h1 className="mt-4 max-w-full truncate font-display text-[1.75rem] font-bold leading-tight">{name}</h1>
