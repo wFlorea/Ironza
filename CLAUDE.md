@@ -28,7 +28,7 @@ Planned: photo scanning of meals (v1.8), weight goals with a deadline.
 - `src/lib/types.ts` = shared types; feature constants and helpers sit next to it:
   `splits.ts`, `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL),
   `units.ts` (kg/lb conversion), `push.ts` (push endpoints, reminder timing),
-  `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `retention.ts` (how long unused data is kept)
+  `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central), `food-pieces.ts` (what one piece of the countable foods weighs, egg sizes), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `retention.ts` (how long unused data is kept)
 - `src/lib/data/` = server-only data access (session, plans, workouts, food, settings, weight, progress, `open-food-facts.ts` product search and barcode lookup, `products.ts` products added through the app, `consent.ts` body-data consent, kept in the auth `user_metadata`)
   and `ActionResult` helpers for server actions
 - `src/components/ui/` = shared UI (Page, Card, Alert, Modal, SubmitButton, Switch, MenuLink, LineChart, Meter, button/input styles, Logo = the app icon shown next to the name, PlateMark = faint plate decoration);
@@ -47,7 +47,7 @@ Planned: photo scanning of meals (v1.8), weight goals with a deadline.
 - Follow the existing page.tsx → *Client.tsx → actions.ts pattern when adding features.
 - Reuse the types from `src/lib/types.ts` instead of redefining them.
 - Server actions return `ActionResult` and validate their input; dates are `YYYY-MM-DD` strings, and "today" comes from `getToday()`.
-- Mobile-first design; keep the existing visual style and use the theme tokens (`bg-surface`, `text-muted`, `text-primary`…) instead of hex colours. White text goes on `bg-primary-solid`, not `bg-primary`, and inputs get `border-control`, so the contrast stays readable.
+- Mobile-first design; keep the existing visual style and use the theme tokens (`bg-surface`, `text-muted`, `text-primary`…) instead of hex colours. The colours are 60% dusty purple (the page), 30% charcoal (cards, bars, inputs) and 10% gold (buttons and highlights). Text on gold is `text-on-primary`, never white; `text-muted`, `text-primary`, `text-error` and `text-success` switch to lighter shades directly on the purple page (see `body` in `globals.css`); inputs get `border-control`, so the contrast stays readable.
 - The UI is in English.
 - Weights are kept in kg; show and read them in the user's unit with `formatWeight`/`weightText`/`toKg` (`settings.weightUnit`).
 - After changes: run `pnpm lint` and `pnpm test` (and `pnpm build` for big changes).

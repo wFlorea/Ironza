@@ -13,19 +13,20 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 - [ ] Vercel → Settings → Environment Variables: add `ADMIN_EMAIL` with the email of my own account (needed to review
       products). Add it to `.env.local` too if I want to review while running it on my computer.
 - [x] Release it as v1.6 (2026-11-11). `public/muscle-map.svg` stays out unless I say otherwise.
-- [ ] Decide what to build next (I said "something different"; Claude is waiting for my idea)
+- [ ] Decide what to build next (I said "something different"; idea 2026-11-17: social profiles, friends and a feed,
+      under Planned features)
 - [ ] After it's live, test on the phone while signed in (Claude can't sign in, so these are untested):
   - [ ] Tracker: log a set
   - [ ] Food: add a food, scan a barcode
   - [ ] Send in an unknown product, then approve it at `/admin/products`
   - [ ] Settings: remove body data, and open the delete-account dialog
   - [ ] Sign out
-  - [ ] Do I like the slightly changed orange?
+  - [ ] Do I like the new colours and icon (2026-12-12: dusty purple, charcoal, gold)?
 
 **2. Before real people use it**
 
 - [ ] Have a lawyer read the Privacy and Terms pages
-- [x] Replace the Gemini-generated app icons (2026-11-12: the Ironza "Iron Bar" icon, dark tile with an orange bar;
+- [x] Replace the Gemini-generated app icons (2026-11-12: the Ironza "Iron Bar" icon; gold on charcoal since 2026-12-12;
       source drawing in `public/icon.svg`)
 
 **3. Supabase settings (Auth section of the dashboard)**
@@ -179,6 +180,33 @@ password emails a link; the new-password page only takes a password within 30 mi
       in the Terms. Built, not released.
 - [x] **App icons:** replace the Gemini-generated ones (new icon, Android round icons and a notification badge;
       not released yet)
+- [ ] **Social: profiles, friends and a feed** (idea 2026-11-17, not started): make Ironza a bit of a social
+      platform, which the popular gym apps barely do.
+  - **Find people:** search for someone in the app and send a friend request; they accept or decline.
+  - **Privacy:** choose who sees each part of your profile: friends, everyone or no one. The parts: what and how much
+    you eat, how much you train, how much you lift, your progress, and your body stats and weigh-ins.
+  - **Friends' profiles:** see everything a friend allows: their meals, workouts, lifts and progress.
+  - **Feed:** posts from your friends, including photos of yourself (progress pictures), and maybe automatic posts
+    for a finished workout or a new personal best, if you turn them on.
+  - To decide before building:
+    - A username for everyone (today there's only a name), and whether you can turn off being found in search
+    - What a new account shows by default (safest: "no one" until you change it)
+    - Blocking and reporting people and posts, and who looks at reported photos
+    - Photo storage on Supabase: size limits and what it costs as people post more
+    - Privacy and Terms pages: food, body and photos count as health data, so sharing them needs its own clear
+      consent; the lawyer should read this part too
+  - Probably in two steps: profiles, friends and privacy first; the feed and photos after.
+- [ ] **Journal** (idea 2026-12-12, not started): write down thoughts and reminders, e.g. what went wrong when you
+      fail a PR.
+  - Suggested shape: a note on an exercise, written in the tracker, that shows again the next time you do that exercise;
+    plus a note for the whole workout.
+  - Needs a new table, so a change to the live database. Notes also go into the data export, account deletion and the
+    privacy page.
+- [ ] **Smartwatch** (idea 2026-12-12, not started): a web app can't read Apple Health or Android's Health Connect, so
+      heart rate, steps and calories from a watch need a real phone app around Ironza first. To decide: what the watch
+      should do (send in heart rate and calories, or show and tick off sets), and which watches come first.
+- [x] **Easier logging** (not released yet): changing a routine in Plan updates today's started workout; a set's weight
+      and reps copy down to the sets after it; foods people count can be logged by the piece, with S, M, L and XL eggs.
 - [ ] **Photo scanning of meals** (v1.8): recognise the food in a photo, with grams you can correct
 - [ ] **Weight goals with a deadline:** reach the goal weight by a date, and the pace follows from it
 
