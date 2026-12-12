@@ -13,6 +13,7 @@ Planned: photo scanning of meals (v1.8), weight goals with a deadline.
   admin.ts = service-role client, server-only, for the crons and account deletion)
 - Push reminders via web-push; `public/sw.js` = service worker; `public/icon.svg` = source drawing of the app icon (the PNGs and `favicon.ico` are rendered from it); `src/app/api/cron/weight-reminder` runs on a Monday Vercel cron
 - `src/app/api/cron/cleanup` runs on a Sunday Vercel cron and deletes old unused data (see `retention.ts`)
+- Hosted on Vercel; `regions` in `vercel.json` keeps the server in Frankfurt, next to the Supabase database (Vercel's default, Washington, made every page switch slow)
 - Tests: vitest (`*.test.ts` next to the code)
 - Icons: lucide-react
 - Package manager: **pnpm** (not npm/yarn)
