@@ -27,14 +27,14 @@ Planned: photo scanning of meals (v1.8), weight goals with a deadline.
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket)
 - `src/app/admin/products` = review page for sent-in products, only for the `ADMIN_EMAIL` account; approved ones land in `shared_products` and are found by every user's scan
 - `src/lib/types.ts` = shared types; feature constants and helpers sit next to it:
-  `splits.ts`, `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL),
+  `splits.ts`, `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL), `navigation.ts` (which tab a page belongs to, which way it animates in),
   `units.ts` (kg/lb conversion), `push.ts` (push endpoints, reminder timing),
   `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central), `food-pieces.ts` (what one piece of the countable foods weighs, egg sizes), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `retention.ts` (how long unused data is kept)
 - `src/lib/data/` = server-only data access (session, plans, workouts, food, settings, weight, progress, `open-food-facts.ts` product search and barcode lookup, `products.ts` products added through the app, `consent.ts` body-data consent, kept in the auth `user_metadata`)
   and `ActionResult` helpers for server actions
 - `src/components/ui/` = shared UI (Page, Card, Alert, Modal, SubmitButton, Switch, MenuLink, LineChart, Meter, button/input styles, Logo = the app icon shown next to the name, PlateMark = faint plate decoration);
   `WeightForm.tsx` = weigh-in form; `LegalPage.tsx` = layout of the Privacy and Terms pages and the links to them; `HealthConsent.tsx` = body-data consent box;
-  `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first);
+  `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready);
   `GoalsForm.tsx` = goals sheet, with `PlanSlider.tsx` (cut/maintain/bulk) and `PaceDial.tsx` (circle slider for the pace)
 - `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware)
 - `supabase-schema.sql` = current DB schema; `supabase/migrations/` = changes to apply (update both when tables change)

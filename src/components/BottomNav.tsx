@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { startTransition, useOptimistic, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { CalendarDays, ClipboardList, Dumbbell, Home, User, Utensils } from 'lucide-react'
+import { tabPath } from '@/lib/navigation'
 
 const NAV_ITEMS = [
   { name: 'Home', href: '/dashboard', icon: Home },
@@ -14,26 +15,18 @@ const NAV_ITEMS = [
   { name: 'Profile', href: '/profile', icon: User },
 ]
 
-/** Sections (with their sub-pages) that belong to a tab without being under its path. */
-const TAB_ALIASES: Record<string, string> = {
-  '/exercises': '/profile',
-  '/progress': '/profile',
-  '/settings': '/profile',
-  '/password': '/profile',
-}
-
-export function tabPath(pathname: string): string {
-  const section = `/${pathname.split('/')[1] ?? ''}`
-  return TAB_ALIASES[section] ?? pathname
-}
-
 export function BottomNav() {
   const pathname = usePathname()
-  // The tab the user tapped last; its icon jumps when that tab opens.
+  // A tapped tab lights up right away; once its page is on screen this follows the real path again.
+  const [current, setCurrent] = useOptimistic(tabPath(pathname))
+  // The tab the user tapped last; its icon jumps.
   const [tapped, setTapped] = useState<string | null>(null)
   if (['/login', '/welcome', '/privacy', '/terms'].includes(pathname)) return null
 
-  const current = tabPath(pathname)
+  function onTap(href: string) {
+    setTapped(href)
+    startTransition(() => setCurrent(href))
+  }
 
   return (
     <nav
@@ -48,7 +41,7 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-current={isActive ? 'page' : undefined}
-              onClick={() => setTapped(href)}
+              onNavigate={() => onTap(href)}
               className={`press relative flex h-full w-full flex-col items-center justify-center gap-1 [--press-scale:0.85] ${
                 isActive
                   ? 'font-bold text-primary before:absolute before:top-0 before:h-0.5 before:w-8 before:rounded-full before:bg-primary before:shadow-[0_0_12px_var(--color-primary)]'

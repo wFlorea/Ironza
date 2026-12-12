@@ -38,6 +38,8 @@
   --ease-bounce: cubic-bezier(0.3, 1.6, 0.5, 1);
 
   --animate-fade-in: fade-in 150ms ease-out;
+  /* Only shows when a page takes longer than usual to open. */
+  --animate-slow-page: fade-in 300ms ease-out 400ms backwards;
   --animate-slide-up: slide-up 200ms ease-out;
   --animate-plate-in: plate-in 900ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-pop: pop 800ms var(--ease-bounce);
@@ -134,11 +136,11 @@
   }
 }
 
-/* Page transitions (see src/app/template.tsx): another tab rises in, a page deeper in its tab
-   pushes in from the right, and going back comes in from the left. The loading skeleton doesn't move. */
+/* Page transitions (see src/components/PageSwitch.tsx): another tab rises in, a page deeper in its tab
+   pushes in from the right, and going back comes in from the left. Meanwhile the old page fades out on top,
+   a little later than the new one fades in, so the screen is never empty in between. */
 @keyframes page-in {
   from {
-    opacity: 0;
     scale: 0.98;
     translate: 0 0.75rem;
   }
@@ -146,14 +148,12 @@
 
 @keyframes page-push {
   from {
-    opacity: 0;
     translate: 3rem 0;
   }
 }
 
 @keyframes page-pop {
   from {
-    opacity: 0;
     translate: -3rem 0;
   }
 }
@@ -167,8 +167,23 @@
 [data-enter='back'] {
   --page-enter: page-pop;
 }
-[data-enter] > :not([aria-busy]) {
-  animation: var(--page-enter) 600ms var(--ease-spring) backwards;
+[data-enter] > * {
+  animation:
+    fade-in 120ms ease-out backwards,
+    var(--page-enter) 600ms var(--ease-spring) backwards;
+}
+
+[data-leaving] {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fade-out 150ms ease-in forwards;
+  /* Back on the page, its own animations would start over. */
+  & * {
+    animation: none !important;
+  }
 }
 
 /* Press feedback: squish while held, then spring back with a little bounce. */
@@ -318,19 +333,7 @@ input[type='number']::-webkit-outer-spin-button {
       opacity: 0;
     }
   }
-  @keyframes page-in {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes page-push {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes page-pop {
-    from {
-      opacity: 0;
-    }
+  [data-enter] {
+    --page-enter: none;
   }
 }

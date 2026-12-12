@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Inter } from 'next/font/google'
 import './globals.css'
-import { BottomNav } from '@/components/BottomNav'
+import { PageSwitch } from '@/components/PageSwitch'
 import { TimezoneSync } from '@/components/TimezoneSync'
 import { SITE_URL } from '@/lib/site'
 import { lora } from './fonts'
@@ -53,8 +53,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body className={`${inter.className} ${lora.variable}`}>
-        <main className="min-h-screen bg-background">{children}</main>
-        <BottomNav />
+        <PageSwitch>{children}</PageSwitch>
         <TimezoneSync />
       </body>
     </html>
