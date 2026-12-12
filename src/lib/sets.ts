@@ -1,6 +1,6 @@
 // Defaults and limits for logged sets, shared by the tracker screen and its server actions.
 
-import type { RestSeconds } from './types'
+import type { RestSeconds, SetValues, WorkoutSet } from './types'
 
 export const DEFAULT_SETS_PER_EXERCISE = 3
 export const MIN_SETS_PER_EXERCISE = 1
@@ -11,6 +11,18 @@ export const MAX_WEIGHT_KG = 1000
 
 export function isValidSetCount(value: unknown): value is number {
   return Number.isInteger(value) && (value as number) >= MIN_SETS_PER_EXERCISE && (value as number) <= MAX_SETS_PER_EXERCISE
+}
+
+/**
+ * The sets that take over what's typed into `set`: the ones right after it in the same exercise that still hold the
+ * same value, up to the first that is ticked off or has its own.
+ */
+export function setsToFill(sets: WorkoutSet[], set: WorkoutSet, field: keyof SetValues): WorkoutSet[] {
+  const later = sets
+    .filter((s) => s.exercise_id === set.exercise_id && s.set_number > set.set_number)
+    .sort((a, b) => a.set_number - b.set_number)
+  const end = later.findIndex((s) => s.is_completed || s[field] !== set[field])
+  return end === -1 ? later : later.slice(0, end)
 }
 
 /** The rest timer lengths to pick from in Settings. */

@@ -9,7 +9,7 @@ import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
 import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { formatClock, formatWeight, plural } from '@/lib/format'
-import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG } from '@/lib/sets'
+import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, setsToFill } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
 import type { Exercise, PlannedExercise, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutSet } from '@/lib/types'
 import { fromKg, roundWeight, toKg } from '@/lib/units'
@@ -75,6 +75,9 @@ export function TrackerClient({
   const [record, setRecord] = useState<NewRecord | null>(null)
   const recordTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(recordTimer.current), [])
+  // The sets that take over the value being typed. Picked when the field is tapped: "8" on the way to "80" could
+  // otherwise match a set that was given its own value.
+  const fillIds = useRef<string[]>([])
   const split = getSplitOption(day.split)
 
   const setsByExercise = new Map<string, WorkoutSet[]>()
@@ -130,12 +133,20 @@ export function TrackerClient({
     )
   }
 
+  function startTyping(set: WorkoutSet, field: keyof SetValues) {
+    fillIds.current = setsToFill(sets, set, field).map((s) => s.id)
+  }
+
+  /** Saves what's typed into a set, and copies it to the sets after it that had the same value. */
   function changeValue(set: WorkoutSet, field: keyof SetValues, input: string) {
     const parsed = field === 'actual_weight' ? Math.round(toKg(parseFloat(input), weightUnit) * 100) / 100 : parseInt(input, 10)
     const max = field === 'actual_weight' ? MAX_WEIGHT_KG : MAX_REPS
     const value = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 0), max) : 0
-    patchLocal(set.id, { [field]: value })
-    persistence.saveLater(set.id, field, value)
+    const filled = sets.filter((s) => fillIds.current.includes(s.id) && !s.is_completed)
+    for (const { id } of [set, ...filled]) {
+      patchLocal(id, { [field]: value })
+      persistence.saveLater(id, field, value)
+    }
   }
 
   function toggleCompleted(set: WorkoutSet) {
@@ -226,7 +237,7 @@ export function TrackerClient({
       </div>
 
       {behindCount > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3.5">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/50 bg-surface p-3.5">
           <p className="text-xs text-foreground/80">
             {plural(behindCount, 'exercise')} from your {split.name} routine {behindCount === 1 ? 'has' : 'have'} fewer
             sets than planned.
@@ -250,8 +261,8 @@ export function TrackerClient({
       {error && <Alert>{error}</Alert>}
 
       {finished && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-success/30 bg-success/10 p-3.5">
-          <span className="flex items-center gap-2 text-sm font-bold text-emerald-300">
+        <div className="flex items-center justify-between gap-3 rounded-2xl border border-success/50 bg-surface p-3.5">
+          <span className="flex items-center gap-2 text-sm font-bold text-success">
             <Trophy size={18} /> Workout finished
           </span>
           <button type="button" onClick={() => setSummaryOpen(true)} className={`${buttonStyles.chip} shrink-0`}>
@@ -283,6 +294,7 @@ export function TrackerClient({
             plannedSets={plannedExercises.find((e) => e.id === exerciseId)?.sets ?? DEFAULT_SETS_PER_EXERCISE}
             isAdding={isAdding && addingId === exerciseId}
             onAddSet={() => addSetTo(exerciseId)}
+            onStartTyping={startTyping}
             onChange={changeValue}
             onToggle={toggleCompleted}
             onDelete={deleteSet}
@@ -312,7 +324,7 @@ export function TrackerClient({
             type="button"
             onClick={finish}
             disabled={isFinishing}
-            className="press flex w-full animate-float-in items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-4 text-base font-extrabold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-500 disabled:opacity-60"
+            className="press flex w-full animate-float-in items-center justify-center gap-2 rounded-2xl bg-success-solid py-4 text-base font-extrabold text-on-primary shadow-lg shadow-black/25 hover:bg-success-solid/90 disabled:opacity-60"
           >
             {isFinishing ? <Loader2 size={20} className="animate-spin" /> : <Trophy size={20} />} Finish workout
           </button>
@@ -375,6 +387,7 @@ function ExerciseCard({
   plannedSets,
   isAdding,
   onAddSet,
+  onStartTyping,
   onChange,
   onToggle,
   onDelete,
@@ -387,6 +400,7 @@ function ExerciseCard({
   plannedSets: number
   isAdding: boolean
   onAddSet: () => void
+  onStartTyping: (set: WorkoutSet, field: keyof SetValues) => void
   onChange: (set: WorkoutSet, field: keyof SetValues, input: string) => void
   onToggle: (set: WorkoutSet) => void
   onDelete: (set: WorkoutSet) => void
@@ -440,6 +454,7 @@ function ExerciseCard({
               key={set.id}
               number={i + 1}
               set={set}
+              onStartTyping={onStartTyping}
               onChange={onChange}
               onToggle={(s) => {
                 setToggled(true)
@@ -471,6 +486,7 @@ const numberInput =
 function SetRow({
   number,
   set,
+  onStartTyping,
   onChange,
   onToggle,
   onDelete,
@@ -478,6 +494,7 @@ function SetRow({
 }: {
   number: number
   set: WorkoutSet
+  onStartTyping: (set: WorkoutSet, field: keyof SetValues) => void
   onChange: (set: WorkoutSet, field: keyof SetValues, input: string) => void
   onToggle: (set: WorkoutSet) => void
   onDelete: (set: WorkoutSet) => void
@@ -502,7 +519,10 @@ function SetRow({
           step="any"
           value={set.actual_weight === 0 ? '' : roundWeight(fromKg(set.actual_weight, unit), unit)}
           onChange={(e) => onChange(set, 'actual_weight', e.target.value)}
-          onFocus={(e) => e.target.select()}
+          onFocus={(e) => {
+            e.target.select()
+            onStartTyping(set, 'actual_weight')
+          }}
           placeholder="0"
           aria-label={`Set ${number} weight in ${unit}`}
           className={numberInput}
@@ -517,7 +537,10 @@ function SetRow({
           step={1}
           value={set.actual_reps === 0 ? '' : set.actual_reps}
           onChange={(e) => onChange(set, 'actual_reps', e.target.value)}
-          onFocus={(e) => e.target.select()}
+          onFocus={(e) => {
+            e.target.select()
+            onStartTyping(set, 'actual_reps')
+          }}
           placeholder="0"
           aria-label={`Set ${number} reps`}
           className={numberInput}
@@ -534,7 +557,7 @@ function SetRow({
           aria-label={`Set ${number} done`}
           className={`press flex h-9 w-9 items-center justify-center rounded-xl [--press-scale:0.82] ${
             set.is_completed
-              ? 'bg-success text-background shadow-md shadow-success/30'
+              ? 'bg-success-solid text-on-primary shadow-md shadow-success/30'
               : 'bg-surface text-foreground/60 hover:bg-surface-hover hover:text-white'
           }`}
         >
@@ -544,7 +567,7 @@ function SetRow({
           type="button"
           onClick={() => onDelete(set)}
           aria-label={`Delete set ${number}`}
-          className="press flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-red-950/30 hover:text-red-400 [--press-scale:0.85]"
+          className="press flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-error/15 hover:text-error [--press-scale:0.85]"
         >
           <Trash2 size={14} />
         </button>

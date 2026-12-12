@@ -8,8 +8,8 @@ import { isSplitType, isWorkoutSplit } from '@/lib/splits'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
 import { getRoutineTemplates } from '@/lib/data/plans'
 import { getSession, getToday } from '@/lib/data/session'
-import { SET_COLUMNS, getLastPerformance, sortSets, toWorkoutSet } from '@/lib/data/workouts'
-import type { ActionResult, IsoDate, PlannedExercise, SetValues, WorkoutSet, WorkoutSplit } from '@/lib/types'
+import { SET_COLUMNS, seedSets, sortSets, toWorkoutSet } from '@/lib/data/workouts'
+import type { ActionResult, SetValues, WorkoutSet, WorkoutSplit } from '@/lib/types'
 
 /** Postgres' error code for a duplicate key. */
 const UNIQUE_VIOLATION = '23505'
@@ -20,37 +20,6 @@ function revalidateWorkout({ tracker = false } = {}) {
   revalidatePath('/dashboard')
   revalidatePath('/schedule')
   revalidatePath('/profile')
-}
-
-/**
- * New sets that bring `exercises` up to as many as the routine asks for, after the sets they
- * already have in `logged`. Each starts from the reps and weight of the same set last time;
- * extra sets repeat the set before them. Nothing is ticked off.
- */
-async function seedSets(logId: string, exercises: PlannedExercise[], today: IsoDate, logged: WorkoutSet[] = []) {
-  // Starting from defaults beats failing the whole workout when the history can't be read.
-  const previous = await getLastPerformance(exercises.map((e) => e.id), today).catch((error) => {
-    console.error('[seedSets]', error)
-    return new Map<string, SetValues[]>()
-  })
-  return exercises.flatMap((exercise) => {
-    const last = previous.get(exercise.id) ?? []
-    const current = sortSets(logged.filter((s) => s.exercise_id === exercise.id))
-    const lastNumber = current.at(-1)?.set_number ?? 0
-    return Array.from({ length: Math.max(exercise.sets - current.length, 0) }, (_, k) => {
-      const i = current.length + k
-      const values = last[i] ?? current.at(-1) ?? last.at(-1)
-      return {
-        workout_log_id: logId,
-        exercise_id: exercise.id,
-        exercise_name: exercise.name,
-        set_number: lastNumber + k + 1,
-        actual_reps: values?.actual_reps ?? DEFAULT_REPS,
-        actual_weight: values?.actual_weight ?? 0,
-        is_completed: false,
-      }
-    })
-  })
 }
 
 /** Starts today's workout with `split`, adding its routine if the day has no sets yet. */

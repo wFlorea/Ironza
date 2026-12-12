@@ -1,7 +1,9 @@
 import 'server-only'
 import { cache } from 'react'
+import { resolveItems, workoutChanges } from '@/lib/routines'
+import { DEFAULT_REPS } from '@/lib/sets'
 import { REST_DAY, isSplitType } from '@/lib/splits'
-import type { DaySummary, IsoDate, SetValues, WorkoutDay, WorkoutSet } from '@/lib/types'
+import type { DaySummary, IsoDate, PlannedExercise, RoutineItem, SetValues, WorkoutDay, WorkoutSet } from '@/lib/types'
 import { getSession } from './session'
 
 export const SET_COLUMNS = 'id, exercise_id, exercise_name, set_number, actual_reps, actual_weight, is_completed'
@@ -99,6 +101,60 @@ export async function getLastPerformance(exerciseIds: string[], before: IsoDate)
     result.set(row.exercise_id, [...(result.get(row.exercise_id) ?? []), values])
   }
   return result
+}
+
+/**
+ * New sets that bring `exercises` up to as many as the routine asks for, after the sets they
+ * already have in `logged`. Each starts from the reps and weight of the same set last time;
+ * extra sets repeat the set before them. Nothing is ticked off.
+ */
+export async function seedSets(logId: string, exercises: PlannedExercise[], today: IsoDate, logged: WorkoutSet[] = []) {
+  // Starting from defaults beats failing the whole workout when the history can't be read.
+  const previous = await getLastPerformance(exercises.map((e) => e.id), today).catch((error) => {
+    console.error('[seedSets]', error)
+    return new Map<string, SetValues[]>()
+  })
+  return exercises.flatMap((exercise) => {
+    const last = previous.get(exercise.id) ?? []
+    const current = sortSets(logged.filter((s) => s.exercise_id === exercise.id))
+    const lastNumber = current.at(-1)?.set_number ?? 0
+    return Array.from({ length: Math.max(exercise.sets - current.length, 0) }, (_, k) => {
+      const i = current.length + k
+      const values = last[i] ?? current.at(-1) ?? last.at(-1)
+      return {
+        workout_log_id: logId,
+        exercise_id: exercise.id,
+        exercise_name: exercise.name,
+        set_number: lastNumber + k + 1,
+        actual_reps: values?.actual_reps ?? DEFAULT_REPS,
+        actual_weight: values?.actual_weight ?? 0,
+        is_completed: false,
+      }
+    })
+  })
+}
+
+/**
+ * Brings a workout along after its routine went from `before` to `after` in Plan: exercises that were added get their
+ * sets, and ones that left lose theirs (see `workoutChanges`). Failing only leaves the workout as it was, with
+ * "Sync with plan" on the tracker to catch up, so it's logged and not reported.
+ */
+export async function followRoutine(day: WorkoutDay, before: RoutineItem[], after: RoutineItem[]): Promise<void> {
+  // A workout without sets hasn't started, and starts from the new routine.
+  if (day.finished_at !== null || day.sets.length === 0) return
+  const { add, removeSetIds } = workoutChanges(before, after, day.sets)
+
+  const { supabase } = await getSession()
+  if (add.length > 0) {
+    const { error } = await supabase
+      .from('workout_sets')
+      .insert(await seedSets(day.id, resolveItems(add), day.date, day.sets))
+    if (error) return console.error('[followRoutine]', error.message)
+  }
+  if (removeSetIds.length > 0) {
+    const { error } = await supabase.from('workout_sets').delete().in('id', removeSetIds)
+    if (error) console.error('[followRoutine]', error.message)
+  }
 }
 
 /** Every logged or planned day, with set counts, for streaks and stats. */

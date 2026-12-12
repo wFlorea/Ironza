@@ -209,6 +209,20 @@ export interface CatalogFood {
   name: string
   brand?: string
   per100g: Nutrition
+  /** For foods people count, like eggs: what one weighs. */
+  pieces?: FoodPieces
+}
+
+/** A size of a countable food; the label is empty when there is only one. */
+export interface PieceSize {
+  label: string
+  grams: number
+}
+
+/** How a food is counted, and what one weighs in each of its sizes, smallest first. */
+export interface FoodPieces {
+  unit: 'piece' | 'slice' | 'egg' | 'stalk' | 'clove'
+  sizes: PieceSize[]
 }
 
 /** A packaged food someone sends in when its barcode isn't found: nutrition per 100 g and the paths of its two photos. */

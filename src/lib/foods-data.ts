@@ -1,5 +1,6 @@
 // Common foods with their nutrition per 100 g, from USDA FoodData Central (public domain): Foundation Foods
 // where they have the food, SR Legacy otherwise, and FNDDS for dishes as they're eaten (mash, burgers, pizza).
+import { PIECES } from './food-pieces'
 import type { CatalogFood } from './types'
 
 interface CommonFood extends CatalogFood {
@@ -16,7 +17,7 @@ function food(
   fat: number,
   aliases?: string
 ): CommonFood {
-  return { id: `usda-${fdcId}`, name, per100g: { calories, protein, carbs, fat }, aliases }
+  return { id: `usda-${fdcId}`, name, per100g: { calories, protein, carbs, fat }, pieces: PIECES[name], aliases }
 }
 
 export const COMMON_FOODS: CommonFood[] = [

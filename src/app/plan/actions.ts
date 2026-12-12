@@ -2,10 +2,13 @@
 
 import { revalidatePath } from 'next/cache'
 import { getExercise } from '@/lib/exercises-data'
+import { getRoutine } from '@/lib/routines'
 import { MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE, isValidSetCount } from '@/lib/sets'
 import { WORKOUT_SPLIT_OPTIONS, isWorkoutSplit } from '@/lib/splits'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
-import { getSession } from '@/lib/data/session'
+import { getRoutineTemplates } from '@/lib/data/plans'
+import { getSession, getToday } from '@/lib/data/session'
+import { followRoutine, getWorkoutDay } from '@/lib/data/workouts'
 import type { ActionResult, RoutineItem, WorkoutSplit } from '@/lib/types'
 
 const MAX_ROUTINE_EXERCISES = 30
@@ -15,6 +18,25 @@ function revalidateRoutines() {
   revalidatePath('/schedule')
   revalidatePath('/dashboard')
   revalidatePath('/tracker')
+  revalidatePath('/profile')
+}
+
+/**
+ * Reads a split's routine and today's workout before the routine changes, and returns what to call with the new
+ * routine once it's saved, so a workout that has already started follows it.
+ */
+async function prepareWorkoutUpdate(split: WorkoutSplit): Promise<(after: RoutineItem[]) => Promise<void>> {
+  try {
+    const [templates, day] = await Promise.all([getRoutineTemplates(), getToday().then(getWorkoutDay)])
+    const before = getRoutine(split, templates)
+    return async (after) => {
+      if (day?.split === split) await followRoutine(day, before, after)
+    }
+  } catch (error) {
+    // The routine can still be saved; the tracker then offers "Sync with plan".
+    console.error('[prepareWorkoutUpdate]', error)
+    return async () => {}
+  }
 }
 
 /** Replaces a split's routine: its exercises in order, each with its number of sets. */
@@ -29,7 +51,7 @@ export async function saveRoutine(split: WorkoutSplit, items: RoutineItem[]): Pr
   const unique = [...new Map(items.map((item) => [item.exerciseId, item.sets])).entries()]
   if (unique.length > MAX_ROUTINE_EXERCISES) return fail(`A routine can have at most ${MAX_ROUTINE_EXERCISES} exercises.`)
 
-  const { user, supabase } = await getSession()
+  const [{ user, supabase }, updateWorkout] = await Promise.all([getSession(), prepareWorkoutUpdate(split)])
   const { error } = await supabase.from('routine_templates').upsert(
     {
       user_id: user.id,
@@ -41,6 +63,7 @@ export async function saveRoutine(split: WorkoutSplit, items: RoutineItem[]): Pr
     { onConflict: 'user_id,split' }
   )
   if (error) return dbFail('saveRoutine', error, 'Could not save the routine. Please try again.')
+  await updateWorkout(unique.map(([exerciseId, sets]) => ({ exerciseId, sets })))
 
   revalidateRoutines()
   return ok()
@@ -50,9 +73,10 @@ export async function saveRoutine(split: WorkoutSplit, items: RoutineItem[]): Pr
 export async function resetRoutine(split: WorkoutSplit): Promise<ActionResult> {
   if (!isWorkoutSplit(split)) return fail('Unknown workout type.')
 
-  const { user, supabase } = await getSession()
+  const [{ user, supabase }, updateWorkout] = await Promise.all([getSession(), prepareWorkoutUpdate(split)])
   const { error } = await supabase.from('routine_templates').delete().eq('user_id', user.id).eq('split', split)
   if (error) return dbFail('resetRoutine', error, 'Could not reset the routine. Please try again.')
+  await updateWorkout(getRoutine(split, {}))
 
   revalidateRoutines()
   return ok()
