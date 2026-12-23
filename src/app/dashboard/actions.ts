@@ -25,6 +25,7 @@ import {
   isPlanPace,
   isWeightPlan,
   planForDate,
+  planForStats,
   recommendedGoals,
 } from '@/lib/nutrition'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
@@ -87,7 +88,8 @@ export async function saveBodyStats(body: BodyStats, consent: boolean): Promise<
   const height = tenth(body.height)
   const [settings, today] = await Promise.all([getUserSettings(), getToday()])
   const stats = { ...body, weight, height }
-  const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, settings.weightPlan, settings.planPace)
+  const plan = planForStats(settings.body, stats, settings.goalWeight, settings.weightPlan)
+  const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, plan, settings.planPace)
   const goals = recommendedGoals(stats, next.plan, next.pace)
   const session = await getSession()
   // Clearing every field stores nothing, so it needs no consent.
@@ -130,7 +132,8 @@ export async function logWeeklyWeight(weight: number, consent: boolean): Promise
   const kg = Math.round(weight * 100) / 100
   const [settings, today] = await Promise.all([getUserSettings(), getToday()])
   const stats = { ...settings.body, weight: kg }
-  const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, settings.weightPlan, settings.planPace)
+  const plan = planForStats(settings.body, stats, settings.goalWeight, settings.weightPlan)
+  const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, plan, settings.planPace)
   const goals = recommendedGoals(stats, next.plan, next.pace)
   const session = await getSession()
   const refused = await requireHealthConsent(session, consent)

@@ -10,6 +10,7 @@ import {
   per100gOf,
   planCalories,
   planForDate,
+  planForStats,
   recommendedGoals,
   safePlanCalories,
   sumNutrition,
@@ -121,6 +122,22 @@ describe('isGoalDate', () => {
     expect(isGoalDate('2026-12-31', '2026-12-31')).toBe(false)
     expect(isGoalDate('2029-01-01', '2026-12-31')).toBe(false)
     expect(isGoalDate('soon', '2026-12-31')).toBe(false)
+  })
+})
+
+describe('planForStats', () => {
+  const body: BodyStats = { weight: 80, height: 180, age: 30, sex: 'male', bodyFat: null, activity: 'moderate' }
+  const incomplete: BodyStats = { ...body, activity: null }
+
+  it('follows a goal weight set before the stats were complete', () => {
+    expect(planForStats(incomplete, body, 75, 'maintain')).toBe('cut')
+    expect(planForStats(incomplete, body, 85, 'maintain')).toBe('bulk')
+  })
+
+  it('keeps a plan that was picked, and one from complete stats', () => {
+    expect(planForStats(incomplete, body, 75, 'bulk')).toBe('bulk')
+    expect(planForStats(body, { ...body, weight: 81 }, 75, 'maintain')).toBe('maintain')
+    expect(planForStats(incomplete, body, null, 'maintain')).toBe('maintain')
   })
 })
 

@@ -142,6 +142,16 @@ export function planTowards(weightKg: number, goalKg: number): WeightPlan {
   return goalKg < weightKg ? 'cut' : 'bulk'
 }
 
+/**
+ * The plan once the stats go from `before` to `after`. When they're complete for the first time, a goal weight set
+ * earlier decides between a cut and a bulk, since its plan couldn't be worked out until now.
+ */
+export function planForStats(before: BodyStats, after: BodyStats, goalKg: number | null, plan: WeightPlan): WeightPlan {
+  const completed = maintenanceCaloriesFor(before) === null && maintenanceCaloriesFor(after) !== null
+  if (!completed || plan !== 'maintain' || goalKg === null || after.weight === null) return plan
+  return planTowards(after.weight, goalKg)
+}
+
 /** About how many days a plan takes to reach the goal weight; null when it can't be told, or the plan doesn't lead there. */
 export function daysToGoal(body: BodyStats, goalKg: number, plan: WeightPlan, pace: PlanPace): number | null {
   const maintenance = maintenanceCaloriesFor(body)

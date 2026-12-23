@@ -10,7 +10,7 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 
 - [x] Remove the extra permissions on the two new tables, `shared_products` and `product_submissions` (done on the live
       database 2026-11-09)
-- [ ] Vercel → Settings → Environment Variables: add `ADMIN_EMAIL` with the email of my own account (needed to review
+- [x] Vercel → Settings → Environment Variables: add `ADMIN_EMAIL` with the email of my own account (needed to review
       products). Add it to `.env.local` too if I want to review while running it on my computer.
 - [x] Release it as v1.6 (2026-11-11). `public/muscle-map.svg` stays out unless I say otherwise.
 - [ ] Decide what to build next (I said "something different"; idea 2026-11-17: social profiles, friends and a feed,
@@ -18,7 +18,8 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 - [ ] After it's live, test on the phone while signed in (Claude can't sign in, so these are untested):
   - [ ] Tracker: log a set
   - [ ] Food: add a food, scan a barcode
-  - [ ] Send in an unknown product, then approve it at `/admin/products`
+  - [x] Send in an unknown product, then approve it at `/admin/products` (2026-12-24)
+  - [x] Save a workout note and a goal date (2026-12-24)
   - [ ] Settings: remove body data, and open the delete-account dialog
   - [ ] Sign out
   - [ ] Do I like the new colours and icon (2026-12-12: dusty purple, charcoal, gold)?
@@ -43,7 +44,8 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 **4. New name and domain: Ironza**
 
 - [x] Pick a name: **Ironza** (2026-11-12). Screened: no app on either store, no close trademark in TMview.
-- [ ] Buy `ironza.app` (`ironza.io` is free too, optional)
+- [ ] Buy `ironza.app` (`ironza.io` is free too, optional). Postponed 2026-12-24: the app stays on `gym.florea.lol`
+      until `florea.lol` expires. The Android app needs the new domain, so the Play Store dates below move with it.
 - [ ] Trademark (homework done 2026-11-12): file the word **IRONZA** at the EU office (EUIPO), which covers Romania
       too. Classes: 9 (the app), 42 (the web app as an online service), optionally 41 (fitness information).
       Online fees: €850 for one class, +€50 for the second, +€150 for each one after, so €900 for 9 + 42 and
@@ -196,7 +198,7 @@ password emails a link; the new-password page only takes a password within 30 mi
     - Privacy and Terms pages: food, body and photos count as health data, so sharing them needs its own clear
       consent; the lawyer should read this part too
   - Probably in two steps: profiles, friends and privacy first; the feed and photos after.
-- [x] **Journal** (live since 2026-12-23, not in a numbered release yet): write down thoughts and reminders, e.g. what
+- [x] **Journal** (v1.8): write down thoughts and reminders, e.g. what
       went wrong when you fail a PR.
   - A note on an exercise, written in the tracker, shows again the next time you do that exercise, until you write a
     newer one; plus a note for the whole workout, which shows again on the next workout of the same split.
@@ -205,10 +207,10 @@ password emails a link; the new-password page only takes a password within 30 mi
 - [ ] **Smartwatch** (idea 2026-12-12, not started): a web app can't read Apple Health or Android's Health Connect, so
       heart rate, steps and calories from a watch need a real phone app around Ironza first. To decide: what the watch
       should do (send in heart rate and calories, or show and tick off sets), and which watches come first.
-- [x] **Easier logging** (live since 2026-12-12, not in a numbered release yet): changing a routine in Plan updates today's started workout; a set's weight
+- [x] **Easier logging** (v1.8): changing a routine in Plan updates today's started workout; a set's weight
       and reps copy down to the sets after it; foods people count can be logged by the piece, with S, M, L and XL eggs.
-- [ ] **Photo scanning of meals** (v1.8): recognise the food in a photo, with grams you can correct
-- [x] **Weight goals with a deadline** (live since 2026-12-23, not in a numbered release yet): reach the goal weight by a
+- [ ] **Photo scanning of meals** (v1.9): recognise the food in a photo, with grams you can correct
+- [x] **Weight goals with a deadline** (v1.8): reach the goal weight by a
       date, and the pace follows from it, also after every weigh-in. It never goes past the quickest pace or the lower
       calorie limit.
 

@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import { Activity, Pencil, Target } from 'lucide-react'
-import { GoalsForm } from '@/components/GoalsForm'
+import { GoalsSheet } from '@/components/GoalsSheet'
 import { Card, StatItem } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
-import { ACTIVITY_LEVELS, BMI_CATEGORIES, SEXES, bmiCategory, bmiOf, goalWeightText } from '@/lib/body'
+import { ACTIVITY_LEVELS, BMI_CATEGORIES, SEXES, bmiCategory, bmiOf, goalWeightText, missingForCalories } from '@/lib/body'
 import { formatDate } from '@/lib/date'
 import { formatKcal, formatWeight } from '@/lib/format'
 import { WEIGHT_PLANS } from '@/lib/nutrition'
@@ -57,6 +57,9 @@ export function BodyCard({
     goals.calories !== null && `${formatKcal(goals.calories)} a day`,
   ].filter(Boolean)
 
+  // Without a goal yet, adding the details leads on to setting one (see GoalsSheet).
+  const setUp = !hasGoal && missingForCalories(body).length > 0
+
   function open(next: 'body' | 'goals') {
     setFormKey((key) => key + 1)
     setSheet(next)
@@ -70,7 +73,7 @@ export function BodyCard({
             <h2 className="font-semibold">BMI</h2>
             <p className="text-xs text-muted">{bmi === null ? 'Add your weight and height to see it' : bmiCategory(bmi).label}</p>
           </div>
-          <button type="button" onClick={() => open('body')} className={`${buttonStyles.chip} shrink-0 whitespace-nowrap`}>
+          <button type="button" onClick={() => open(setUp ? 'goals' : 'body')} className={`${buttonStyles.chip} shrink-0 whitespace-nowrap`}>
             <Pencil size={13} /> {hasStats ? 'Edit' : 'Add details'}
           </button>
         </div>
@@ -108,7 +111,7 @@ export function BodyCard({
               )}
             </p>
             <p className="text-[11px] text-muted">
-              {goalDetails.length > 0 ? goalDetails.join(', ') : 'Pick the weight you want and your daily calories.'}
+              {goalDetails.length > 0 ? goalDetails.join(', ') : setUp ? 'Add your details first, then pick your goal.' : 'Pick the weight you want and your daily calories.'}
             </p>
           </div>
           <button type="button" onClick={() => open('goals')} className={`${buttonStyles.soft} shrink-0 px-4 py-2.5 text-xs`}>
@@ -131,21 +134,20 @@ export function BodyCard({
           onSaved={() => setSheet(null)}
         />
       </Modal>
-      <Modal open={sheet === 'goals'} onClose={() => setSheet(null)} title="Your goals">
-        <GoalsForm
-          key={formKey}
-          body={body}
-          goalWeight={goalWeight}
-          goalDate={goalDate}
-          today={today}
-          goals={goals}
-          weightPlan={weightPlan}
-          planPace={planPace}
-          unit={unit}
-          onSaved={() => setSheet(null)}
-          onAddDetails={() => open('body')}
-        />
-      </Modal>
+      <GoalsSheet
+        key={`goals-${formKey}`}
+        open={sheet === 'goals'}
+        onClose={() => setSheet(null)}
+        body={body}
+        goalWeight={goalWeight}
+        goalDate={goalDate}
+        today={today}
+        goals={goals}
+        weightPlan={weightPlan}
+        planPace={planPace}
+        unit={unit}
+        healthConsent={healthConsent}
+      />
     </>
   )
 }

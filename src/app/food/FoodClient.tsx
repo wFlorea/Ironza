@@ -2,7 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from 'react'
 import { Bookmark, Copy, Loader2, Minus, Plus, Target } from 'lucide-react'
-import { GoalsForm } from '@/components/GoalsForm'
+import { GoalsSheet } from '@/components/GoalsSheet'
 import { Alert, Card, cardStyles } from '@/components/ui/Card'
 import { Meter } from '@/components/ui/Meter'
 import { Modal } from '@/components/ui/Modal'
@@ -52,6 +52,7 @@ export function FoodClient({
   weightPlan,
   planPace,
   weightUnit,
+  healthConsent,
 }: {
   date: IsoDate
   entries: FoodEntry[]
@@ -69,6 +70,7 @@ export function FoodClient({
   weightPlan: WeightPlan
   planPace: PlanPace
   weightUnit: WeightUnit
+  healthConsent: boolean
 }) {
   // `sheet` outlives `sheetOpen` so the sheet keeps its content while it slides away.
   const [sheet, setSheet] = useState<Sheet | null>(null)
@@ -178,20 +180,20 @@ export function FoodClient({
         )}
       </Modal>
 
-      <Modal open={goalsOpen} onClose={() => setGoalsOpen(false)} title="Your goals">
-        <GoalsForm
-          key={formKey}
-          body={body}
-          goalWeight={goalWeight}
-          goalDate={goalDate}
-          today={today}
-          goals={goals}
-          weightPlan={weightPlan}
-          planPace={planPace}
-          unit={weightUnit}
-          onSaved={() => setGoalsOpen(false)}
-        />
-      </Modal>
+      <GoalsSheet
+        key={`goals-${formKey}`}
+        open={goalsOpen}
+        onClose={() => setGoalsOpen(false)}
+        body={body}
+        goalWeight={goalWeight}
+        goalDate={goalDate}
+        today={today}
+        goals={goals}
+        weightPlan={weightPlan}
+        planPace={planPace}
+        unit={weightUnit}
+        healthConsent={healthConsent}
+      />
     </div>
   )
 }
