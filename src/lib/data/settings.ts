@@ -15,7 +15,7 @@ export const getUserSettings = cache(async (): Promise<UserSettings> => {
   const { data, error } = await supabase
     .from('user_settings')
     .select(
-      'split_order, tracked_exercise_ids, calorie_goal, protein_goal, carbs_goal, fat_goal, weight_kg, height_cm, age, sex, goal_weight_kg, weight_plan, plan_pace, body_fat, activity_level, rest_timer_on, rest_timer_seconds, weight_unit'
+      'split_order, tracked_exercise_ids, calorie_goal, protein_goal, carbs_goal, fat_goal, weight_kg, height_cm, age, sex, goal_weight_kg, goal_date, weight_plan, plan_pace, body_fat, activity_level, rest_timer_on, rest_timer_seconds, weight_unit'
     )
     .eq('user_id', user.id)
     .maybeSingle()
@@ -41,6 +41,7 @@ export const getUserSettings = cache(async (): Promise<UserSettings> => {
       activity: isActivityLevel(data?.activity_level) ? data.activity_level : null,
     },
     goalWeight: decimal(data?.goal_weight_kg),
+    goalDate: data?.goal_date ?? null,
     weightPlan: isWeightPlan(data?.weight_plan) ? data.weight_plan : 'maintain',
     planPace: isPlanPace(data?.plan_pace) ? data.plan_pace : DEFAULT_PLAN_PACE,
     restTimer: {

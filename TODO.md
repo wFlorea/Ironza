@@ -208,7 +208,9 @@ password emails a link; the new-password page only takes a password within 30 mi
 - [x] **Easier logging** (live since 2026-12-12, not in a numbered release yet): changing a routine in Plan updates today's started workout; a set's weight
       and reps copy down to the sets after it; foods people count can be logged by the piece, with S, M, L and XL eggs.
 - [ ] **Photo scanning of meals** (v1.8): recognise the food in a photo, with grams you can correct
-- [ ] **Weight goals with a deadline:** reach the goal weight by a date, and the pace follows from it
+- [x] **Weight goals with a deadline** (live since 2026-12-23, not in a numbered release yet): reach the goal weight by a
+      date, and the pace follows from it, also after every weigh-in. It never goes past the quickest pace or the lower
+      calorie limit.
 
 ## Upgrades
 

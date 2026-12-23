@@ -7,9 +7,10 @@ import { Card, StatItem } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
 import { ACTIVITY_LEVELS, BMI_CATEGORIES, SEXES, bmiCategory, bmiOf, goalWeightText } from '@/lib/body'
+import { formatDate } from '@/lib/date'
 import { formatKcal, formatWeight } from '@/lib/format'
 import { WEIGHT_PLANS } from '@/lib/nutrition'
-import type { BodyStats, NutritionGoals, PlanPace, WeightPlan, WeightUnit } from '@/lib/types'
+import type { BodyStats, IsoDate, NutritionGoals, PlanPace, WeightPlan, WeightUnit } from '@/lib/types'
 import { BodyForm } from './BodyForm'
 
 /** The BMI range the scale shows; values outside it sit at its ends. */
@@ -23,6 +24,8 @@ const scalePercent = (bmi: number) =>
 export function BodyCard({
   body,
   goalWeight,
+  goalDate,
+  today,
   goals,
   weightPlan,
   planPace,
@@ -31,6 +34,8 @@ export function BodyCard({
 }: {
   body: BodyStats
   goalWeight: number | null
+  goalDate: IsoDate | null
+  today: IsoDate
   goals: NutritionGoals
   weightPlan: WeightPlan
   planPace: PlanPace
@@ -93,7 +98,15 @@ export function BodyCard({
         <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-border bg-sunken p-3.5">
           <div className="min-w-0">
             <p className="text-[11px] text-muted">Goal</p>
-            <p className="font-semibold">{goalWeight === null ? 'No goal weight yet' : formatWeight(goalWeight, unit)}</p>
+            <p className="font-semibold">
+              {goalWeight === null ? 'No goal weight yet' : formatWeight(goalWeight, unit)}
+              {goalWeight !== null && goalDate !== null && goalDate > today && (
+                <span className="font-normal text-muted">
+                  {' '}
+                  by {formatDate(goalDate, { day: 'numeric', month: 'short', year: 'numeric' })}
+                </span>
+              )}
+            </p>
             <p className="text-[11px] text-muted">
               {goalDetails.length > 0 ? goalDetails.join(', ') : 'Pick the weight you want and your daily calories.'}
             </p>
@@ -108,6 +121,9 @@ export function BodyCard({
         <BodyForm
           key={formKey}
           body={body}
+          goalWeight={goalWeight}
+          goalDate={goalDate}
+          today={today}
           weightPlan={weightPlan}
           planPace={planPace}
           unit={unit}
@@ -120,6 +136,8 @@ export function BodyCard({
           key={formKey}
           body={body}
           goalWeight={goalWeight}
+          goalDate={goalDate}
+          today={today}
           goals={goals}
           weightPlan={weightPlan}
           planPace={planPace}

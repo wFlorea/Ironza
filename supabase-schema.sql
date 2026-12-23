@@ -79,6 +79,8 @@ CREATE TABLE user_settings (
   age INTEGER CHECK (age BETWEEN 13 AND 120),
   sex TEXT CHECK (sex IN ('male', 'female')),
   goal_weight_kg DECIMAL CHECK (goal_weight_kg BETWEEN 20 AND 400),
+  -- When the user wants to reach it by; the pace of their plan follows from it.
+  goal_date DATE,
   weight_plan TEXT CHECK (weight_plan IN ('cut', 'maintain', 'bulk')),
   plan_pace INTEGER CHECK (plan_pace IN (5, 10, 15, 20)),
   body_fat DECIMAL CHECK (body_fat BETWEEN 5 AND 50),

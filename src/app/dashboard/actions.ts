@@ -21,8 +21,10 @@ import {
   MAX_CALORIES,
   MAX_MACRO_GRAMS,
   MIN_CALORIE_GOAL,
+  isGoalDate,
   isPlanPace,
   isWeightPlan,
+  planForDate,
   recommendedGoals,
 } from '@/lib/nutrition'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
@@ -30,7 +32,7 @@ import { requireHealthConsent } from '@/lib/data/consent'
 import { getSession, getToday } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
 import { CHECK_IN_DISMISSED_COOKIE } from '@/lib/data/weight'
-import type { ActionResult, BodyStats, Nutrition, NutritionGoals, PlanPace, WeightPlan } from '@/lib/types'
+import type { ActionResult, BodyStats, IsoDate, Nutrition, NutritionGoals, PlanPace, WeightPlan } from '@/lib/types'
 
 function revalidateGoals() {
   revalidatePath('/dashboard')
@@ -62,7 +64,7 @@ const goalColumns = (goals: Nutrition | null) =>
 /**
  * Saves the weight, height, age and sex, the body fat and the activity level; null clears one. Once the stats behind
  * the daily calories are all there, the calorie and macro goals are set to the ones they and the user's weight plan
- * give (see `recommendedGoals`).
+ * give (see `recommendedGoals`). With a goal date, the pace is worked out again first (see `planForDate`).
  */
 export async function saveBodyStats(body: BodyStats, consent: boolean): Promise<ActionResult> {
   if (typeof body !== 'object' || body === null) return fail('Invalid details.')
@@ -83,8 +85,10 @@ export async function saveBodyStats(body: BodyStats, consent: boolean): Promise<
 
   const weight = hundredth(body.weight)
   const height = tenth(body.height)
-  const { weightPlan, planPace } = await getUserSettings()
-  const goals = recommendedGoals({ ...body, weight, height }, weightPlan, planPace)
+  const [settings, today] = await Promise.all([getUserSettings(), getToday()])
+  const stats = { ...body, weight, height }
+  const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, settings.weightPlan, settings.planPace)
+  const goals = recommendedGoals(stats, next.plan, next.pace)
   const session = await getSession()
   // Clearing every field stores nothing, so it needs no consent.
   if (Object.values(body).some((value) => value !== null)) {
@@ -101,6 +105,8 @@ export async function saveBodyStats(body: BodyStats, consent: boolean): Promise<
       sex: body.sex,
       body_fat: tenth(body.bodyFat),
       activity_level: body.activity,
+      weight_plan: next.plan,
+      plan_pace: next.pace,
       ...goalColumns(goals),
       updated_at: new Date().toISOString(),
     },
@@ -122,8 +128,10 @@ export async function logWeeklyWeight(weight: number, consent: boolean): Promise
   }
 
   const kg = Math.round(weight * 100) / 100
-  const [{ body, weightPlan, planPace }, today] = await Promise.all([getUserSettings(), getToday()])
-  const goals = recommendedGoals({ ...body, weight: kg }, weightPlan, planPace)
+  const [settings, today] = await Promise.all([getUserSettings(), getToday()])
+  const stats = { ...settings.body, weight: kg }
+  const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, settings.weightPlan, settings.planPace)
+  const goals = recommendedGoals(stats, next.plan, next.pace)
   const session = await getSession()
   const refused = await requireHealthConsent(session, consent)
   if (refused) return refused
@@ -139,7 +147,17 @@ export async function logWeeklyWeight(weight: number, consent: boolean): Promise
 
   const { error } = await supabase
     .from('user_settings')
-    .upsert({ user_id: user.id, weight_kg: kg, ...goalColumns(goals), updated_at: updatedAt }, { onConflict: 'user_id' })
+    .upsert(
+      {
+        user_id: user.id,
+        weight_kg: kg,
+        weight_plan: next.plan,
+        plan_pace: next.pace,
+        ...goalColumns(goals),
+        updated_at: updatedAt,
+      },
+      { onConflict: 'user_id' }
+    )
   if (error) return dbFail('logWeeklyWeight', error, 'Your check-in is saved, but your current weight could not be updated.')
 
   revalidateGoals()
@@ -161,15 +179,20 @@ export async function dismissWeeklyCheckIn(): Promise<void> {
   revalidatePath('/dashboard')
 }
 
-/** Saves the goal weight, the weight plan and its pace, and the daily calorie and macro goals; null clears a goal. */
+/** Saves the goal weight and the date to reach it by, the weight plan and its pace, and the daily calorie and macro goals; null clears a goal. */
 export async function saveGoals(
   goalWeight: number | null,
+  goalDate: IsoDate | null,
   plan: WeightPlan,
   pace: PlanPace,
   goals: NutritionGoals
 ): Promise<ActionResult> {
   if (!isOptionalAmount(goalWeight, MIN_WEIGHT_KG, MAX_WEIGHT_KG)) {
     return fail(`Set a goal weight between ${await weightRange()}, or leave it empty.`)
+  }
+  if (goalDate !== null && goalWeight === null) return fail('Set a goal weight to go with the date.')
+  if (goalDate !== null && !isGoalDate(goalDate, await getToday())) {
+    return fail('Pick a date from tomorrow up to 2 years ahead, or leave it empty.')
   }
   if (!isWeightPlan(plan)) return fail('Pick cut, maintain or bulk.')
   if (!isPlanPace(pace)) return fail('Pick one of the paces.')
@@ -188,6 +211,7 @@ export async function saveGoals(
     {
       user_id: user.id,
       goal_weight_kg: hundredth(goalWeight),
+      goal_date: goalDate,
       weight_plan: plan,
       plan_pace: pace,
       calorie_goal: goals.calories,

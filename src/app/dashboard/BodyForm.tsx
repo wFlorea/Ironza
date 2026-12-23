@@ -20,8 +20,8 @@ import {
   missingForCalories,
 } from '@/lib/body'
 import { formatKcal } from '@/lib/format'
-import { MACROS, WEIGHT_PLANS, parseAmount, planCalories, recommendedGoals } from '@/lib/nutrition'
-import type { ActivityLevel, BodyStats, Nutrition, PlanPace, Sex, WeightPlan, WeightUnit } from '@/lib/types'
+import { MACROS, WEIGHT_PLANS, parseAmount, planCalories, planForDate, recommendedGoals } from '@/lib/nutrition'
+import type { ActivityLevel, BodyStats, IsoDate, Nutrition, PlanPace, Sex, WeightPlan, WeightUnit } from '@/lib/types'
 import { toKg, weightText } from '@/lib/units'
 import { saveBodyStats } from './actions'
 import { BodyFatDial } from './BodyFatDial'
@@ -41,13 +41,20 @@ const withinRange = (value: number | null, min: number, max: number) =>
  */
 export function BodyForm({
   body,
-  weightPlan,
-  planPace,
+  goalWeight,
+  goalDate,
+  today,
+  weightPlan: savedPlan,
+  planPace: savedPace,
   unit,
   healthConsent,
   onSaved,
 }: {
   body: BodyStats
+  /** With a date, the pace follows from the stats typed here. */
+  goalWeight: number | null
+  goalDate: IsoDate | null
+  today: IsoDate
   /** The plan the daily goals follow; it's changed in the goals form. */
   weightPlan: WeightPlan
   planPace: PlanPace
@@ -75,6 +82,7 @@ export function BodyForm({
   const bmi = validWeight !== null && validHeight !== null ? bmiOf(validWeight, validHeight) : null
   const stats = { weight: validWeight, height: validHeight, age: validAge, sex, bodyFat, activity }
   const maintenance = maintenanceCaloriesFor(stats)
+  const { plan: weightPlan, pace: planPace } = planForDate(stats, goalWeight, goalDate, today, savedPlan, savedPace)
   const goals = recommendedGoals(stats, weightPlan, planPace)
   const missing = missingForCalories(stats)
 

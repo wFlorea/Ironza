@@ -102,6 +102,7 @@ export async function removeBodyData(): Promise<ActionResult> {
       body_fat: null,
       activity_level: null,
       goal_weight_kg: null,
+      goal_date: null,
       updated_at: new Date().toISOString(),
     })
     .eq('user_id', user.id)

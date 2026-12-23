@@ -47,6 +47,8 @@ export function FoodClient({
   goals,
   body,
   goalWeight,
+  goalDate,
+  today,
   weightPlan,
   planPace,
   weightUnit,
@@ -62,6 +64,8 @@ export function FoodClient({
   /** The user's body stats, goal weight and weight plan, for the goals form. */
   body: BodyStats
   goalWeight: number | null
+  goalDate: IsoDate | null
+  today: IsoDate
   weightPlan: WeightPlan
   planPace: PlanPace
   weightUnit: WeightUnit
@@ -179,6 +183,8 @@ export function FoodClient({
           key={formKey}
           body={body}
           goalWeight={goalWeight}
+          goalDate={goalDate}
+          today={today}
           goals={goals}
           weightPlan={weightPlan}
           planPace={planPace}

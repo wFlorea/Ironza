@@ -2,9 +2,9 @@
 
 Fitness PWA: a workout schedule, a routine per workout type (split), a set-by-set workout tracker
 with a rest timer, streaks, gym history, a food log with barcode scanning and calorie and macro goals, and body stats (BMI, body fat, sex, activity level)
-with a goal weight and weekly weigh-ins; the body stats set the daily calorie and macro goals (Mifflin–St Jeor BMR × activity level).
+with a goal weight (and a date to reach it by, which sets the pace) and weekly weigh-ins; the body stats set the daily calorie and macro goals (Mifflin–St Jeor BMR × activity level).
 Settings: rest timer on/off and length, kg or lb (weights are always stored in kg), a Monday weigh-in push reminder, data export, removing body data, account deletion.
-Planned: photo scanning of meals (v1.8), weight goals with a deadline.
+Planned: photo scanning of meals (v1.8).
 
 ## Stack
 - Next.js 16 (App Router) + React 19 + TypeScript
@@ -30,7 +30,7 @@ Planned: photo scanning of meals (v1.8), weight goals with a deadline.
 - `src/lib/types.ts` = shared types; feature constants and helpers sit next to it:
   `splits.ts`, `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL), `navigation.ts` (which tab a page belongs to, which way it animates in),
   `units.ts` (kg/lb conversion), `notes.ts` (journal: note limit, picking the note from last time), `push.ts` (push endpoints, reminder timing),
-  `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central), `food-pieces.ts` (what one piece of the countable foods weighs, egg sizes), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `retention.ts` (how long unused data is kept)
+  `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces, the pace a goal date asks for), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central), `food-pieces.ts` (what one piece of the countable foods weighs, egg sizes), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `retention.ts` (how long unused data is kept)
 - `src/lib/data/` = server-only data access (session, plans, workouts, food, settings, weight, progress, notes, `open-food-facts.ts` product search and barcode lookup, `products.ts` products added through the app, `consent.ts` body-data consent, kept in the auth `user_metadata`)
   and `ActionResult` helpers for server actions
 - `src/components/ui/` = shared UI (Page, Card, Alert, Modal, SubmitButton, Switch, MenuLink, LineChart, Meter, button/input styles, Logo = the app icon shown next to the name, PlateMark = faint plate decoration);
