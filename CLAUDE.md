@@ -38,6 +38,7 @@ Planned: photo scanning of meals (v1.9).
   `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready);
   `GoalsSheet.tsx` = goals sheet, which asks for missing body details first; `GoalsForm.tsx` = the goals in it, with `PlanSlider.tsx` (cut/maintain/bulk) and `PaceDial.tsx` (circle slider for the pace)
 - `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware)
+- `supabase/templates/` = the emails Supabase Auth sends; `build.mjs` writes the HTML, which is pasted into Supabase by hand
 - `supabase-schema.sql` = current DB schema; `supabase/migrations/` = changes to apply (update both when tables change)
 
 ## Commands
