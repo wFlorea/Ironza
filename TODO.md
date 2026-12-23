@@ -196,8 +196,8 @@ password emails a link; the new-password page only takes a password within 30 mi
     - Privacy and Terms pages: food, body and photos count as health data, so sharing them needs its own clear
       consent; the lawyer should read this part too
   - Probably in two steps: profiles, friends and privacy first; the feed and photos after.
-- [ ] **Journal** (idea 2026-12-12, built 2026-12-23, not released): write down thoughts and reminders, e.g. what went
-      wrong when you fail a PR. Before deploying: apply `20261223120000_workout_notes.sql` to the live database.
+- [x] **Journal** (live since 2026-12-23, not in a numbered release yet): write down thoughts and reminders, e.g. what
+      went wrong when you fail a PR.
   - A note on an exercise, written in the tracker, shows again the next time you do that exercise, until you write a
     newer one; plus a note for the whole workout, which shows again on the next workout of the same split.
   - Notes are in the data export, account deletion and the privacy page.
