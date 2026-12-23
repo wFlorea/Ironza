@@ -31,7 +31,8 @@ export default function PrivacyPage() {
             you accepted the Terms.
           </li>
           <li>
-            <strong>Training:</strong> your schedule, routines, workouts, sets and pinned exercises.
+            <strong>Training:</strong> your schedule, routines, workouts, sets, pinned exercises and the notes you
+            write in the tracker.
           </li>
           <li>
             <strong>Food:</strong> what you log, saved meals, water, and your goal weight and calorie and macro goals.

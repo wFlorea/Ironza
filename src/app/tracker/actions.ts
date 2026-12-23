@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { getExercise } from '@/lib/exercises-data'
+import { MAX_NOTE_LENGTH, WHOLE_WORKOUT } from '@/lib/notes'
 import { resolveRoutine } from '@/lib/routines'
 import { DEFAULT_REPS, MAX_REPS, MAX_SETS_PER_EXERCISE, MAX_WEIGHT_KG, MIN_SETS_PER_EXERCISE, isValidSetCount } from '@/lib/sets'
 import { isSplitType, isWorkoutSplit } from '@/lib/splits'
@@ -261,6 +262,28 @@ export async function syncWithPlan(logId: string): Promise<ActionResult<WorkoutS
 
   revalidateWorkout()
   return ok(sortSets(fresh.map(toWorkoutSet)))
+}
+
+/** Saves the note on an exercise, or on the whole workout (`WHOLE_WORKOUT`). An empty note is removed. */
+export async function saveNote(logId: string, exerciseId: string, note: string): Promise<ActionResult> {
+  if (typeof logId !== 'string' || !UUID.test(logId)) return fail('Unknown workout.')
+  if (exerciseId !== WHOLE_WORKOUT && (typeof exerciseId !== 'string' || !getExercise(exerciseId))) {
+    return fail('Unknown exercise.')
+  }
+  if (typeof note !== 'string') return fail('Invalid note.')
+  const text = note.trim()
+  if (text.length > MAX_NOTE_LENGTH) return fail(`Keep the note under ${MAX_NOTE_LENGTH} characters.`)
+
+  const { supabase } = await getSession()
+  // Row-level security rejects logs that belong to someone else.
+  const { error } = text
+    ? await supabase.from('workout_notes').upsert(
+        { workout_log_id: logId, exercise_id: exerciseId, note: text, updated_at: new Date().toISOString() },
+        { onConflict: 'workout_log_id,exercise_id' }
+      )
+    : await supabase.from('workout_notes').delete().eq('workout_log_id', logId).eq('exercise_id', exerciseId)
+  if (error) return dbFail('saveNote', error, 'Could not save the note. Please try again.')
+  return ok()
 }
 
 export async function finishWorkout(logId: string): Promise<ActionResult> {

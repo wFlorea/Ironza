@@ -9,12 +9,14 @@ import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
 import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { formatClock, formatWeight, plural } from '@/lib/format'
+import { WHOLE_WORKOUT } from '@/lib/notes'
 import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, setsToFill } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
-import type { Exercise, PlannedExercise, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutSet } from '@/lib/types'
+import type { Exercise, PlannedExercise, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutNotes, WorkoutSet } from '@/lib/types'
 import { fromKg, roundWeight, toKg } from '@/lib/units'
 import { addExerciseToWorkout, finishWorkout, syncWithPlan } from './actions'
 import { useRestTimer, useSetPersistence } from './hooks'
+import { EarlierNote, NoteBox } from './NoteBox'
 import { applyChanges, type SetChange } from './outbox'
 
 const UNSENT_MESSAGE = 'You’re offline. Your sets are saved on this phone; try again once you’re back online.'
@@ -45,12 +47,15 @@ function restoreSet(sets: WorkoutSet[], set: WorkoutSet): WorkoutSet[] {
 export function TrackerClient({
   day,
   plannedExercises,
+  notes,
   restTimer,
   personalBests,
   weightUnit,
 }: {
   day: WorkoutDay
   plannedExercises: PlannedExercise[]
+  /** The journal; null when it couldn't be loaded, which hides it so a saved note isn't overwritten. */
+  notes: WorkoutNotes | null
   /** From Settings: whether ticking off a set starts the rest countdown, and its length. */
   restTimer: RestTimerSettings
   /** The heaviest weight ticked off so far for each exercise, in kg. */
@@ -236,6 +241,8 @@ export function TrackerClient({
         </div>
       </div>
 
+      {notes?.previous[WHOLE_WORKOUT] && <EarlierNote previous={notes.previous[WHOLE_WORKOUT]} />}
+
       {behindCount > 0 && (
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary/50 bg-surface p-3.5">
           <p className="text-xs text-foreground/80">
@@ -299,6 +306,8 @@ export function TrackerClient({
             onToggle={toggleCompleted}
             onDelete={deleteSet}
             unit={weightUnit}
+            logId={day.id}
+            notes={notes}
           />
         ))
       )}
@@ -318,6 +327,18 @@ export function TrackerClient({
         >
           <Plus size={18} className="text-primary" /> Add another exercise
         </button>
+
+        {notes && (
+          <div className="rounded-2xl border border-border bg-surface p-3">
+            <h3 className="mb-1 px-2 text-xs font-bold text-foreground/80">About this workout</h3>
+            <NoteBox
+              logId={day.id}
+              exerciseId={WHOLE_WORKOUT}
+              label="this workout"
+              initialNote={notes.current[WHOLE_WORKOUT] ?? ''}
+            />
+          </div>
+        )}
 
         {!finished && completed.length > 0 && (
           <button
@@ -392,6 +413,8 @@ function ExerciseCard({
   onToggle,
   onDelete,
   unit,
+  logId,
+  notes,
 }: {
   index: number
   exerciseId: string
@@ -405,6 +428,8 @@ function ExerciseCard({
   onToggle: (set: WorkoutSet) => void
   onDelete: (set: WorkoutSet) => void
   unit: WeightUnit
+  logId: string
+  notes: WorkoutNotes | null
 }) {
   const exercise = getExercise(exerciseId)
   const name = exercise?.name ?? sets[0]?.exercise_name ?? 'Exercise'
@@ -439,6 +464,7 @@ function ExerciseCard({
       </header>
 
       <div className="space-y-2.5 p-4">
+        {notes?.previous[exerciseId] && <EarlierNote previous={notes.previous[exerciseId]} />}
         <div className="grid grid-cols-12 gap-2 px-2 text-[11px] font-black uppercase tracking-wider text-muted" aria-hidden>
           <span className="col-span-2 text-center">Set</span>
           <span className="col-span-4 text-center">{unit}</span>
@@ -475,6 +501,15 @@ function ExerciseCard({
           {isAdding ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
           {ordered.length === 0 ? `Add ${plural(plannedSets, 'set')}` : `Add set ${ordered.length + 1}`}
         </button>
+
+        {notes && (
+          <NoteBox
+            logId={logId}
+            exerciseId={exerciseId}
+            label={name}
+            initialNote={notes.current[exerciseId] ?? ''}
+          />
+        )}
       </div>
     </section>
   )

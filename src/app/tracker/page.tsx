@@ -9,6 +9,7 @@ import { plural } from '@/lib/format'
 import { resolveRoutine } from '@/lib/routines'
 import { REST_DAY, getSplitOption } from '@/lib/splits'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
+import { getWorkoutNotes } from '@/lib/data/notes'
 import { getExerciseHistory } from '@/lib/data/progress'
 import { getToday } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
@@ -38,6 +39,11 @@ export default async function TrackerPage() {
   const dateLabel = formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
 
   if (day && day.sets.length > 0) {
+    // Logging sets matters more than the notes, so the workout still opens when they can't be read.
+    const notes = await getWorkoutNotes(day).catch((error) => {
+      console.error('[tracker notes]', error)
+      return null
+    })
     return (
       <Page>
         <PageHeader eyebrow={dateLabel} title={`${option.emoji} ${option.name}`} action={planLink} />
@@ -45,6 +51,7 @@ export default async function TrackerPage() {
           key={day.id}
           day={day}
           plannedExercises={exercises}
+          notes={notes}
           restTimer={settings.restTimer}
           weightUnit={settings.weightUnit}
           personalBests={Object.fromEntries(history.map((entry) => [entry.exerciseId, entry.bestWeight]))}

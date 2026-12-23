@@ -28,6 +28,8 @@ as a PWA and works like a native app.
   turn it off), and your phone vibrates when it's done.
 - **Works without signal:** sets you log in a basement gym are kept on your phone and sent once you're back online.
 - **Personal bests:** a note pops up when a set beats the heaviest weight you've lifted on that exercise.
+- **Journal:** write a note on an exercise or the whole workout; an exercise's last note shows again the next time
+  you do it.
 - **Stays in sync with your plan:** if you edit a routine, "Sync with plan" adds or removes exercises and
   sets in today's workout to match it.
 - **Workout summary:** when you finish a workout, you see how many sets you completed and your total volume.

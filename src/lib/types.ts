@@ -152,6 +152,20 @@ export interface WorkoutDay {
   sets: WorkoutSet[]
 }
 
+/** A note from an earlier workout. */
+export interface PreviousNote {
+  note: string
+  date: IsoDate
+}
+
+/** Journal notes by exercise id; the one about the whole workout is under `WHOLE_WORKOUT` (see notes.ts). */
+export interface WorkoutNotes {
+  /** Written in this workout. */
+  current: Record<string, string>
+  /** The latest one from before it. */
+  previous: Record<string, PreviousNote>
+}
+
 /** One day of history, as needed by streaks and stats. */
 export interface DaySummary {
   date: IsoDate
