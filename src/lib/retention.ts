@@ -8,6 +8,9 @@ export const WAITING_PRODUCT_DAYS = 30
 /** An uploaded photo that no product points to (the upload finished, sending the form didn't). */
 export const STRAY_PHOTO_DAYS = 2
 
+/** When someone scanned a meal photo is only needed for the daily limit, so the weekly cleanup removes older times. */
+export const MEAL_SCAN_DAYS = 2
+
 const DAY_MS = 24 * 60 * 60 * 1000
 
 /** The moment before which something is more than `days` old, as an ISO timestamp. */

@@ -4,8 +4,10 @@ import { Page, PageHeader } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { addDays, formatDate, isIsoDate } from '@/lib/date'
 import { getFoodEntries, getRecentFoods, getSavedMeals, getWater } from '@/lib/data/food'
-import { getToday } from '@/lib/data/session'
+import { hasPro } from '@/lib/data/pro'
+import { getToday, requireUser } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
+import { hasPhotoConsent } from '@/lib/legal'
 import type { IsoDate, Meal } from '@/lib/types'
 import { FoodClient } from './FoodClient'
 
@@ -14,13 +16,15 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
   // Earlier days can be viewed and filled in later; days that haven't happened can't.
   const date = isIsoDate(requested) && requested <= today ? requested : today
   const previousDate = addDays(date, -1)
-  const [entries, previousEntries, recentFoods, savedMeals, water, settings] = await Promise.all([
+  const [entries, previousEntries, recentFoods, savedMeals, water, settings, user, pro] = await Promise.all([
     getFoodEntries(date),
     getFoodEntries(previousDate),
     getRecentFoods(),
     getSavedMeals(),
     getWater(date),
     getUserSettings(),
+    requireUser(),
+    hasPro(),
   ])
   // What each meal of the day before came to, so an empty meal can be copied from it.
   const previousMeals: Partial<Record<Meal, number>> = {}
@@ -51,6 +55,7 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
         planPace={settings.planPace}
         weightUnit={settings.weightUnit}
         healthConsent={settings.healthConsent}
+        photoScan={{ available: pro, consent: hasPhotoConsent(user.user_metadata) }}
       />
     </Page>
   )

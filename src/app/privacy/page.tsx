@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ContactEmail, LegalList, LegalPage, LegalSection, legalLinkStyles } from '@/components/LegalPage'
 import { MIN_AGE } from '@/lib/body'
 import { OPERATOR } from '@/lib/legal'
-import { UNCONFIRMED_SIGNUP_DAYS, WAITING_PRODUCT_DAYS } from '@/lib/retention'
+import { MEAL_SCAN_DAYS, UNCONFIRMED_SIGNUP_DAYS, WAITING_PRODUCT_DAYS } from '@/lib/retention'
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -47,6 +47,11 @@ export default function PrivacyPage() {
             photos are re-saved on your phone first, which removes location and camera details.
           </li>
           <li>
+            <strong>Pro and meal photos:</strong> whether you have Pro, and when you scanned a photo, for the daily limit. The
+            photo is made smaller on your phone, which removes location and camera details, and the app doesn&apos;t keep
+            it: only the foods you save go into your log.
+          </li>
+          <li>
             <strong>Reminders, if you turn them on:</strong>{' '}
             your device&apos;s push address and its time zone.
           </li>
@@ -69,6 +74,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Your body details:</strong> your explicit consent, Art. 6(1)(a) and 9(2)(a). The app works without them.
+          </li>
+          <li>
+            <strong>Scanning meal photos:</strong> your explicit consent, Art. 6(1)(a) and 9(2)(a), since what you eat can say
+            something about your health. You&apos;re asked before the first one.
           </li>
           <li>
             <strong>Push reminders:</strong> your consent, Art. 6(1)(a).
@@ -100,6 +109,11 @@ export default function PrivacyPage() {
             server, without your name or IP address.
           </li>
           <li>
+            <strong>Anthropic</strong>, an AI company in the United States, receives the meal photos you scan and the note you
+            add, without your name, email or IP address, to work out which foods are in them. It normally deletes them within 30
+            days, and can keep them longer when the law or its safety rules require it.
+          </li>
+          <li>
             <strong>jsDelivr</strong>{' '}
             supplies the scanner&apos;s barcode reader on phones without a built-in one, so it
             sees your IP address when the file downloads.
@@ -127,6 +141,7 @@ export default function PrivacyPage() {
             Approved products stay in the shared list after that. They hold only the barcode, name and nutrition values,
             with nothing that links them to you.
           </li>
+          <li>The times of your photo scans are deleted in a weekly cleanup, once they&apos;re more than {MEAL_SCAN_DAYS} days old.</li>
           <li>A sign-up whose email is never confirmed is deleted after {UNCONFIRMED_SIGNUP_DAYS} days.</li>
           <li>Provider logs and backups can hold copies for a limited time before they expire.</li>
         </LegalList>
@@ -173,6 +188,9 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Withdraw consent for body details:</strong> Settings, Remove my body data.
+          </li>
+          <li>
+            <strong>Withdraw consent for meal photos:</strong> Settings, Meal photos.
           </li>
           <li>
             <strong>Stop reminders:</strong> turn them off in Settings.

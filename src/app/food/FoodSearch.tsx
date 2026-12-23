@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, type ReactNode } from 'react'
-import { Loader2, PenLine, ScanBarcode, Search, Store } from 'lucide-react'
+import { Camera, Loader2, PenLine, ScanBarcode, Search, Store } from 'lucide-react'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { searchCommonFoods } from '@/lib/foods-data'
 import { formatGrams } from '@/lib/format'
@@ -24,6 +24,7 @@ export function FoodSearch({
   onPickRecent,
   onManual,
   onScan,
+  onPhoto,
 }: {
   query: string
   onQueryChange: (query: string) => void
@@ -34,6 +35,8 @@ export function FoodSearch({
   onPickRecent: (food: FoodItem) => void
   onManual: () => void
   onScan: () => void
+  /** Opens the meal photo scan; left out for people without Pro. */
+  onPhoto?: () => void
 }) {
   const text = query.trim()
   const commonFoods = searchCommonFoods(text)
@@ -98,6 +101,17 @@ export function FoodSearch({
         >
           <ScanBarcode size={20} />
         </button>
+        {onPhoto && (
+          <button
+            type="button"
+            onClick={onPhoto}
+            aria-label="Scan a photo of your meal"
+            title="Scan a photo of your meal"
+            className="press flex w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-sunken text-primary hover:border-primary [--press-scale:0.88]"
+          >
+            <Camera size={20} />
+          </button>
+        )}
       </div>
 
       <div className="-mx-2 mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto px-2 pb-1">

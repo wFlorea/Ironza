@@ -51,6 +51,10 @@ export default function TermsPage() {
           (Open Database Licence), USDA FoodData Central, and products sent in by users. They can be wrong or out of date, so
           check the label when it matters, above all for allergies.
         </p>
+        <p>
+          Photo scans are done by an AI, which can miss or mistake foods and be far off on amounts. Check its answer before you
+          save it, and never use it to find out whether a meal is safe for an allergy or a medical diet.
+        </p>
       </LegalSection>
 
       <LegalSection title="Products you send in">

@@ -7,9 +7,9 @@ export const OPERATOR = {
 } as const
 
 /** Shown on the legal pages. Change both when their text changes. */
-export const LEGAL_UPDATED = '23 December 2026'
+export const LEGAL_UPDATED = '24 December 2026'
 /** Saved with each account, so we can tell which terms it accepted. */
-export const LEGAL_VERSION = '2026-12-23'
+export const LEGAL_VERSION = '2026-12-24'
 
 /**
  * When the user agreed that we keep their body details (health data under the GDPR, which needs explicit consent).
@@ -17,6 +17,19 @@ export const LEGAL_VERSION = '2026-12-23'
  */
 export const HEALTH_CONSENT_KEY = 'health_consent_at'
 
+/** When the user agreed that their meal photos are sent to the AI service that scans them; kept the same way. */
+export const PHOTO_CONSENT_KEY = 'photo_scan_consent_at'
+
+export type ConsentKey = typeof HEALTH_CONSENT_KEY | typeof PHOTO_CONSENT_KEY
+
+function hasConsent(metadata: Record<string, unknown> | undefined, key: ConsentKey): boolean {
+  return typeof metadata?.[key] === 'string'
+}
+
 export function hasHealthConsent(metadata: Record<string, unknown> | undefined): boolean {
-  return typeof metadata?.[HEALTH_CONSENT_KEY] === 'string'
+  return hasConsent(metadata, HEALTH_CONSENT_KEY)
+}
+
+export function hasPhotoConsent(metadata: Record<string, unknown> | undefined): boolean {
+  return hasConsent(metadata, PHOTO_CONSENT_KEY)
 }

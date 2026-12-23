@@ -4,7 +4,7 @@ Fitness PWA: a workout schedule, a routine per workout type (split), a set-by-se
 with a rest timer, streaks, gym history, a food log with barcode scanning and calorie and macro goals, and body stats (BMI, body fat, sex, activity level)
 with a goal weight (and a date to reach it by, which sets the pace) and weekly weigh-ins; the body stats set the daily calorie and macro goals (Mifflin–St Jeor BMR × activity level).
 Settings: rest timer on/off and length, kg or lb (weights are always stored in kg), a Monday weigh-in push reminder, data export, removing body data, account deletion.
-Planned: photo scanning of meals (v1.9).
+Pro plan (given out by hand, no payments): scanning a photo of a meal with Claude.
 
 ## Stack
 - Next.js 16 (App Router) + React 19 + TypeScript
@@ -21,11 +21,15 @@ Planned: photo scanning of meals (v1.9).
 ## Structure
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
 - Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, privacy, terms,
-  auth/confirm (email links), api/account/export, api/cron/weight-reminder, api/cron/cleanup
+  auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/cron/weight-reminder, api/cron/cleanup
 - `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket)
+- `src/app/food/MealScan.tsx` = meal photo screens (Pro): consent, photo and note, correcting the found foods; posts to `api/food/scan`
+  (a route, so a slow scan doesn't hold up server actions); `src/lib/data/meal-scan.ts` = the call to Claude, with the model in `SCAN_MODEL`;
+  `src/lib/meal-scan.ts` = limits, prompt and checking the answer. Photos are never stored; `start_meal_scan()` in the database counts scans
+- `src/app/admin/pro` = gives or removes Pro (`pro_members`, which users can only read); `src/lib/data/pro.ts` = `hasPro()`
 - `src/app/admin/products` = review page for sent-in products, only for the `ADMIN_EMAIL` account; approved ones land in `shared_products` and are found by every user's scan
 - `src/lib/types.ts` = shared types; feature constants and helpers sit next to it:
   `splits.ts`, `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL), `navigation.ts` (which tab a page belongs to, which way it animates in),

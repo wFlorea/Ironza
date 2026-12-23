@@ -17,6 +17,7 @@ import type {
   Meal,
   Nutrition,
   NutritionGoals,
+  PhotoScanAccess,
   PlanPace,
   SavedMeal,
   WeightPlan,
@@ -53,6 +54,7 @@ export function FoodClient({
   planPace,
   weightUnit,
   healthConsent,
+  photoScan,
 }: {
   date: IsoDate
   entries: FoodEntry[]
@@ -71,6 +73,7 @@ export function FoodClient({
   planPace: PlanPace
   weightUnit: WeightUnit
   healthConsent: boolean
+  photoScan: PhotoScanAccess
 }) {
   // `sheet` outlives `sheetOpen` so the sheet keeps its content while it slides away.
   const [sheet, setSheet] = useState<Sheet | null>(null)
@@ -160,6 +163,7 @@ export function FoodClient({
             entry={sheet.entry}
             recentFoods={recentFoods}
             savedMeals={savedMeals}
+            photoScan={photoScan}
             onSaved={(id) => {
               if (id) setJustAdded(id)
               setSheetOpen(false)

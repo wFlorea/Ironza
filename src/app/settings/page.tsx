@@ -4,11 +4,13 @@ import { cardStyles } from '@/components/ui/Card'
 import { MenuLink } from '@/components/ui/MenuLink'
 import { Page, PageHeader, SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
+import { hasPro } from '@/lib/data/pro'
 import { requireUser } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
-import { OPERATOR } from '@/lib/legal'
+import { OPERATOR, hasPhotoConsent } from '@/lib/legal'
 import { SendPasswordLink } from '@/app/password/SendPasswordLink'
 import { DeleteAccount } from './DeleteAccount'
+import { PhotoConsentSetting } from './PhotoConsentSetting'
 import { PushReminder } from './PushReminder'
 import { RemoveBodyData } from './RemoveBodyData'
 import { RestTimerSetting } from './RestTimerSetting'
@@ -17,7 +19,8 @@ import { WeightUnitSetting } from './WeightUnitSetting'
 export const metadata = { title: 'Settings' }
 
 export default async function SettingsPage() {
-  const [user, settings] = await Promise.all([requireUser(), getUserSettings()])
+  const [user, settings, pro] = await Promise.all([requireUser(), getUserSettings(), hasPro()])
+  const photoConsent = hasPhotoConsent(user.user_metadata)
 
   return (
     <Page>
@@ -39,6 +42,14 @@ export default async function SettingsPage() {
         <SectionTitle subtitle="For weights everywhere in the app">Units</SectionTitle>
         <WeightUnitSetting initial={settings.weightUnit} />
       </section>
+
+      {/* Also without Pro once agreed, so it can always be taken back. */}
+      {(pro || photoConsent) && (
+        <section className="mb-8">
+          <SectionTitle subtitle="Part of Pro">Meal photos</SectionTitle>
+          <PhotoConsentSetting initial={photoConsent} />
+        </section>
+      )}
 
       {process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && (
         <section className="mb-8">

@@ -4,10 +4,11 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
-import { setHealthConsent } from '@/lib/data/consent'
+import { setConsent } from '@/lib/data/consent'
 import { removeUserProductPhotos } from '@/lib/data/products'
 import { getSession } from '@/lib/data/session'
 import { isValidTimeZone, TIMEZONE_COOKIE } from '@/lib/date'
+import { HEALTH_CONSENT_KEY, PHOTO_CONSENT_KEY } from '@/lib/legal'
 import { isPushEndpoint } from '@/lib/push'
 import { isRestSeconds } from '@/lib/sets'
 import type { ActionResult, WeightUnit } from '@/lib/types'
@@ -84,6 +85,18 @@ export async function saveWeightUnit(unit: WeightUnit): Promise<ActionResult> {
   return ok()
 }
 
+/** Agrees that meal photos are sent to the AI service that scans them, or takes that back. */
+export async function savePhotoConsent(agreed: boolean): Promise<ActionResult> {
+  if (typeof agreed !== 'boolean') return fail('Invalid choice.')
+
+  const { supabase } = await getSession()
+  const error = await setConsent(supabase, PHOTO_CONSENT_KEY, agreed ? new Date().toISOString() : null)
+  if (error) return dbFail('savePhotoConsent', error, 'Could not save your choice. Please try again.')
+  revalidatePath('/food')
+  revalidatePath('/settings')
+  return ok()
+}
+
 /** Deletes the body details and every weigh-in, and withdraws the consent to keep them; workouts and food stay. */
 export async function removeBodyData(): Promise<ActionResult> {
   const { user, supabase } = await getSession()
@@ -108,7 +121,7 @@ export async function removeBodyData(): Promise<ActionResult> {
     .eq('user_id', user.id)
   if (error) return dbFail('removeBodyData', error, message)
 
-  const consentError = await setHealthConsent(supabase, null)
+  const consentError = await setConsent(supabase, HEALTH_CONSENT_KEY, null)
   if (consentError) return dbFail('removeBodyData', consentError, message)
 
   revalidatePath('/', 'layout')
