@@ -51,6 +51,7 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
   - Plan (2026-11-16): I'll set up an SRL anyway, for the Play Store and to earn money. An SRL counts for the grant:
     if it's registered in time to apply by 4 December, the SRL gets the grant first, then files the EU mark in its
     own name (about €225–350 instead of €900). If not, the SRL files later, maybe with the 2027 grant.
+    (2026-12-23: the 4 December deadline has passed, so this now waits for the 2027 grant.)
     SRL basics (2026, to confirm with an accountant): 500 lei share capital + about 152 lei ONRC fee, about 3–5
     working days. The grant form also needs the company's tax number and a bank certificate.
   - Why an SRL helps with the Play Store: an app that earns money must show the developer's address, phone and
@@ -170,16 +171,15 @@ password emails a link; the new-password page only takes a password within 30 mi
 ## Planned features
 
 - [x] **Barcode scanning** (v1.5): scan a packaged food and look it up on Open Food Facts
-- [ ] **Shared products:** when a barcode isn't found, people send the product with photos; approved ones work for everyone.
-      Built, not released; `20261109120000_shared_products.sql` is applied to the live database. Before deploying: set
-      `ADMIN_EMAIL` on Vercel.
-- [ ] **Legal pages and consents:** Privacy and Terms pages, sign-up consent with a minimum age of 16, consent for body
-      details and "Remove my body data" in Settings. Built, not released; a lawyer should read the pages before launch.
-- [ ] **Launch fixes:** a weekly cleanup of old unused data (`api/cron/cleanup`, which needs the shared-products
+- [x] **Shared products** (v1.6): when a barcode isn't found, people send the product with photos; approved ones work for
+      everyone. Reviewing them needs `ADMIN_EMAIL` on Vercel (see the top list).
+- [x] **Legal pages and consents** (v1.6): Privacy and Terms pages, sign-up consent with a minimum age of 16, consent for body
+      details and "Remove my body data" in Settings. A lawyer should still read the pages (see the top list).
+- [x] **Launch fixes** (v1.6): a weekly cleanup of old unused data (`api/cron/cleanup`, which needs the shared-products
       migration above), a lower limit on the calories a cut suggests, readable colours, keyboard use in dialogs, credits
-      in the Terms. Built, not released.
+      in the Terms.
 - [x] **App icons:** replace the Gemini-generated ones (new icon, Android round icons and a notification badge;
-      not released yet)
+      v1.7)
 - [ ] **Social: profiles, friends and a feed** (idea 2026-11-17, not started): make Ironza a bit of a social
       platform, which the popular gym apps barely do.
   - **Find people:** search for someone in the app and send a friend request; they accept or decline.
@@ -196,16 +196,16 @@ password emails a link; the new-password page only takes a password within 30 mi
     - Privacy and Terms pages: food, body and photos count as health data, so sharing them needs its own clear
       consent; the lawyer should read this part too
   - Probably in two steps: profiles, friends and privacy first; the feed and photos after.
-- [ ] **Journal** (idea 2026-12-12, not started): write down thoughts and reminders, e.g. what went wrong when you
-      fail a PR.
-  - Suggested shape: a note on an exercise, written in the tracker, that shows again the next time you do that exercise;
-    plus a note for the whole workout.
-  - Needs a new table, so a change to the live database. Notes also go into the data export, account deletion and the
-    privacy page.
+- [x] **Journal** (live since 2026-12-23, not in a numbered release yet): write down thoughts and reminders, e.g. what
+      went wrong when you fail a PR.
+  - A note on an exercise, written in the tracker, shows again the next time you do that exercise, until you write a
+    newer one; plus a note for the whole workout, which shows again on the next workout of the same split.
+  - Notes are in the data export, account deletion and the privacy page.
+    Without signal they wait on the phone, like sets.
 - [ ] **Smartwatch** (idea 2026-12-12, not started): a web app can't read Apple Health or Android's Health Connect, so
       heart rate, steps and calories from a watch need a real phone app around Ironza first. To decide: what the watch
       should do (send in heart rate and calories, or show and tick off sets), and which watches come first.
-- [x] **Easier logging** (not released yet): changing a routine in Plan updates today's started workout; a set's weight
+- [x] **Easier logging** (live since 2026-12-12, not in a numbered release yet): changing a routine in Plan updates today's started workout; a set's weight
       and reps copy down to the sets after it; foods people count can be logged by the piece, with S, M, L and XL eggs.
 - [ ] **Photo scanning of meals** (v1.8): recognise the food in a photo, with grams you can correct
 - [ ] **Weight goals with a deadline:** reach the goal weight by a date, and the pace follows from it

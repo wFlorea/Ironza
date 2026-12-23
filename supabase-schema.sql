@@ -54,6 +54,16 @@ CREATE TABLE workout_sets (
 CREATE INDEX workout_sets_workout_log_id_idx ON workout_sets (workout_log_id);
 CREATE INDEX workout_sets_exercise_id_idx ON workout_sets (exercise_id);
 
+-- Journal: notes written in the tracker, one per exercise per workout, plus one for the workout as a whole.
+CREATE TABLE workout_notes (
+  workout_log_id UUID REFERENCES workout_logs ON DELETE CASCADE NOT NULL,
+  -- An exercise id from src/lib/exercises-data.ts, or '' for the note about the whole workout.
+  exercise_id TEXT NOT NULL CHECK (char_length(exercise_id) <= 40),
+  note TEXT NOT NULL CHECK (char_length(note) BETWEEN 1 AND 500),
+  updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+  PRIMARY KEY (workout_log_id, exercise_id)
+);
+
 -- Per-user preferences: the order of the routines in Plan, the exercises pinned on Progress,
 -- the daily food goals, and body stats with a goal weight (NULL = not set).
 CREATE TABLE user_settings (
@@ -184,6 +194,7 @@ ALTER TABLE weekly_plans ENABLE ROW LEVEL SECURITY;
 ALTER TABLE routine_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workout_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workout_sets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE workout_notes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE food_entries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE weight_logs ENABLE ROW LEVEL SECURITY;
@@ -211,6 +222,13 @@ CREATE POLICY "Users can manage their own workout sets" ON workout_sets
                  WHERE l.id = workout_sets.workout_log_id AND l.user_id = (SELECT auth.uid())))
   WITH CHECK (EXISTS (SELECT 1 FROM workout_logs l
                       WHERE l.id = workout_sets.workout_log_id AND l.user_id = (SELECT auth.uid())));
+
+CREATE POLICY "Users can manage their own workout notes" ON workout_notes
+  FOR ALL TO authenticated
+  USING (EXISTS (SELECT 1 FROM workout_logs l
+                 WHERE l.id = workout_notes.workout_log_id AND l.user_id = (SELECT auth.uid())))
+  WITH CHECK (EXISTS (SELECT 1 FROM workout_logs l
+                      WHERE l.id = workout_notes.workout_log_id AND l.user_id = (SELECT auth.uid())));
 
 CREATE POLICY "Users can manage their own settings" ON user_settings
   FOR ALL TO authenticated
@@ -240,6 +258,9 @@ REVOKE ALL ON user_settings, food_entries, weight_logs, push_subscriptions, save
 REVOKE ALL ON routine_templates, weekly_plans, workout_logs, workout_sets FROM anon;
 GRANT SELECT, INSERT, UPDATE, DELETE
   ON user_settings, food_entries, weight_logs, push_subscriptions, saved_meals, water_logs TO authenticated;
+
+REVOKE ALL ON workout_notes FROM anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON workout_notes TO authenticated;
 
 CREATE POLICY "Signed-in users can read shared products" ON shared_products
   FOR SELECT TO authenticated

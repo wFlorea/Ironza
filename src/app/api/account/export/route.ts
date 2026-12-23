@@ -8,7 +8,7 @@ export async function GET() {
     supabase.from('user_settings').select('*').eq('user_id', user.id).maybeSingle(),
     supabase.from('weekly_plans').select('*').eq('user_id', user.id),
     supabase.from('routine_templates').select('*').eq('user_id', user.id),
-    supabase.from('workout_logs').select('*, workout_sets(*)').eq('user_id', user.id).order('date'),
+    supabase.from('workout_logs').select('*, workout_sets(*), workout_notes(*)').eq('user_id', user.id).order('date'),
     supabase.from('food_entries').select('*').eq('user_id', user.id).order('date'),
     supabase.from('saved_meals').select('*').eq('user_id', user.id).order('name'),
     supabase.from('water_logs').select('*').eq('user_id', user.id).order('date'),
