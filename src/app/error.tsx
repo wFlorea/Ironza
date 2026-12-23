@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { unstable_isUnrecognizedActionError as isUnrecognizedActionError, usePathname } from 'next/navigation'
 import { AlertTriangle, RotateCcw } from 'lucide-react'
 import { EmptyState } from '@/components/ui/Card'
 import { Page } from '@/components/ui/Page'
@@ -19,9 +19,25 @@ export default function ErrorPage({
   // A link to the page already open wouldn't clear the error, so the dashboard only offers "Try again".
   const onDashboard = usePathname() === '/dashboard'
 
+  // A page left open while a new version went live calls actions the server no longer has. Only a full reload helps.
+  const outdated = isUnrecognizedActionError(error)
+
   useEffect(() => {
     console.error(error)
-  }, [error])
+    if (outdated) window.location.reload()
+  }, [error, outdated])
+
+  if (outdated) {
+    return (
+      <Page className="flex min-h-[70vh] flex-col justify-center">
+        <EmptyState
+          icon={<RotateCcw size={36} className="text-primary" />}
+          title="Ironza was updated"
+          description="Loading the new version. Your last change wasn’t saved, so please enter it again."
+        />
+      </Page>
+    )
+  }
 
   return (
     <Page className="flex min-h-[70vh] flex-col justify-center">
