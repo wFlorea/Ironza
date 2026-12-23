@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BookOpen, PackageCheck, Settings, TrendingUp } from 'lucide-react'
+import { BookOpen, Crown, PackageCheck, Settings, TrendingUp } from 'lucide-react'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
 import { Logo } from '@/components/ui/Logo'
 import { MenuLink } from '@/components/ui/MenuLink'
@@ -91,6 +91,9 @@ export default async function ProfilePage() {
             title="Products to check"
             description={`${plural(waitingProducts, 'product')} waiting`}
           />
+        )}
+        {reviewer && (
+          <MenuLink href="/admin/pro" icon={<Crown size={18} />} title="Pro members" description="Give someone Pro, or take it away" />
         )}
       </nav>
 

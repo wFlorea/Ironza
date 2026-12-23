@@ -209,7 +209,11 @@ password emails a link; the new-password page only takes a password within 30 mi
       should do (send in heart rate and calories, or show and tick off sets), and which watches come first.
 - [x] **Easier logging** (v1.8): changing a routine in Plan updates today's started workout; a set's weight
       and reps copy down to the sets after it; foods people count can be logged by the piece, with S, M, L and XL eggs.
-- [ ] **Photo scanning of meals** (v1.9): recognise the food in a photo, with grams you can correct
+- [x] **Photo scanning of meals** (v1.9): recognise the food in a photo, with grams you can correct. Only for Pro, which I
+      give out at `/admin/pro` (no payments yet), and at most 10 scans a day each.
+  - [ ] Add `ANTHROPIC_API_KEY` on Vercel (key and credit from the Claude Console), or scanning says it isn't set up
+  - [ ] Try 5 to 10 meals whose weight I know. If it's wrong too often, change the model in `src/lib/data/meal-scan.ts`.
+  - [ ] Have the lawyer look at the new parts of the Privacy and Terms pages too
 - [x] **Weight goals with a deadline** (v1.8): reach the goal weight by a
       date, and the pace follows from it, also after every weigh-in. It never goes past the quickest pace or the lower
       calorie limit.

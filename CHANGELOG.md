@@ -7,6 +7,16 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.9 (2026-12-24)
+
+Log a meal from a photo, for Pro.
+
+- **Scan a meal photo:** the camera button next to the food search finds the foods in a photo and guesses the grams. Correct
+  them, swap or add foods, then save them all at once. A note such as "200 g chicken" makes it more accurate.
+- **Pro:** a plan for trying out new features, free while it's being tested and given out by hand.
+- **Privacy:** before the first scan the app asks if it may send your photos to Anthropic, the AI company that reads them.
+  Ironza doesn't keep them, and Settings → Meal photos takes that back.
+
 ## v1.8 (2026-12-24)
 
 A workout journal, a date for your goal weight, new colours, and less typing.

@@ -1,9 +1,10 @@
 'use client'
 
 import { useState } from 'react'
+import dynamic from 'next/dynamic'
 import { findCommonFood } from '@/lib/foods-data'
 import { nutritionFor, per100gOf } from '@/lib/nutrition'
-import type { CatalogFood, FoodEntry, FoodItem, IsoDate, Meal, SavedMeal } from '@/lib/types'
+import type { CatalogFood, FoodEntry, FoodItem, IsoDate, Meal, PhotoScanAccess, SavedMeal } from '@/lib/types'
 import { AddProductForm } from './AddProductForm'
 import { BarcodeScan } from './BarcodeScan'
 import { FoodForm } from './FoodForm'
@@ -11,10 +12,17 @@ import { FoodSearch } from './FoodSearch'
 import { PortionForm } from './PortionForm'
 import { SavedMealList } from './SavedMealList'
 
-/** Where the sheet is: searching, scanning a barcode, adding a product, picking an amount of a database food, or typing a food in by hand. */
+// Only downloaded when it's opened, so it doesn't slow the food page down.
+const MealScan = dynamic(() => import('./MealScan').then((module) => module.MealScan), {
+  ssr: false,
+  loading: () => <p className="py-16 text-center text-sm text-muted">Loading…</p>,
+})
+
+/** Where the sheet is: searching, scanning a barcode or a meal photo, adding a product, picking an amount of a database food, or typing a food in by hand. */
 type View =
   | { step: 'search' }
   | { step: 'scan' }
+  | { step: 'photo' }
   | { step: 'add-product'; barcode: string; name: string }
   | { step: 'portion'; food: CatalogFood; grams?: number }
   | { step: 'manual'; prefill?: FoodItem; name?: string }
@@ -40,6 +48,7 @@ export function FoodSheet({
   entry,
   recentFoods,
   savedMeals,
+  photoScan,
   onSaved,
   onDelete,
 }: {
@@ -48,6 +57,7 @@ export function FoodSheet({
   entry?: FoodEntry
   recentFoods: FoodItem[]
   savedMeals: SavedMeal[]
+  photoScan: PhotoScanAccess
   onSaved: (id: string | null) => void
   onDelete?: () => void
 }) {
@@ -96,6 +106,18 @@ export function FoodSheet({
     )
   }
 
+  if (view.step === 'photo') {
+    return (
+      <MealScan
+        date={date}
+        meal={meal}
+        hasConsent={photoScan.consent}
+        onBack={() => setView({ step: 'search' })}
+        onSaved={() => onSaved(null)}
+      />
+    )
+  }
+
   if (view.step === 'add-product') {
     return (
       <AddProductForm
@@ -117,6 +139,7 @@ export function FoodSheet({
       onPickRecent={(food) => setView(viewOf(food))}
       onManual={() => setView({ step: 'manual', name: query.trim() })}
       onScan={() => setView({ step: 'scan' })}
+      onPhoto={photoScan.available ? () => setView({ step: 'photo' }) : undefined}
     />
   )
 }

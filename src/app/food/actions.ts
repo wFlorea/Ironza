@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { normalizeBarcode } from '@/lib/barcode'
 import { isIsoDate } from '@/lib/date'
 import { formatMl } from '@/lib/format'
+import { MAX_SCANNED_FOODS } from '@/lib/meal-scan'
 import {
   MACROS,
   MAX_CALORIES,
@@ -207,6 +208,23 @@ async function logFoods(date: IsoDate, meal: Meal, foods: FoodItem[], context: s
 
   revalidateFood()
   return ok()
+}
+
+/** Logs several foods in `meal` on `date`, such as the ones a photo scan found. */
+export async function addFoodEntries(date: IsoDate, meal: Meal, foods: FoodItem[]): Promise<ActionResult> {
+  const problem = await dateProblem(date)
+  if (problem) return fail(problem)
+  if (!isMeal(meal)) return fail('Unknown meal.')
+  if (!Array.isArray(foods) || foods.length === 0) return fail('Add a food first.')
+  if (foods.length > MAX_SCANNED_FOODS) return fail(`You can add up to ${MAX_SCANNED_FOODS} foods at once.`)
+
+  const clean: FoodItem[] = []
+  for (const food of foods) {
+    const result = cleanFood(food)
+    if (typeof result === 'string') return fail(result)
+    clean.push(result)
+  }
+  return logFoods(date, meal, clean, 'addFoodEntries')
 }
 
 /** Logs the foods of `meal` on `fromDate` in the same meal on `date`. */

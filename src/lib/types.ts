@@ -267,6 +267,29 @@ export type BarcodeLookup =
   | { status: 'incomplete'; name: string }
   | { status: 'unknown' }
 
+/** A food the photo scan found: how much it guessed, and the nutrition per 100 g. */
+export interface ScannedFood {
+  name: string
+  grams: number
+  per100g: Nutrition
+  /** Whether the nutrition is the AI's guess too, because the food isn't one of the built-in common foods. */
+  estimated: boolean
+}
+
+/** Whether the user can scan meal photos (Pro only), and whether they've agreed that those go to an AI service. */
+export interface PhotoScanAccess {
+  available: boolean
+  consent: boolean
+}
+
+/** Someone with the Pro plan, on the admin page. */
+export interface ProMember {
+  userId: string
+  email: string
+  /** When they got it. */
+  since: string
+}
+
 /** One food in the food log. */
 export interface FoodEntry extends FoodItem {
   id: string

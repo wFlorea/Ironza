@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest'
+import { findCommonFood } from './foods-data'
+import { MAX_SCANNED_FOODS, SCAN_INSTRUCTIONS, isScanPhoto, parseScan, scanRequest } from './meal-scan'
+
+const curry = { name: 'Green curry', listName: '', grams: 310.4, calories: 120, protein: 7, carbs: 6, fat: 8 }
+const answer = (...foods: unknown[]) => JSON.stringify({ foods })
+
+describe('parseScan', () => {
+  it("uses the built-in list's nutrition for a food on it, not the AI's", () => {
+    const rice = findCommonFood('White rice (cooked)')!
+    expect(parseScan(answer({ ...curry, name: 'Rice', listName: 'White rice (cooked)', grams: 200 }))).toEqual([
+      { name: 'White rice (cooked)', grams: 200, per100g: rice.per100g, estimated: false },
+    ])
+  })
+
+  it("keeps the AI's estimate for a food that isn't on it, also when it made up the list name", () => {
+    const expected = { name: 'Green curry', grams: 310, per100g: { calories: 120, protein: 7, carbs: 6, fat: 8 }, estimated: true }
+    expect(parseScan(answer(curry))).toEqual([expected])
+    expect(parseScan(answer({ ...curry, listName: 'Thai green curry' }))).toEqual([expected])
+  })
+
+  it('leaves out foods that can’t be right', () => {
+    expect(parseScan(answer({ ...curry, grams: 0 }, { ...curry, calories: 2000 }, { ...curry, name: ' ' }, { ...curry, fat: 'lots' }, null))).toEqual([])
+  })
+
+  it('caps the weight and the number of foods', () => {
+    expect(parseScan(answer({ ...curry, grams: 90_000 }))?.[0].grams).toBe(5000)
+    expect(parseScan(answer(...Array(50).fill(curry)))).toHaveLength(MAX_SCANNED_FOODS)
+  })
+
+  it('tells an unreadable answer from a photo without food', () => {
+    expect(parseScan(answer())).toEqual([])
+    expect(parseScan('{"foods": [')).toBeNull()
+    expect(parseScan('null')).toBeNull()
+    expect(parseScan('{}')).toBeNull()
+  })
+})
+
+describe('isScanPhoto', () => {
+  it('only takes a JPEG in base64 of a sensible size', () => {
+    expect(isScanPhoto('/9j/4AAQSkZJRg==')).toBe(true)
+    expect(isScanPhoto('iVBORw0KGgo=')).toBe(false)
+    expect(isScanPhoto('/9j/<script>')).toBe(false)
+    expect(isScanPhoto(`/9j/${'A'.repeat(2_000_000)}`)).toBe(false)
+    expect(isScanPhoto(undefined)).toBe(false)
+  })
+})
+
+describe('what the AI is asked', () => {
+  it('holds the food list, and the note only when there is one', () => {
+    expect(SCAN_INSTRUCTIONS).toContain('\nWhite rice (cooked)\n')
+    expect(scanRequest('')).not.toContain('note')
+    expect(scanRequest('200 g "chicken"')).toContain('"200 g \\"chicken\\""')
+  })
+})

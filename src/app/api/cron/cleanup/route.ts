@@ -1,5 +1,5 @@
 import { PRODUCT_PHOTOS_BUCKET } from '@/lib/products'
-import { WAITING_PRODUCT_DAYS, cutoff, isStaleSignup, strayPhotos } from '@/lib/retention'
+import { MEAL_SCAN_DAYS, WAITING_PRODUCT_DAYS, cutoff, isStaleSignup, strayPhotos } from '@/lib/retention'
 import { createAdminClient } from '@/utils/supabase/admin'
 
 type Admin = ReturnType<typeof createAdminClient>
@@ -90,6 +90,13 @@ async function removeStrayPhotos(admin: Admin, now: Date): Promise<number> {
   return stray.length
 }
 
+/** Removes the times of photo scans that no longer count towards the daily limit. */
+async function removeOldScans(admin: Admin, now: Date): Promise<number> {
+  const { count, error } = await admin.from('meal_scans').delete({ count: 'exact' }).lt('created_at', cutoff(MEAL_SCAN_DAYS, now))
+  if (error) throw new Error(error.message)
+  return count ?? 0
+}
+
 /** Runs one step; a failure is logged and shows as null, and doesn't stop the other steps. */
 async function attempt(step: () => Promise<number>): Promise<number | null> {
   try {
@@ -117,6 +124,8 @@ export async function GET(request: Request) {
   // After the expired products, whose photos are already gone by now.
   const photos = await attempt(() => removeStrayPhotos(admin, now))
 
-  const failed = [signups, products, photos].includes(null)
-  return Response.json({ signups, products, photos }, { status: failed ? 500 : 200 })
+  const scans = await attempt(() => removeOldScans(admin, now))
+
+  const failed = [signups, products, photos, scans].includes(null)
+  return Response.json({ signups, products, photos, scans }, { status: failed ? 500 : 200 })
 }
