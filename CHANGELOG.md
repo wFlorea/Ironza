@@ -7,6 +7,22 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.8 (2026-12-24)
+
+A workout journal, a date for your goal weight, new colours, and less typing.
+
+- **Journal:** write a note on an exercise or on the whole workout. An exercise's last note shows again the next time you
+  do it, and a workout's on the next one of the same split. Without signal, notes wait on your phone like sets do.
+- **Reach your goal weight by a date:** pick a date, and the pace of your cut or bulk follows from it and adjusts at every
+  weigh-in. When the date is too soon, the app shows when you'd get there instead of pushing your calories too low.
+- **Goals in the right order:** the goals now ask for your body details first, so you only set your goal once.
+- **New colours:** dusty purple, charcoal and gold, in the app and on its icon.
+- **Easier logging:** a set's weight and reps copy down to the sets after it, changing a routine in Plan updates the
+  workout you've started today, and foods you count can be logged by the piece, with S, M, L and XL eggs.
+- **Faster and smoother:** pages load faster and fade into each other, and a page left open during an update reloads
+  itself.
+- **Privacy:** the policy now mentions your notes and your goal date.
+
 ## v1.7 (2026-11-17)
 
 GymBrogress is now **Ironza**.
