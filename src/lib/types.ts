@@ -74,6 +74,8 @@ export interface UserSettings {
   body: BodyStats
   /** The weight the user is aiming for, in kg. */
   goalWeight: number | null
+  /** When the user wants to reach it by; may have passed. */
+  goalDate: IsoDate | null
   weightPlan: WeightPlan
   planPace: PlanPace
   restTimer: RestTimerSettings

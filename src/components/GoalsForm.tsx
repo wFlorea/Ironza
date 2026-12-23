@@ -4,43 +4,52 @@ import { useState, useTransition, type FormEvent } from 'react'
 import { saveGoals } from '@/app/dashboard/actions'
 import { PaceDial } from '@/components/PaceDial'
 import { PlanSlider } from '@/components/PlanSlider'
-import { AmountField } from '@/components/ui/AmountField'
+import { AmountField, Field } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
-import { buttonStyles } from '@/components/ui/styles'
+import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { goalWeightText, maintenanceCaloriesFor, missingForCalories } from '@/lib/body'
+import { addDays, formatDate } from '@/lib/date'
 import { formatKcal, formatWeight } from '@/lib/format'
 import {
   FAT_SHARE,
   MACROS,
+  MAX_GOAL_DAYS,
   MIN_CALORIE_GOAL,
   PROTEIN_PER_KG,
   WEIGHT_PLANS,
   caloriesFromMacros,
+  daysToGoal,
   goalsForCalories,
+  isGoalDate,
   macrosForCalories,
   parseAmount,
   planCalories,
+  planForDate,
   safePlanCalories,
   weeklyWeightChange,
 } from '@/lib/nutrition'
-import type { BodyStats, Nutrition, NutritionGoals, PlanPace, WeightPlan, WeightUnit } from '@/lib/types'
+import type { BodyStats, IsoDate, Nutrition, NutritionGoals, PlanPace, WeightPlan, WeightUnit } from '@/lib/types'
 import { fromKg, toKg, weightText } from '@/lib/units'
 
 type Macro = Exclude<keyof Nutrition, 'calories'>
 /** The fields as typed. */
 type Fields = Record<keyof Nutrition | 'goalWeight', string>
 
+const longDate = (date: IsoDate) => formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' })
 const textOf = (value: number | null) => (value === null ? '' : String(value))
 
 /**
  * The goal weight, the weight plan, and the daily calorie and macro goals. Picking a plan or its pace fills in the
  * calories and macros from the user's maintenance (see `planCalories`). When the user's weight is known, typing the
- * calories fills in the macros (see `macrosForCalories`); changing a macro adds the calories back up from the macros.
+ * calories fills in the macros (see `macrosForCalories`). A date for the goal weight picks the plan and pace (see
+ * `planForDate`), and picking either by hand drops the date again. Changing a macro adds the calories back up from the macros.
  */
 export function GoalsForm({
   body,
   goalWeight,
+  goalDate,
+  today,
   goals,
   weightPlan,
   planPace,
@@ -51,6 +60,8 @@ export function GoalsForm({
   /** The user's body stats: the weight for the protein, all of them for the maintenance calories. */
   body: BodyStats
   goalWeight: number | null
+  goalDate: IsoDate | null
+  today: IsoDate
   goals: NutritionGoals
   weightPlan: WeightPlan
   planPace: PlanPace
@@ -66,6 +77,8 @@ export function GoalsForm({
     carbs: textOf(goals.carbs),
     fat: textOf(goals.fat),
   })
+  // A date that has passed no longer counts.
+  const [date, setDate] = useState(isGoalDate(goalDate, today) ? goalDate : '')
   const [plan, setPlan] = useState(weightPlan)
   const [pace, setPace] = useState(planPace)
   const [error, setError] = useState<string | null>(null)
@@ -78,6 +91,21 @@ export function GoalsForm({
   const maintenance = maintenanceCaloriesFor(body)
   const planned = maintenance === null ? null : safePlanCalories(maintenance, plan, pace, body.sex)
   const heldAtLimit = maintenance !== null && planned !== null && planned > planCalories(maintenance, plan, pace)
+
+  const hasTarget = target !== null && target > 0
+  const days = hasTarget && isGoalDate(date, today) ? daysToGoal(body, target, plan, pace) : null
+  const arrival = days === null ? null : addDays(today, days)
+  const dateNote = !date
+    ? 'Pick a date and your plan and pace follow from it.'
+    : !isGoalDate(date, today)
+      ? 'Pick a date from tomorrow up to 2 years ahead.'
+      : !hasTarget
+      ? 'Add a goal weight to go with the date.'
+      : arrival === null || days === 0
+        ? 'Your pace follows from this date, and adjusts at every weigh-in.'
+        : arrival > date
+          ? `That's sooner than the quickest pace gets you there: around ${longDate(arrival)}. Your plan won't go faster than that.`
+          : `At this pace you'd get there around ${longDate(arrival)}. It adjusts at every weigh-in, and picking a plan or pace yourself clears the date.`
 
   /** Switches to a plan and pace, and fills in the calories and macros they give when the maintenance is known. */
   function choosePlan(nextPlan: WeightPlan, nextPace: PlanPace) {
@@ -92,6 +120,20 @@ export function GoalsForm({
       carbs: String(next.carbs),
       fat: String(next.fat),
     }))
+  }
+
+  /** Follows the date to a plan and pace, once there's a goal weight to go with it. */
+  function followDate(nextDate: string, goalText: string) {
+    const typed = parseAmount(goalText)
+    if (typed === null || !(typed > 0) || !isGoalDate(nextDate, today)) return
+    // From 'maintain', so the goal weight decides between a cut and a bulk.
+    const next = planForDate(body, toKg(typed, unit), nextDate, today, 'maintain', pace)
+    if (next.plan !== plan || next.pace !== pace) choosePlan(next.plan, next.pace)
+  }
+
+  function chooseByHand(nextPlan: WeightPlan, nextPace: PlanPace) {
+    setDate('')
+    choosePlan(nextPlan, nextPace)
   }
 
   function changeCalories(value: string) {
@@ -128,7 +170,7 @@ export function GoalsForm({
     const next: NutritionGoals = { calories: round(calories), protein: round(protein), carbs: round(carbs), fat: round(fat) }
     setError(null)
     startTransition(async () => {
-      const result = await saveGoals(target, plan, pace, next)
+      const result = await saveGoals(target, date || null, plan, pace, next)
       if (!result.ok) return setError(result.error)
       onSaved()
     })
@@ -143,7 +185,10 @@ export function GoalsForm({
           label="Goal weight"
           unit={unit}
           value={fields.goalWeight}
-          onChange={(goalWeight) => setFields((f) => ({ ...f, goalWeight }))}
+          onChange={(goalWeight) => {
+            setFields((f) => ({ ...f, goalWeight }))
+            followDate(date, goalWeight)
+          }}
           placeholder={weight === null ? (unit === 'kg' ? 'e.g. 70' : 'e.g. 155') : weightText(weight, unit)}
         />
         {weight !== null && (
@@ -154,8 +199,28 @@ export function GoalsForm({
         )}
       </div>
 
+      <div>
+        <Field label="Reach it by (optional)">
+          <input
+            type="date"
+            value={date}
+            min={addDays(today, 1)}
+            max={addDays(today, MAX_GOAL_DAYS)}
+            onChange={(e) => {
+              setDate(e.target.value)
+              followDate(e.target.value, fields.goalWeight)
+            }}
+            aria-describedby="goal-date-note"
+            className={`${inputStyles} min-w-0 appearance-none`}
+          />
+        </Field>
+        <p id="goal-date-note" role="status" className="mt-1.5 text-[11px] leading-relaxed text-muted">
+          {dateNote}
+        </p>
+      </div>
+
       <div className="space-y-3 border-t border-white/5 pt-4">
-        <PlanSlider value={plan} onChange={(next) => choosePlan(next, pace)} />
+        <PlanSlider value={plan} onChange={(next) => chooseByHand(next, pace)} />
         {maintenance === null && (
           <Alert tone="info">
             Add your {new Intl.ListFormat('en-GB').format(missingForCalories(body))} in Your details
@@ -172,7 +237,7 @@ export function GoalsForm({
           <PaceDial
             label={`${WEIGHT_PLANS.find((option) => option.key === plan)?.label} pace`}
             value={pace}
-            onChange={(next) => choosePlan(plan, next)}
+            onChange={(next) => chooseByHand(plan, next)}
           >
             {maintenance !== null && planned !== null && (
               <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">

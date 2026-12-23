@@ -156,6 +156,8 @@ export default async function DashboardPage() {
       <BodyCard
         body={settings.body}
         goalWeight={settings.goalWeight}
+        goalDate={settings.goalDate}
+        today={today}
         goals={settings.nutritionGoals}
         weightPlan={settings.weightPlan}
         planPace={settings.planPace}

@@ -45,6 +45,8 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
         goals={settings.nutritionGoals}
         body={settings.body}
         goalWeight={settings.goalWeight}
+        goalDate={settings.goalDate}
+        today={today}
         weightPlan={settings.weightPlan}
         planPace={settings.planPace}
         weightUnit={settings.weightUnit}

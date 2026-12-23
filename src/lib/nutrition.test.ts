@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import {
   caloriesFromMacros,
+  daysToGoal,
   goalsForCalories,
+  isGoalDate,
   macrosForCalories,
   nutritionFor,
   parseAmount,
   per100gOf,
   planCalories,
+  planForDate,
   recommendedGoals,
   safePlanCalories,
   sumNutrition,
@@ -109,6 +112,53 @@ describe('recommendedGoals', () => {
     // Maintenance 1400 kcal; a 20% cut would be 1100.
     const small: BodyStats = { weight: 55, height: 160, age: 40, sex: 'female', bodyFat: null, activity: 'sedentary' }
     expect(recommendedGoals(small, 'cut', 20)?.calories).toBe(1200)
+  })
+})
+
+describe('isGoalDate', () => {
+  it('takes tomorrow up to two years ahead', () => {
+    expect(isGoalDate('2027-01-01', '2026-12-31')).toBe(true)
+    expect(isGoalDate('2026-12-31', '2026-12-31')).toBe(false)
+    expect(isGoalDate('2029-01-01', '2026-12-31')).toBe(false)
+    expect(isGoalDate('soon', '2026-12-31')).toBe(false)
+  })
+})
+
+describe('planForDate', () => {
+  // Maintenance 2800 kcal: the paces are 2700, 2500, 2400 and 2200 kcal, so 100, 300, 400 and 600 under it.
+  const body: BodyStats = { weight: 80, height: 180, age: 30, sex: 'male', bodyFat: null, activity: 'moderate' }
+  const today = '2026-12-23'
+
+  it('picks the gentlest pace that gets there in time', () => {
+    // 2 kg is 15,400 kcal: 154, 52, 39 or 26 days.
+    expect(daysToGoal(body, 78, 'cut', 10)).toBe(52)
+    expect(planForDate(body, 78, '2027-06-01', today, 'maintain', 10)).toEqual({ plan: 'cut', pace: 5 })
+    expect(planForDate(body, 78, '2027-02-20', today, 'maintain', 10)).toEqual({ plan: 'cut', pace: 10 })
+    expect(planForDate(body, 78, '2027-02-05', today, 'maintain', 10)).toEqual({ plan: 'cut', pace: 15 })
+  })
+
+  it('goes no faster than the quickest pace when the date is too soon', () => {
+    expect(planForDate(body, 60, '2027-01-01', today, 'maintain', 10)).toEqual({ plan: 'cut', pace: 20 })
+  })
+
+  it('bulks towards a higher weight', () => {
+    expect(planForDate(body, 82, '2027-12-01', today, 'maintain', 10)).toEqual({ plan: 'bulk', pace: 5 })
+  })
+
+  it('doesn’t turn a cut into a bulk once it’s past the goal', () => {
+    expect(planForDate(body, 81, '2027-06-01', today, 'cut', 20)).toEqual({ plan: 'cut', pace: 5 })
+  })
+
+  it('picks no steeper pace than the lower limit on calories makes useful', () => {
+    // Maintenance 1400 kcal: 15% and 20% both stop at 1200.
+    const small: BodyStats = { weight: 55, height: 160, age: 40, sex: 'female', bodyFat: null, activity: 'sedentary' }
+    expect(planForDate(small, 50, '2027-01-01', today, 'maintain', 20)).toEqual({ plan: 'cut', pace: 15 })
+  })
+
+  it('leaves the plan alone without a date to come', () => {
+    expect(planForDate(body, 78, today, today, 'bulk', 15)).toEqual({ plan: 'bulk', pace: 15 })
+    expect(planForDate(body, 78, null, today, 'bulk', 15)).toEqual({ plan: 'bulk', pace: 15 })
+    expect(planForDate(body, null, '2027-06-01', today, 'bulk', 15)).toEqual({ plan: 'bulk', pace: 15 })
   })
 })
 

@@ -35,7 +35,8 @@ export default function PrivacyPage() {
             write in the tracker.
           </li>
           <li>
-            <strong>Food:</strong> what you log, saved meals, water, and your goal weight and calorie and macro goals.
+            <strong>Food:</strong> what you log, saved meals, water, and your goal weight, the date you want to reach it by, and your calorie and
+            macro goals.
           </li>
           <li>
             <strong>Body details, if you add them:</strong>{' '}

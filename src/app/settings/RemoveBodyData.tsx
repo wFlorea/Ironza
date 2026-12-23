@@ -57,7 +57,7 @@ export function RemoveBodyData() {
           ) : (
             <>
               <p className="text-sm text-muted">
-                This deletes your weight, height, age, sex, body fat, activity level, goal weight and every weigh-in, and
+                This deletes your weight, height, age, sex, body fat, activity level, goal weight and date and every weigh-in, and
                 you can’t undo it. Your workouts and food log stay.
               </p>
               {error && <Alert>{error}</Alert>}

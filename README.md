@@ -54,6 +54,8 @@ as a PWA and works like a native app.
   follow. The food log shows what you have left for the day.
 - **Body and BMI:** add your weight, height and age on the dashboard to see your BMI next to your goal weight.
   Set your body fat on a dial with a figure that fills out as it goes up, and pick one of five activity levels.
+- **Goal date:** pick when you want to reach your goal weight, and the pace of your cut or bulk follows from it and
+  adjusts at every weigh-in.
 - **Weekly weigh-in:** log your weight once a week, with an optional Monday reminder on your phone. After a month,
   the dashboard and Profile chart it against your goal weight.
 

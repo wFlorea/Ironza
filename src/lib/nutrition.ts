@@ -1,6 +1,7 @@
 // Food log constants and helpers, and the daily goals from the body stats and the weight plan.
 import { maintenanceCaloriesFor } from './body'
-import type { BodyStats, Meal, Nutrition, PlanPace, WeightPlan } from './types'
+import { addDays, daysBetween, isIsoDate } from './date'
+import type { BodyStats, IsoDate, Meal, Nutrition, PlanPace, WeightPlan } from './types'
 
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
@@ -122,6 +123,63 @@ export function safePlanCalories(maintenance: number, plan: WeightPlan, pace: Pl
 /** About how many kg a week eating `calories` a day instead of `maintenance` takes off (negative) or puts on. */
 export function weeklyWeightChange(calories: number, maintenance: number): number {
   return ((calories - maintenance) * 7) / KCAL_PER_KG
+}
+
+/** The furthest ahead a goal date can be. */
+export const MAX_GOAL_DAYS = 730
+
+/** A day from tomorrow up to `MAX_GOAL_DAYS` ahead. */
+export function isGoalDate(value: unknown, today: IsoDate): value is IsoDate {
+  return isIsoDate(value) && value > today && value <= addDays(today, MAX_GOAL_DAYS)
+}
+
+/** Closer to the goal than this counts as being there. */
+const AT_GOAL_KG = 0.05
+
+/** The plan that brings `weightKg` to `goalKg`. */
+export function planTowards(weightKg: number, goalKg: number): WeightPlan {
+  if (Math.abs(goalKg - weightKg) < AT_GOAL_KG) return 'maintain'
+  return goalKg < weightKg ? 'cut' : 'bulk'
+}
+
+/** About how many days a plan takes to reach the goal weight; null when it can't be told, or the plan doesn't lead there. */
+export function daysToGoal(body: BodyStats, goalKg: number, plan: WeightPlan, pace: PlanPace): number | null {
+  const maintenance = maintenanceCaloriesFor(body)
+  if (maintenance === null || body.weight === null) return null
+  const weekly = weeklyWeightChange(safePlanCalories(maintenance, plan, pace, body.sex), maintenance)
+  const days = Math.ceil(((goalKg - body.weight) / weekly) * 7)
+  return Number.isFinite(days) && days >= 0 ? days : null
+}
+
+/**
+ * The plan and pace for reaching the goal weight by `goalDate`: the gentlest pace that gets there in time, or the
+ * quickest one there is when none does. A cut stays a cut (and a bulk a bulk) once it's past the goal, at the gentlest
+ * pace. Without a date still to come, a goal or the stats it takes, `plan` and `pace` stay as they are.
+ */
+export function planForDate(
+  body: BodyStats,
+  goalKg: number | null,
+  goalDate: IsoDate | null,
+  today: IsoDate,
+  plan: WeightPlan,
+  pace: PlanPace
+): { plan: WeightPlan; pace: PlanPace } {
+  if (body.weight === null || goalKg === null || goalDate === null || goalDate <= today) return { plan, pace }
+  const towards = planTowards(body.weight, goalKg)
+  const next = plan === 'maintain' ? towards : plan
+  if (next === 'maintain' || maintenanceCaloriesFor(body) === null) return { plan: next, pace }
+  if (next !== towards) return { plan: next, pace: PLAN_PACES[0].value }
+
+  const daysLeft = daysBetween(today, goalDate)
+  let quickest: { pace: PlanPace; days: number } | null = null
+  for (const { value } of PLAN_PACES) {
+    const days = daysToGoal(body, goalKg, next, value)
+    if (days === null) continue
+    if (days <= daysLeft) return { plan: next, pace: value }
+    // The lower limit on a cut can make quicker paces no quicker, so only a real gain counts.
+    if (quickest === null || days < quickest.days) quickest = { pace: value, days }
+  }
+  return { plan: next, pace: quickest?.pace ?? pace }
 }
 
 /** A calorie goal and its macros (see `macrosForCalories`), kept within the limits a goal can have. */
