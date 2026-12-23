@@ -1,15 +1,20 @@
-// Set changes are kept on the device first and sent to the server one by one, in order, so the tracker keeps
+// Changes to sets and notes are kept on the device first and sent to the server one by one, in order, so the tracker keeps
 // working without signal: what can't be sent waits in localStorage and goes out once the connection is back,
 // even if the app was closed in between. Every change can safely be sent twice.
 
 import { getExercise } from '@/lib/exercises-data'
 import type { ActionResult, SetValues, WorkoutSet } from '@/lib/types'
-import { addSet, removeSet, updateSet, type SetPatch } from './actions'
+import { addSet, removeSet, saveNote, updateSet, type SetPatch } from './actions'
 
 export type SetChange =
   | { kind: 'create'; logId: string; setId: string; exerciseId: string; values: SetValues }
   | { kind: 'update'; logId: string; setId: string; patch: SetPatch }
   | { kind: 'delete'; logId: string; setId: string }
+
+/** A journal note as it was last written; empty removes it. */
+export type NoteChange = { kind: 'note'; logId: string; exerciseId: string; note: string }
+
+export type TrackerChange = SetChange | NoteChange
 
 type Result = ActionResult<WorkoutSet | undefined>
 
@@ -19,14 +24,14 @@ const OLD_STORAGE_KEY = 'gymbrogress:set-changes'
 const FIRST_RETRY_MS = 2_000
 const MAX_RETRY_MS = 30_000
 
-let queue: SetChange[] | null = null
+let queue: TrackerChange[] | null = null
 /** The change on its way to the server; it stays first in the queue until the server answers. */
-let sending: SetChange | null = null
+let sending: TrackerChange | null = null
 let draining: Promise<void> | null = null
 let offline = false
 let retryTimer: ReturnType<typeof setTimeout> | undefined
 let retryDelay = FIRST_RETRY_MS
-const waiters = new Map<SetChange, ((result: Result) => void)[]>()
+const waiters = new Map<TrackerChange, ((result: Result) => void)[]>()
 const listeners = new Set<() => void>()
 const errorListeners = new Set<(message: string) => void>()
 
@@ -37,13 +42,23 @@ const isSetChange = (value: unknown): value is SetChange =>
   typeof (value as SetChange).logId === 'string' &&
   typeof (value as SetChange).setId === 'string'
 
+const isNoteChange = (value: unknown): value is NoteChange =>
+  typeof value === 'object' &&
+  value !== null &&
+  (value as NoteChange).kind === 'note' &&
+  typeof (value as NoteChange).logId === 'string' &&
+  typeof (value as NoteChange).exerciseId === 'string' &&
+  typeof (value as NoteChange).note === 'string'
+
+const isTrackerChange = (value: unknown): value is TrackerChange => isSetChange(value) || isNoteChange(value)
+
 /** The queue, read from localStorage the first time. */
-function load(): SetChange[] {
+function load(): TrackerChange[] {
   if (queue) return queue
   queue = []
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(OLD_STORAGE_KEY) ?? '[]')
-    if (Array.isArray(saved)) queue = saved.filter(isSetChange)
+    if (Array.isArray(saved)) queue = saved.filter(isTrackerChange)
     if (localStorage.getItem(OLD_STORAGE_KEY) !== null) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(queue))
       localStorage.removeItem(OLD_STORAGE_KEY)
@@ -67,7 +82,7 @@ function save() {
   listeners.forEach((listener) => listener())
 }
 
-/** Forgets the waiting changes when the user leaves, so their sets don't stay on a device someone else may use. */
+/** Forgets the waiting changes when the user leaves, so their sets and notes don't stay on a device someone else may use. */
 export function clearOutbox() {
   // Emptied in place: a send in progress works on this same array.
   load().length = 0
@@ -86,12 +101,12 @@ function setOffline(value: boolean) {
   listeners.forEach((listener) => listener())
 }
 
-function settle(change: SetChange, result: Result) {
+function settle(change: TrackerChange, result: Result) {
   waiters.get(change)?.forEach((resolve) => resolve(result))
   waiters.delete(change)
 }
 
-function send(change: SetChange): Promise<Result> {
+function send(change: TrackerChange): Promise<Result> {
   switch (change.kind) {
     case 'create':
       return addSet(change.logId, change.setId, change.exerciseId, change.values)
@@ -99,6 +114,8 @@ function send(change: SetChange): Promise<Result> {
       return updateSet(change.setId, change.patch)
     case 'delete':
       return removeSet(change.setId)
+    case 'note':
+      return saveNote(change.logId, change.exerciseId, change.note)
   }
 }
 
@@ -129,7 +146,7 @@ function drain(): Promise<void> {
       changes.shift()
       if (!result.ok && change.kind === 'create') {
         // The set was never made, so its later edits have nothing to change.
-        for (const unneeded of changes.filter((c) => c.setId === change.setId)) {
+        for (const unneeded of changes.filter((c) => c.kind !== 'note' && c.setId === change.setId)) {
           changes.splice(changes.indexOf(unneeded), 1)
           settle(unneeded, { ok: true, data: undefined })
         }
@@ -149,11 +166,21 @@ function drain(): Promise<void> {
  * Adds a change to the queue and starts sending it. Resolves with the server's answer, which may come much later;
  * changes that turn out to be unneeded (edits to a set deleted before it reached the server) resolve as done.
  */
-export function enqueue(change: SetChange): Promise<Result> {
+export function enqueue(change: TrackerChange): Promise<Result> {
   const changes = load()
   const done = new Promise<Result>((resolve) => {
     const last = changes.at(-1)
-    if (change.kind === 'update' && last?.kind === 'update' && last.setId === change.setId && last !== sending) {
+    const unsentNote =
+      change.kind === 'note' &&
+      changes.find(
+        (c): c is NoteChange =>
+          c.kind === 'note' && c.logId === change.logId && c.exerciseId === change.exerciseId && c !== sending
+      )
+    if (unsentNote) {
+      // Only the latest text of a note matters.
+      unsentNote.note = change.note
+      waiters.set(unsentNote, [...(waiters.get(unsentNote) ?? []), resolve])
+    } else if (change.kind === 'update' && last?.kind === 'update' && last.setId === change.setId && last !== sending) {
       // Typing in a set while offline adds up to one change, not one per keystroke.
       last.patch = { ...last.patch, ...change.patch }
       waiters.set(last, [...(waiters.get(last) ?? []), resolve])
@@ -162,7 +189,7 @@ export function enqueue(change: SetChange): Promise<Result> {
       changes.some((c) => c.kind === 'create' && c.setId === change.setId && c !== sending)
     ) {
       // The set never reached the server: forget it instead of creating and deleting it.
-      for (const unneeded of changes.filter((c) => c.setId === change.setId)) {
+      for (const unneeded of changes.filter((c) => c.kind !== 'note' && c.setId === change.setId)) {
         changes.splice(changes.indexOf(unneeded), 1)
         settle(unneeded, { ok: true, data: undefined })
       }
@@ -184,13 +211,13 @@ export async function sendChanges(): Promise<boolean> {
   return load().length === 0
 }
 
-/** Changes to `logId`'s sets that haven't reached the server yet. */
-export function pendingChanges(logId: string): SetChange[] {
+/** Changes to `logId`'s sets and notes that haven't reached the server yet. */
+export function pendingChanges(logId: string): TrackerChange[] {
   return load().filter((change) => change.logId === logId)
 }
 
 /** `sets` as they look with `changes` applied; applying a change twice changes nothing. */
-export function applyChanges(sets: WorkoutSet[], changes: SetChange[]): WorkoutSet[] {
+export function applyChanges(sets: WorkoutSet[], changes: TrackerChange[]): WorkoutSet[] {
   return changes.reduce((current, change) => {
     switch (change.kind) {
       case 'create': {
@@ -212,8 +239,16 @@ export function applyChanges(sets: WorkoutSet[], changes: SetChange[]): WorkoutS
         return current.map((s) => (s.id === change.setId ? { ...s, ...change.patch } : s))
       case 'delete':
         return current.filter((s) => s.id !== change.setId)
+      case 'note':
+        return current
     }
   }, sets)
+}
+
+/** `notes` (by exercise id) as they look with `changes` applied. */
+export function applyNoteChanges(notes: Record<string, string>, changes: TrackerChange[]): Record<string, string> {
+  const written = changes.filter((change) => change.kind === 'note')
+  return { ...notes, ...Object.fromEntries(written.map((change) => [change.exerciseId, change.note])) }
 }
 
 export function subscribe(listener: () => void): () => void {

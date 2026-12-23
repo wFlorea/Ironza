@@ -200,7 +200,8 @@ password emails a link; the new-password page only takes a password within 30 mi
       wrong when you fail a PR. Before deploying: apply `20261223120000_workout_notes.sql` to the live database.
   - A note on an exercise, written in the tracker, shows again the next time you do that exercise, until you write a
     newer one; plus a note for the whole workout, which shows again on the next workout of the same split.
-  - Notes are in the data export, account deletion and the privacy page. Not yet: saving a note without signal.
+  - Notes are in the data export, account deletion and the privacy page.
+    Without signal they wait on the phone, like sets.
 - [ ] **Smartwatch** (idea 2026-12-12, not started): a web app can't read Apple Health or Android's Health Connect, so
       heart rate, steps and calories from a watch need a real phone app around Ironza first. To decide: what the watch
       should do (send in heart rate and calories, or show and tick off sets), and which watches come first.

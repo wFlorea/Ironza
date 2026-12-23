@@ -11,21 +11,21 @@ import {
   pendingCount,
   sendChanges,
   subscribe,
-  type SetChange,
+  type TrackerChange,
 } from './outbox'
 
 const SAVE_DELAY_MS = 600
 const OFFLINE_MESSAGE = 'Could not reach the server. Check your connection and try again.'
 
 /**
- * Saves set changes through the outbox, so they survive a lost connection: typing is debounced, and anything still
+ * Saves changes to sets and notes through the outbox, so they survive a lost connection: typing is debounced, and anything still
  * being typed is queued when the page is hidden or left. On mount, `onUnsent` gets the changes to this workout that
  * the server doesn't have yet (e.g. logged without signal before the app was closed), to show them.
  */
 export function useSetPersistence(
   logId: string,
   onError: (message: string) => void,
-  onUnsent: (changes: SetChange[]) => void
+  onUnsent: (changes: TrackerChange[]) => void
 ) {
   const queuedSaves = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; run: () => void }>())
   const pending = useSyncExternalStore(subscribe, pendingCount, () => 0)
@@ -100,6 +100,12 @@ export function useSetPersistence(
     [cancelQueued, logId]
   )
 
+  /** Saves a journal note; like a set, it waits on the phone without a connection. */
+  const saveNote = useCallback(
+    (exerciseId: string, note: string) => enqueue({ kind: 'note', logId, exerciseId, note }),
+    [logId]
+  )
+
   /** Queues what is still being typed right away. */
   const queueTyping = useCallback(() => {
     const saves = [...queuedSaves.current.values()]
@@ -128,7 +134,7 @@ export function useSetPersistence(
     }
   }, [queueTyping])
 
-  return { pending, offline, run, createSet, saveLater, saveNow, deleteSet, flush }
+  return { pending, offline, run, createSet, saveLater, saveNow, deleteSet, saveNote, flush }
 }
 
 type AudioContextConstructor = typeof AudioContext

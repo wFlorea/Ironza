@@ -22,8 +22,8 @@ Planned: photo scanning of meals (v1.8), weight goals with a deadline.
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
 - Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, privacy, terms,
   auth/confirm (email links), api/account/export, api/cron/weight-reminder, api/cron/cleanup
-- `src/app/tracker/outbox.ts` = queues set changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving
-- `src/app/tracker/NoteBox.tsx` = journal notes; saved online only, not through the outbox
+- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving
+- `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket)
 - `src/app/admin/products` = review page for sent-in products, only for the `ADMIN_EMAIL` account; approved ones land in `shared_products` and are found by every user's scan

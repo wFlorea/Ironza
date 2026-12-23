@@ -1,14 +1,11 @@
 'use client'
 
-import { useId, useState, useTransition } from 'react'
-import { Loader2, NotebookPen } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { NotebookPen } from 'lucide-react'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { formatDate } from '@/lib/date'
 import { MAX_NOTE_LENGTH } from '@/lib/notes'
 import type { PreviousNote } from '@/lib/types'
-import { saveNote } from './actions'
-
-const OFFLINE_MESSAGE = 'Could not reach the server. Your note is still here; try again once you’re back online.'
 
 /** The note from an earlier workout, shown before the exercise is done again. */
 export function EarlierNote({ previous }: { previous: PreviousNote }) {
@@ -22,46 +19,63 @@ export function EarlierNote({ previous }: { previous: PreviousNote }) {
   )
 }
 
-/** Writes the journal note of an exercise or the whole workout. */
+/**
+ * Writes the journal note of an exercise or the whole workout. What's being typed is also saved when the page is
+ * hidden or left, since the phone may close the app in the background.
+ */
 export function NoteBox({
-  logId,
-  exerciseId,
   label,
-  initialNote,
+  note,
+  onSave,
 }: {
-  logId: string
-  /** `WHOLE_WORKOUT` for the note about the workout itself. */
-  exerciseId: string
-  /** What the note is about, for screen readers and the placeholder. */
+  /** What the note is about, for screen readers. */
   label: string
-  initialNote: string
+  note: string
+  /** Resolves to an error message if the note was turned down, which without a connection can take a while. */
+  onSave: (note: string) => Promise<string | null>
 }) {
-  const [saved, setSaved] = useState(initialNote)
   const [draft, setDraft] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [isSaving, startSaving] = useTransition()
+  /** The note from before editing, to go back to on Cancel. */
+  const original = useRef('')
   const errorId = useId()
 
-  function close() {
-    setDraft(null)
-    setError(null)
+  function open() {
+    original.current = note
+    setDraft(note)
   }
 
-  function save() {
-    const note = (draft ?? '').trim()
-    if (note === saved) return close()
+  async function save(text: string) {
     setError(null)
-    startSaving(async () => {
-      try {
-        const result = await saveNote(logId, exerciseId, note)
-        if (!result.ok) return setError(result.error)
-        setSaved(note)
-        setDraft(null)
-      } catch {
-        setError(OFFLINE_MESSAGE)
-      }
-    })
+    setDraft(null)
+    if (text === note) return
+    const problem = await onSave(text)
+    if (problem === null) return
+    // Back to the text, so it isn't lost.
+    setDraft((current) => current ?? text)
+    setError(problem)
   }
+
+  const saveTyping = useRef(() => {})
+  useEffect(() => {
+    saveTyping.current = () => {
+      const text = draft?.trim()
+      if (text !== undefined && text !== note) void onSave(text)
+    }
+  })
+  useEffect(() => {
+    const onHide = () => saveTyping.current()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') onHide()
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('pagehide', onHide)
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('pagehide', onHide)
+      onHide()
+    }
+  }, [])
 
   if (draft !== null) {
     return (
@@ -72,7 +86,6 @@ export function NoteBox({
           value={draft}
           maxLength={MAX_NOTE_LENGTH}
           onChange={(e) => setDraft(e.target.value)}
-          disabled={isSaving}
           placeholder="What went well, what went wrong, what to try next time"
           aria-label={`Note for ${label}`}
           aria-invalid={error !== null}
@@ -85,11 +98,11 @@ export function NoteBox({
           </p>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={close} disabled={isSaving} className={buttonStyles.chip}>
+          <button type="button" onClick={() => void save(original.current)} className={buttonStyles.chip}>
             Cancel
           </button>
-          <button type="button" onClick={save} disabled={isSaving} className={buttonStyles.chip}>
-            {isSaving && <Loader2 size={13} className="animate-spin" />} Save note
+          <button type="button" onClick={() => void save(draft.trim())} className={buttonStyles.chip}>
+            Save note
           </button>
         </div>
       </div>
@@ -99,13 +112,13 @@ export function NoteBox({
   return (
     <button
       type="button"
-      onClick={() => setDraft(saved)}
-      aria-label={saved ? `Edit note for ${label}: ${saved}` : `Add a note for ${label}`}
+      onClick={open}
+      aria-label={note ? `Edit note for ${label}: ${note}` : `Add a note for ${label}`}
       className="press flex w-full items-start gap-2 rounded-xl px-2 py-1.5 text-left text-xs text-muted hover:text-white [--press-scale:0.98]"
     >
       <NotebookPen size={14} className="mt-0.5 shrink-0" />
-      <span className={`min-w-0 whitespace-pre-wrap break-words ${saved ? 'text-foreground/80' : 'font-bold'}`}>
-        {saved || 'Add a note'}
+      <span className={`min-w-0 whitespace-pre-wrap break-words ${note ? 'text-foreground/80' : 'font-bold'}`}>
+        {note || 'Add a note'}
       </span>
     </button>
   )

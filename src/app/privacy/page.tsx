@@ -149,7 +149,7 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>ironza:set-changes</strong>{' '}
-            in your browser&apos;s storage holds sets logged without signal until
+            in your browser&apos;s storage holds sets and notes saved without signal until
             they&apos;re sent.
           </li>
           <li>
