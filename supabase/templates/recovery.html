@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>Set a new password</title>
+  <style>
+    :root { color-scheme: dark; supported-color-schemes: dark; }
+    @media (max-width: 480px) {
+      .card { padding: 32px 22px !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#6b5b7b;" bgcolor="#6b5b7b">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Pick a new password for your account.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#6b5b7b" style="background-color:#6b5b7b;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+          <tr>
+            <td align="center" style="padding:0 0 24px;">
+              <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+                <td style="padding:0 10px 0 0;"><img src="{{ .SiteURL }}/icon-192x192.png" width="40" height="40" alt="" style="display:block;width:40px;height:40px;border:0;border-radius:9px;"></td>
+                <td style="font-family:Lora, Georgia, 'Times New Roman', serif;font-size:24px;line-height:40px;font-weight:700;color:#ffffff;">Ironza</td>
+              </tr></table>
+            </td>
+          </tr>
+          <tr>
+            <td class="card" align="center" bgcolor="#2b2b2e" style="background-color:#2b2b2e;border-radius:24px;padding:40px 36px;text-align:center;">
+                <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="5" height="10" bgcolor="#F2C14E" style="width:5px;height:10px;background-color:#F2C14E;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="7" height="30" bgcolor="#F2C14E" style="width:7px;height:30px;background-color:#F2C14E;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="44" bgcolor="#F2C14E" style="width:9px;height:44px;background-color:#F2C14E;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="72" height="6" bgcolor="#F2C14E" style="width:72px;height:6px;background-color:#F2C14E;border-radius:0px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="9" height="44" bgcolor="#F2C14E" style="width:9px;height:44px;background-color:#F2C14E;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="7" height="30" bgcolor="#F2C14E" style="width:7px;height:30px;background-color:#F2C14E;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                  <td style="padding:0 1px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="5" height="10" bgcolor="#F2C14E" style="width:5px;height:10px;background-color:#F2C14E;border-radius:2px;font-size:0;line-height:0;">&nbsp;</td></tr></table></td>
+                </tr></table>
+                <h1 style="margin:26px 0 0;font-family:Lora, Georgia, 'Times New Roman', serif;font-size:28px;line-height:36px;font-weight:700;color:#ffffff;">Set a new password</h1>
+                <p style="margin:12px 0 28px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:25px;color:#B9B2C1;">Someone asked for a new password for your Ironza account. If that was you, tap the button to pick one.</p>
+                <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;"><tr>
+                  <td align="center" bgcolor="#F2C14E" style="background-color:#F2C14E;border-radius:999px;">
+                    <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/password" style="display:inline-block;padding:15px 36px;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:700;color:#2b2b2e;text-decoration:none;border-radius:999px;">Set new password</a>
+                  </td>
+                </tr></table>
+                <p style="margin:28px 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#B9B2C1;">The link works once, and only for a short time. If the button doesn’t open, copy this into your browser:</p>
+                <p style="margin:6px 0 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:12px;line-height:18px;word-break:break-all;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/password" style="color:#F2C14E;text-decoration:underline;word-break:break-all;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&amp;type=recovery&amp;next=/password</a></p>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding:24px 12px 0;font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;font-size:13px;line-height:20px;color:#E8E3ED;text-align:center;">
+              Didn’t ask for this? You can ignore this email. Your password stays the same.<br><br>
+              <a href="{{ .SiteURL }}" style="color:#FADD95;text-decoration:none;font-weight:700;">Open Ironza</a> &nbsp;·&nbsp; <a href="{{ .SiteURL }}/privacy" style="color:#E8E3ED;text-decoration:underline;">Privacy</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
