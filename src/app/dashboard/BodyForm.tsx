@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition, type FormEvent } from 'react'
+import { useState, useTransition, type FormEvent, type ReactNode } from 'react'
 import { HealthConsent } from '@/components/HealthConsent'
 import { AmountField } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
@@ -20,7 +20,7 @@ import {
   missingForCalories,
 } from '@/lib/body'
 import { formatKcal } from '@/lib/format'
-import { MACROS, WEIGHT_PLANS, parseAmount, planCalories, planForDate, recommendedGoals } from '@/lib/nutrition'
+import { MACROS, WEIGHT_PLANS, parseAmount, planCalories, planForDate, planForStats, recommendedGoals } from '@/lib/nutrition'
 import type { ActivityLevel, BodyStats, IsoDate, Nutrition, PlanPace, Sex, WeightPlan, WeightUnit } from '@/lib/types'
 import { toKg, weightText } from '@/lib/units'
 import { saveBodyStats } from './actions'
@@ -48,7 +48,9 @@ export function BodyForm({
   planPace: savedPace,
   unit,
   healthConsent,
+  submitLabel = 'Save details',
   onSaved,
+  children,
 }: {
   body: BodyStats
   /** With a date, the pace follows from the stats typed here. */
@@ -61,7 +63,10 @@ export function BodyForm({
   unit: WeightUnit
   /** Whether the user has already agreed that we keep their body details. */
   healthConsent: boolean
+  submitLabel?: string
   onSaved: () => void
+  /** Goes under the save button. */
+  children?: ReactNode
 }) {
   const [fields, setFields] = useState<Fields>({ weight: weightText(body.weight, unit), height: textOf(body.height), age: textOf(body.age) })
   const [sex, setSex] = useState(body.sex)
@@ -82,7 +87,14 @@ export function BodyForm({
   const bmi = validWeight !== null && validHeight !== null ? bmiOf(validWeight, validHeight) : null
   const stats = { weight: validWeight, height: validHeight, age: validAge, sex, bodyFat, activity }
   const maintenance = maintenanceCaloriesFor(stats)
-  const { plan: weightPlan, pace: planPace } = planForDate(stats, goalWeight, goalDate, today, savedPlan, savedPace)
+  const { plan: weightPlan, pace: planPace } = planForDate(
+    stats,
+    goalWeight,
+    goalDate,
+    today,
+    planForStats(body, stats, goalWeight, savedPlan),
+    savedPace
+  )
   const goals = recommendedGoals(stats, weightPlan, planPace)
   const missing = missingForCalories(stats)
 
@@ -137,8 +149,9 @@ export function BodyForm({
       {error && <Alert>{error}</Alert>}
 
       <SubmitButton pending={pending} pendingLabel="Saving…">
-        Save details
+        {submitLabel}
       </SubmitButton>
+      {children}
     </form>
   )
 }

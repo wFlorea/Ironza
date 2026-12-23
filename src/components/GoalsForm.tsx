@@ -26,6 +26,7 @@ import {
   parseAmount,
   planCalories,
   planForDate,
+  planForStats,
   safePlanCalories,
   weeklyWeightChange,
 } from '@/lib/nutrition'
@@ -68,7 +69,7 @@ export function GoalsForm({
   unit: WeightUnit
   onSaved: () => void
   /** Opens the details form, for the stats the maintenance still needs. */
-  onAddDetails?: () => void
+  onAddDetails: () => void
 }) {
   const [fields, setFields] = useState<Fields>({
     goalWeight: weightText(goalWeight, unit),
@@ -100,8 +101,8 @@ export function GoalsForm({
     : !isGoalDate(date, today)
       ? 'Pick a date from tomorrow up to 2 years ahead.'
       : !hasTarget
-      ? 'Add a goal weight to go with the date.'
-      : arrival === null || days === 0
+        ? 'Add a goal weight to go with the date.'
+        : arrival === null || days === 0
         ? 'Your pace follows from this date, and adjusts at every weigh-in.'
         : arrival > date
           ? `That's sooner than the quickest pace gets you there: around ${longDate(arrival)}. Your plan won't go faster than that.`
@@ -120,6 +121,17 @@ export function GoalsForm({
       carbs: String(next.carbs),
       fat: String(next.fat),
     }))
+  }
+
+  // The details were just added: what was typed before them now gives a plan and calories.
+  const [knownBody, setKnownBody] = useState(body)
+  if (knownBody !== body) {
+    setKnownBody(body)
+    if (maintenanceCaloriesFor(knownBody) === null && maintenance !== null) {
+      const goal = hasTarget ? target : null
+      const next = planForDate(body, goal, date || null, today, planForStats(knownBody, body, goal, plan), pace)
+      choosePlan(next.plan, next.pace)
+    }
   }
 
   /** Follows the date to a plan and pace, once there's a goal weight to go with it. */
@@ -223,14 +235,11 @@ export function GoalsForm({
         <PlanSlider value={plan} onChange={(next) => chooseByHand(next, pace)} />
         {maintenance === null && (
           <Alert tone="info">
-            Add your {new Intl.ListFormat('en-GB').format(missingForCalories(body))} in Your details
-            {onAddDetails ? '' : ' on the dashboard'} to work out your maintenance. Until then your plan can&apos;t set
+            Add your {new Intl.ListFormat('en-GB').format(missingForCalories(body))} to work out your maintenance. Until then your plan can&apos;t set
             your calories.
-            {onAddDetails && (
-              <button type="button" onClick={onAddDetails} className={`${buttonStyles.soft} mt-2.5 w-full py-2 text-xs`}>
-                Add details
-              </button>
-            )}
+            <button type="button" onClick={onAddDetails} className={`${buttonStyles.soft} mt-2.5 w-full py-2 text-xs`}>
+              Add details
+            </button>
           </Alert>
         )}
         {plan !== 'maintain' && (
@@ -270,7 +279,7 @@ export function GoalsForm({
         </div>
         <p className="text-[11px] leading-relaxed text-muted">
           {weight === null
-            ? 'Add your weight on the dashboard and the macros fill in from your calories.'
+            ? 'Add your weight and the macros fill in from your calories.'
             : `Protein is ${PROTEIN_PER_KG} g per kg you weigh, fat is ${FAT_SHARE * 100}% of the calories and carbs are the rest. Change a macro and the calories follow.`}
         </p>
       </div>

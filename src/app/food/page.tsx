@@ -50,6 +50,7 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
         weightPlan={settings.weightPlan}
         planPace={settings.planPace}
         weightUnit={settings.weightUnit}
+        healthConsent={settings.healthConsent}
       />
     </Page>
   )
