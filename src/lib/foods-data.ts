@@ -20,6 +20,11 @@ function food(
   return { id: `usda-${fdcId}`, name, per100g: { calories, protein, carbs, fat }, pieces: PIECES[name], aliases }
 }
 
+/** A homemade food USDA has no figure for, worked out from a usual recipe with the ingredients on this list. */
+function homemade(id: string, name: string, calories: number, protein: number, carbs: number, fat: number, aliases?: string): CommonFood {
+  return { id: `recipe-${id}`, name, per100g: { calories, protein, carbs, fat }, aliases }
+}
+
 export const COMMON_FOODS: CommonFood[] = [
   // Grains, bread and potatoes
   food(2346396, 'Oats, rolled (dry)', 379, 13.5, 68.7, 5.9, 'oatmeal porridge oat flakes'),
@@ -416,6 +421,8 @@ export const COMMON_FOODS: CommonFood[] = [
   food(171579, 'Pesto', 418, 9.8, 10.1, 37.6, 'basil sauce'),
   food(2705808, 'Cheese sauce', 163, 3.1, 7.9, 13.3),
   food(2705809, 'Alfredo sauce', 150, 2.1, 1.8, 15, 'cream sauce'),
+  // 300 g mushrooms, 250 g single cream, 80 g onion and 15 g butter, cooked down to about 460 g.
+  homemade('mushroom-cream-sauce', 'Mushroom cream sauce', 152, 3.7, 6.2, 13.3, 'creamy champignon'),
   food(2707149, 'Gravy', 53, 3.8, 4.8, 2.4, 'brown beef'),
   food(169055, 'Caesar dressing', 542, 2.2, 3.3, 57.9, 'salad'),
   food(171019, 'Italian dressing', 240, 0.4, 12.1, 21.1, 'vinaigrette salad'),

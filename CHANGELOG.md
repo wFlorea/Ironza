@@ -7,6 +7,12 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.10.2 (2026-12-24)
+
+- **Sauces in meal photos:** a cooked sauce stays one food instead of turning into plain cream and loose mushrooms. Mushroom
+  cream sauce is now in the food list, worked out from a usual homemade recipe.
+- **Steadier amounts:** the scan now judges how big each food is before it guesses the grams.
+
 ## v1.10.1 (2026-12-24)
 
 - **Breaded and fried food in meal photos:** the scan now looks for breading or batter, also under a sauce, instead of taking

@@ -60,7 +60,7 @@ describe('what the AI is asked', () => {
   it('only points to foods that are on the list', () => {
     const rules = SCAN_INSTRUCTIONS.split('Food list:')[0]
     const named = [...rules.matchAll(/"([^"]+)"/g)].map((match) => match[1])
-    expect(named).toContain('Chicken tenders, breaded')
+    expect(named).toEqual(expect.arrayContaining(['Chicken tenders, breaded', 'Mushroom cream sauce']))
     for (const name of named) expect(findCommonFood(name), name).toBeDefined()
   })
 
