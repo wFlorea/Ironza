@@ -267,13 +267,19 @@ export type BarcodeLookup =
   | { status: 'incomplete'; name: string }
   | { status: 'unknown' }
 
-/** A food the photo scan found: how much it guessed, and the nutrition per 100 g. */
-export interface ScannedFood {
+/** What the photo scan thinks a food is, with its nutrition per 100 g. */
+export interface FoodGuess {
   name: string
-  grams: number
   per100g: Nutrition
   /** Whether the nutrition is the AI's guess too, because the food isn't one of the built-in common foods. */
   estimated: boolean
+}
+
+/** A food the photo scan found: its best guess and how much of it there is. */
+export interface ScannedFood extends FoodGuess {
+  grams: number
+  /** What else it could be, when a photo can't tell them apart, like two creamy sauces. */
+  alternatives: FoodGuess[]
 }
 
 /** Whether the user can scan meal photos (Pro only), and whether they've agreed that those go to an AI service. */
