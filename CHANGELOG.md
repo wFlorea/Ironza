@@ -7,6 +7,13 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.10 (2026-12-24)
+
+- **Pick what a scanned food really is:** when a photo can't tell similar foods apart, like two creamy sauces, the scan now
+  shows what else it could be, with the calories of each. Tap the right one.
+- **Scanned foods are saved after an update too:** when the app was updated while you had it open, adding the foods from a
+  photo failed with "Couldn't reach the server".
+
 ## v1.9 (2026-12-24)
 
 Log a meal from a photo, for Pro.

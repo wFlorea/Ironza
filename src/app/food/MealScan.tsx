@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { unstable_isUnrecognizedActionError as isUnrecognizedActionError, useRouter } from 'next/navigation'
 import { ArrowLeftRight, Camera, ChevronLeft, Images, Loader2, Plus, X } from 'lucide-react'
 import { Field } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
@@ -14,8 +15,7 @@ import { searchCommonFoods } from '@/lib/foods-data'
 import { formatKcal } from '@/lib/format'
 import { MAX_SCANNED_FOODS, MAX_SCAN_NOTE_LENGTH } from '@/lib/meal-scan'
 import { MAX_FOOD_GRAMS, MEAL_LABELS, nutritionFor, parseAmount, sumNutrition } from '@/lib/nutrition'
-import type { ActionResult, CatalogFood, IsoDate, Meal, ScannedFood } from '@/lib/types'
-import { addFoodEntries } from './actions'
+import type { ActionResult, CatalogFood, FoodGuess, FoodItem, IsoDate, Meal, ScannedFood } from '@/lib/types'
 import { MealPicker } from './FoodForm'
 import { MacroLine } from './MacroLine'
 import { readMealPhoto } from './photos'
@@ -41,6 +41,16 @@ async function requestScan(photo: string, note: string, signal: AbortSignal): Pr
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ photo: photo.slice(photo.indexOf(',') + 1), note }),
     signal,
+  })
+  return response.json()
+}
+
+/** Logs the checked foods. Not with a server action: see the route. */
+async function saveFoods(date: IsoDate, meal: Meal, foods: FoodItem[]): Promise<ActionResult> {
+  const response = await fetch('/api/food/entries', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ date, meal, foods }),
   })
   return response.json()
 }
@@ -196,7 +206,11 @@ function PhotoConsent({ onBack, onAgreed }: { onBack: () => void; onAgreed: () =
   function agree() {
     setError(null)
     startTransition(async () => {
-      const result = await savePhotoConsent(true).catch(() => null)
+      const result = await savePhotoConsent(true).catch((agreeError) => {
+        // The app was updated while this page was open. There's nothing to lose here yet, so load the new version.
+        if (isUnrecognizedActionError(agreeError)) window.location.reload()
+        return null
+      })
       if (result?.ok) onAgreed()
       else setError(result?.error ?? UNREACHABLE)
     })
@@ -243,6 +257,7 @@ function ScanResults({
   /** The row a food is being picked for: an existing one to replace, or a new one. */
   const [picking, setPicking] = useState<Row | 'new' | null>(null)
   const [meal, setMeal] = useState(initialMeal)
+  const router = useRouter()
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
 
@@ -252,8 +267,13 @@ function ScanResults({
     setRows((all) => all.map((row) => (row.key === key ? { ...row, ...changes } : row)))
   }
 
+  /** Switches to another guess, keeping the old one to go back to. */
+  function swap({ key, name, per100g, estimated, alternatives }: Row, guess: FoodGuess) {
+    change(key, { ...guess, alternatives: alternatives.map((other) => (other === guess ? { name, per100g, estimated } : other)) })
+  }
+
   function pickFood({ name, per100g, pieces }: CatalogFood) {
-    const food = { name, per100g, estimated: false }
+    const food = { name, per100g, estimated: false, alternatives: [] }
     if (picking === 'new') {
       const grams = String(pieces ? usualSize(pieces).grams : 100)
       setRows((all) => [...all, { ...food, grams, key: Math.max(-1, ...all.map((row) => row.key)) + 1 }])
@@ -271,13 +291,14 @@ function ScanResults({
 
     setError(null)
     startTransition(async () => {
-      const result = await addFoodEntries(
+      const result = await saveFoods(
         date,
         meal,
         items.map(({ row, grams }) => ({ name: row.name, ...nutritionFor(row.per100g, grams ?? 0), grams }))
       ).catch(() => null)
-      if (result?.ok) onSaved()
-      else setError(result?.error ?? UNREACHABLE)
+      if (!result?.ok) return setError(result?.error ?? UNREACHABLE)
+      onSaved()
+      router.refresh()
     })
   }
 
@@ -331,6 +352,17 @@ function ScanResults({
                 </label>
                 <span className="text-sm font-bold tabular-nums">{formatKcal(nutritionFor(row.per100g, gramsOfRow(row) ?? 0).calories)}</span>
               </div>
+              {row.alternatives.length > 0 && (
+                <div role="group" aria-label={`What ${row.name} could also be`} className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] text-muted">Could also be</span>
+                  {row.alternatives.map((other) => (
+                    <button key={other.name} type="button" onClick={() => swap(row, other)} className={buttonStyles.chip}>
+                      {other.name}
+                      <span className="font-normal text-muted">{formatKcal(nutritionFor(other.per100g, gramsOfRow(row) ?? 0).calories)}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
             </li>
           ))}
         </ul>

@@ -21,13 +21,13 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 ## Structure
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
 - Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, privacy, terms,
-  auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/cron/weight-reminder, api/cron/cleanup
+  auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/cron/weight-reminder, api/cron/cleanup
 - `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket)
 - `src/app/food/MealScan.tsx` = meal photo screens (Pro): consent, photo and note, correcting the found foods; posts to `api/food/scan`
-  (a route, so a slow scan doesn't hold up server actions); `src/lib/data/meal-scan.ts` = the call to Claude, with the model in `SCAN_MODEL`;
+  (a route, so a slow scan doesn't hold up server actions) and saves through `api/food/entries` (also a route, so it still works on a page left open during an update); `src/lib/data/meal-scan.ts` = the call to Claude, with the model in `SCAN_MODEL`;
   `src/lib/meal-scan.ts` = limits, prompt and checking the answer. Photos are never stored; `start_meal_scan()` in the database counts scans
 - `src/app/admin/pro` = gives or removes Pro (`pro_members`, which users can only read); `src/lib/data/pro.ts` = `hasPro()`
 - `src/app/admin/products` = review page for sent-in products, only for the `ADMIN_EMAIL` account; approved ones land in `shared_products` and are found by every user's scan

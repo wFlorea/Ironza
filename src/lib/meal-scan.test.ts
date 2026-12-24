@@ -9,14 +9,24 @@ describe('parseScan', () => {
   it("uses the built-in list's nutrition for a food on it, not the AI's", () => {
     const rice = findCommonFood('White rice (cooked)')!
     expect(parseScan(answer({ ...curry, name: 'Rice', listName: 'White rice (cooked)', grams: 200 }))).toEqual([
-      { name: 'White rice (cooked)', grams: 200, per100g: rice.per100g, estimated: false },
+      { name: 'White rice (cooked)', grams: 200, per100g: rice.per100g, estimated: false, alternatives: [] },
     ])
   })
 
   it("keeps the AI's estimate for a food that isn't on it, also when it made up the list name", () => {
-    const expected = { name: 'Green curry', grams: 310, per100g: { calories: 120, protein: 7, carbs: 6, fat: 8 }, estimated: true }
+    const expected = { name: 'Green curry', grams: 310, per100g: { calories: 120, protein: 7, carbs: 6, fat: 8 }, estimated: true, alternatives: [] }
     expect(parseScan(answer(curry))).toEqual([expected])
     expect(parseScan(answer({ ...curry, listName: 'Thai green curry' }))).toEqual([expected])
+  })
+
+  it('offers what else a food could be, each once and at most two', () => {
+    const alfredo = { ...curry, name: 'Alfredo', listName: 'Alfredo sauce' }
+    const others = [alfredo, { ...curry, name: 'green curry' }, alfredo, { ...curry, name: 'Korma', calories: 5000 }, { ...curry, name: 'Red curry' }, { ...curry, name: 'Massaman' }]
+    const food = parseScan(answer({ ...curry, alternatives: others }))?.[0]
+    expect(food?.alternatives.map(({ name, estimated }) => [name, estimated])).toEqual([
+      ['Alfredo sauce', false],
+      ['Red curry', true],
+    ])
   })
 
   it('leaves out foods that can’t be right', () => {
