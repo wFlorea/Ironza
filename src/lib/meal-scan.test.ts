@@ -57,6 +57,13 @@ describe('isScanPhoto', () => {
 })
 
 describe('what the AI is asked', () => {
+  it('only points to foods that are on the list', () => {
+    const rules = SCAN_INSTRUCTIONS.split('Food list:')[0]
+    const named = [...rules.matchAll(/"([^"]+)"/g)].map((match) => match[1])
+    expect(named).toContain('Chicken tenders, breaded')
+    for (const name of named) expect(findCommonFood(name), name).toBeDefined()
+  })
+
   it('holds the food list, and the note only when there is one', () => {
     expect(SCAN_INSTRUCTIONS).toContain('\nWhite rice (cooked)\n')
     expect(scanRequest('')).not.toContain('note')

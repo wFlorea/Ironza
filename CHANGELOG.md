@@ -7,6 +7,12 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.10.1 (2026-12-24)
+
+- **Breaded and fried food in meal photos:** the scan now looks for breading or batter, also under a sauce, instead of taking
+  breaded chicken for plain slices with less than half the calories. When a sauce hides it, it can offer both.
+- **Notes in your own language:** a note can be in any language and can simply name the dish.
+
 ## v1.10 (2026-12-24)
 
 - **Pick what a scanned food really is:** when a photo can't tell similar foods apart, like two creamy sauces, the scan now
