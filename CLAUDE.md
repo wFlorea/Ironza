@@ -29,6 +29,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 - `src/app/food/MealScan.tsx` = meal photo screens (Pro): consent, photo and note, correcting the found foods; posts to `api/food/scan`
   (a route, so a slow scan doesn't hold up server actions) and saves through `api/food/entries` (also a route, so it still works on a page left open during an update); `src/lib/data/meal-scan.ts` = the call to Claude, with the model in `SCAN_MODEL`;
   `src/lib/meal-scan.ts` = limits, prompt and checking the answer. Photos are never stored; `start_meal_scan()` in the database counts scans
+- `scan-test/` = scores the photo scan on 41 weighed meals (see its README); costs real money, so it only runs from the `scan-test` label on a pull request
 - `src/app/admin/pro` = gives or removes Pro (`pro_members`, which users can only read); `src/lib/data/pro.ts` = `hasPro()`
 - `src/app/admin/products` = review page for sent-in products, only for the `ADMIN_EMAIL` account; approved ones land in `shared_products` and are found by every user's scan
 - `src/lib/types.ts` = shared types; feature constants and helpers sit next to it:

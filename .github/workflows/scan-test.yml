@@ -1,0 +1,32 @@
+name: Photo scan test
+# Costs real money, so it only runs when the `scan-test` label is added. Pull requests from forks get no secrets.
+on:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  scan:
+    if: github.event.label.name == 'scan-test' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm vitest run --config scan-test/vitest.config.mts
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SCAN_TEST_MODELS: claude-haiku-5-5,claude-sonnet-5-6
+          SCAN_TEST_REPEATS: 3
+          SCAN_TEST_MAX_USD: 3
+      - run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file scan-test/results.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}

@@ -7,7 +7,7 @@ import type { ScannedFood } from '@/lib/types'
  * The Claude model that scans meal photos. To change it, put another id here, such as `claude-sonnet-5-6`
  * (https://platform.claude.com/docs/en/about-claude/models/overview), then try a few photos again.
  */
-const SCAN_MODEL = 'claude-haiku-5-5'
+export const SCAN_MODEL = 'claude-haiku-5-5'
 /** How hard it thinks: more is slower and costs more. */
 const SCAN_EFFORT = 'low'
 /** Room for its thinking and a long list of foods; also the most a single answer can cost. */
@@ -22,9 +22,14 @@ export const canScanMeals = () => Boolean(process.env.ANTHROPIC_API_KEY)
  * reached or refuses the request, in which case nothing was scanned.
  */
 export async function scanMeal(photo: string, note: string): Promise<ScannedFood[] | null> {
+  return (await askForFoods(photo, note, SCAN_MODEL)).foods
+}
+
+/** `scanMeal` with any model, and what it used; `scan-test/` compares models with it. */
+export async function askForFoods(photo: string, note: string, model: string): Promise<{ foods: ScannedFood[] | null; usage: Anthropic.Usage }> {
   const client = new Anthropic({ timeout: TIMEOUT, maxRetries: 1 })
   const response = await client.messages.create({
-    model: SCAN_MODEL,
+    model,
     max_tokens: MAX_ANSWER_TOKENS,
     output_config: { effort: SCAN_EFFORT, format: { type: 'json_schema', schema: SCAN_SCHEMA } },
     system: SCAN_INSTRUCTIONS,
@@ -43,6 +48,6 @@ export async function scanMeal(photo: string, note: string): Promise<ScannedFood
   console.info('scanMeal:', response.model, response.stop_reason, `${input_tokens} in, ${output_tokens} out`)
 
   // Anything else is a refusal or an answer that was cut off.
-  if (response.stop_reason !== 'end_turn') return null
-  return parseScan(response.content.map((block) => (block.type === 'text' ? block.text : '')).join(''))
+  const text = response.content.map((block) => (block.type === 'text' ? block.text : '')).join('')
+  return { foods: response.stop_reason === 'end_turn' ? parseScan(text) : null, usage: response.usage }
 }
