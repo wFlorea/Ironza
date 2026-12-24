@@ -27,9 +27,8 @@ jobs:
       - run: pnpm vitest run --config scan-test/vitest.config.mts
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          SCAN_TEST_MODELS: claude-haiku-5-5,claude-sonnet-5-6
           SCAN_TEST_REPEATS: 3
-          SCAN_TEST_MAX_USD: 3
+          SCAN_TEST_MAX_USD: 0.6
       - run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file scan-test/results.md
         env:
           GH_TOKEN: ${{ github.token }}

@@ -5,6 +5,7 @@ prompt or the model on all of them, not on one meal.
 
 - **Run it:** add the `scan-test` label to a pull request. The scores arrive as a comment. It needs the `ANTHROPIC_API_KEY`
   repository secret, **costs real money** and stops at `SCAN_TEST_MAX_USD` (see `.github/workflows/scan-test.yml`).
+- **Compare changes:** list the settings to try in `variants.ts`. Keep a change only when it helps over all the meals.
 - **Read it:** "typical" is the median. "Leans" below 0% means it guesses too low. "Spread" is how far apart scans of the
   same photo are.
 - **What it doesn't cover:** the photos are taken from above in American canteens. There is little breaded food, few sauces

@@ -31,6 +31,8 @@ export function score(meals: Meal[], scans: Map<string, Scan[]>) {
     answers: answers.length,
     failed: [...scans.values()].flat().length - answers.length,
     calorieError: median(calories.map(Math.abs)),
+    /** The average miss in kcal, which counts big misses more. */
+    calorieMiss: answers.reduce((sum, { meal, scan }) => sum + Math.abs(scan.calories - meal.calories), 0) / answers.length,
     calorieLean: median(calories),
     gramError: median(off('grams').map(Math.abs)),
     within20: calories.filter((value) => Math.abs(value) <= 0.2).length / calories.length,

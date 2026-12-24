@@ -7,12 +7,20 @@ import type { ScannedFood } from '@/lib/types'
  * The Claude model that scans meal photos. To change it, put another id here, such as `claude-sonnet-5-6`
  * (https://platform.claude.com/docs/en/about-claude/models/overview), then try a few photos again.
  */
-export const SCAN_MODEL = 'claude-haiku-5-5'
+const SCAN_MODEL = 'claude-haiku-5-5'
 /** How hard it thinks: more is slower and costs more. */
-const SCAN_EFFORT = 'low'
+const SCAN_EFFORT: ScanSettings['effort'] = 'low'
 /** Room for its thinking and a long list of foods; also the most a single answer can cost. */
 const MAX_ANSWER_TOKENS = 6000
 const TIMEOUT = 25_000
+
+export interface ScanSettings {
+  model: string
+  effort: 'low' | 'medium' | 'high'
+  instructions: string
+}
+/** What the app scans with. */
+export const SCAN_SETTINGS: ScanSettings = { model: SCAN_MODEL, effort: SCAN_EFFORT, instructions: SCAN_INSTRUCTIONS }
 
 /** Whether an API key is set (the `ANTHROPIC_API_KEY` env var). */
 export const canScanMeals = () => Boolean(process.env.ANTHROPIC_API_KEY)
@@ -22,17 +30,21 @@ export const canScanMeals = () => Boolean(process.env.ANTHROPIC_API_KEY)
  * reached or refuses the request, in which case nothing was scanned.
  */
 export async function scanMeal(photo: string, note: string): Promise<ScannedFood[] | null> {
-  return (await askForFoods(photo, note, SCAN_MODEL)).foods
+  return (await askForFoods(photo, note, SCAN_SETTINGS)).foods
 }
 
-/** `scanMeal` with any model, and what it used; `scan-test/` compares models with it. */
-export async function askForFoods(photo: string, note: string, model: string): Promise<{ foods: ScannedFood[] | null; usage: Anthropic.Usage }> {
+/** `scanMeal` with any settings, and what it used; `scan-test/` compares settings with it. */
+export async function askForFoods(
+  photo: string,
+  note: string,
+  { model, effort, instructions }: ScanSettings
+): Promise<{ foods: ScannedFood[] | null; usage: Anthropic.Usage }> {
   const client = new Anthropic({ timeout: TIMEOUT, maxRetries: 1 })
   const response = await client.messages.create({
     model,
     max_tokens: MAX_ANSWER_TOKENS,
-    output_config: { effort: SCAN_EFFORT, format: { type: 'json_schema', schema: SCAN_SCHEMA } },
-    system: SCAN_INSTRUCTIONS,
+    output_config: { effort, format: { type: 'json_schema', schema: SCAN_SCHEMA } },
+    system: instructions,
     messages: [
       {
         role: 'user',
