@@ -10,11 +10,11 @@ import { buttonStyles } from '@/components/ui/styles'
 
 export default function ErrorPage({
   error,
-  unstable_retry: retry,
+  retry,
 }: {
   error: Error & { digest?: string }
   /** Loads the page again from the server; `reset` would only redraw the failed one. */
-  unstable_retry: () => void
+  retry: () => void
 }) {
   // A link to the page already open wouldn't clear the error, so the dashboard only offers "Try again".
   const onDashboard = usePathname() === '/dashboard'

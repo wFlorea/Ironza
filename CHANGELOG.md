@@ -13,6 +13,10 @@ bottom of the Profile page.
 - **Adding a product:** the name now starts empty, so type it as it is on the pack.
 - **Stair Climber:** the new name of the stair machine in the exercise list, also in your past workouts and routines.
 
+## v1.11.1 (2026-12-25)
+
+- **Security update:** Next.js, the framework Ironza runs on, is now the latest version, with all its security fixes.
+
 ## v1.11 (2026-12-25)
 
 - **Weigh your plate for a better scan:** type the total weight of the food with a meal photo, and the amounts are made to add
