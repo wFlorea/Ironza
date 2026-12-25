@@ -1,4 +1,5 @@
 import webpush, { WebPushError } from 'web-push'
+import { allRows } from '@/lib/data/all-rows'
 import { addDays, todayIn } from '@/lib/date'
 import { isPushEndpoint, reminderMonday } from '@/lib/push'
 import { SITE_URL } from '@/lib/site'
@@ -38,12 +39,19 @@ export async function GET(request: Request) {
   // Every device's Monday is within a day of the one in UTC.
   const utcToday = todayIn('UTC', now)
   const [subscriptions, logged] = await Promise.all([
-    supabase.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, time_zone'),
-    supabase
-      .from('weight_logs')
-      .select('user_id, week_start')
-      .gte('week_start', addDays(utcToday, -1))
-      .lte('week_start', addDays(utcToday, 1)),
+    allRows((from, to) =>
+      supabase.from('push_subscriptions').select('id, user_id, endpoint, p256dh, auth, time_zone').order('id').range(from, to)
+    ),
+    allRows((from, to) =>
+      supabase
+        .from('weight_logs')
+        .select('user_id, week_start')
+        .gte('week_start', addDays(utcToday, -1))
+        .lte('week_start', addDays(utcToday, 1))
+        .order('user_id')
+        .order('week_start')
+        .range(from, to)
+    ),
   ])
   if (subscriptions.error || logged.error) {
     console.error('weight-reminder:', (subscriptions.error ?? logged.error)?.message)

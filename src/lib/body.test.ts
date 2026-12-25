@@ -7,6 +7,7 @@ import {
   goalWeightText,
   maintenanceCaloriesFor,
   missingForCalories,
+  underweightWarning,
   weightRangeText,
 } from './body'
 import type { BodyStats } from './types'
@@ -49,6 +50,32 @@ describe('bmiOf and bmiCategory', () => {
     expect(bmiCategory(18.5).label).toBe('Healthy weight')
     expect(bmiCategory(25).label).toBe('Overweight')
     expect(bmiCategory(42).label).toBe('Obese')
+  })
+})
+
+describe('underweightWarning', () => {
+  // At 180 cm a BMI of 18.5 is 59.9 kg.
+  const at = (weight: number | null) => ({ weight, height: 180 })
+
+  it('warns when someone underweight plans to lose more', () => {
+    expect(underweightWarning(at(52), null, 'cut')).toContain('already underweight for your height, with a BMI of 16.0')
+    expect(underweightWarning(at(52), 50, 'maintain')).toContain('already underweight')
+  })
+
+  it('warns when the goal weight is underweight', () => {
+    expect(underweightWarning(at(65), 55, 'cut')).toContain('This goal is underweight for your height, with a BMI of 17.0')
+    expect(underweightWarning(at(null), 55, 'maintain')).toContain('This goal is underweight')
+  })
+
+  it('says nothing about gaining weight, or a goal that stays healthy', () => {
+    expect(underweightWarning(at(52), 55, 'bulk')).toBeNull()
+    expect(underweightWarning(at(52), null, 'maintain')).toBeNull()
+    expect(underweightWarning(at(80), 60, 'cut')).toBeNull()
+    expect(underweightWarning(at(80), null, 'cut')).toBeNull()
+  })
+
+  it('needs the height', () => {
+    expect(underweightWarning({ weight: 40, height: null }, 35, 'cut')).toBeNull()
   })
 })
 

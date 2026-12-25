@@ -5,6 +5,7 @@ import { Timer } from 'lucide-react'
 import { Alert, Card } from '@/components/ui/Card'
 import { Switch } from '@/components/ui/Switch'
 import { pillStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { formatClock } from '@/lib/format'
 import { REST_TIMER_OPTIONS } from '@/lib/sets'
 import type { RestTimerSettings } from '@/lib/types'
@@ -21,7 +22,7 @@ export function RestTimerSetting({ initial }: { initial: RestTimerSettings }) {
     setTimer(next)
     setError(null)
     startSaving(async () => {
-      const result = await saveRestTimer(next.on, next.seconds)
+      const result = await attempt(saveRestTimer(next.on, next.seconds))
       if (!result.ok) {
         setTimer(previous)
         setError(result.error)

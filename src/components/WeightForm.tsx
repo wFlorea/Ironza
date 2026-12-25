@@ -8,6 +8,7 @@ import { AmountField } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { buttonStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { formatWeight } from '@/lib/format'
 import type { WeightUnit } from '@/lib/types'
 import { toKg, weightText } from '@/lib/units'
@@ -40,7 +41,7 @@ export function WeightForm({
   function save(weight: number) {
     setError(null)
     startTransition(async () => {
-      const result = await logWeeklyWeight(weight, consent)
+      const result = await attempt(logWeeklyWeight(weight, consent))
       if (!result.ok) return setError(result.error)
       onSaved?.()
     })

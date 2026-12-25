@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Calendar, ChevronRight, ClipboardList, Coffee, Dumbbell, Flame, Weight, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Calendar, ChevronRight, ClipboardList, Coffee, Dumbbell, Flame } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { WeightForm } from '@/components/WeightForm'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
 import { Meter } from '@/components/ui/Meter'
 import { Page, SectionTitle } from '@/components/ui/Page'
@@ -20,10 +19,10 @@ import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getDisplayName, getToday, requireUser } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
 import { getWeightLog, isCheckInDismissed } from '@/lib/data/weight'
-import { getWorkoutHistory } from '@/lib/data/workouts'
-import type { DaySummary, IsoDate, Nutrition, WeightUnit } from '@/lib/types'
-import { dismissWeeklyCheckIn } from './actions'
+import { getCurrentWorkout, getWorkoutHistory } from '@/lib/data/workouts'
+import type { DaySummary, IsoDate, Nutrition } from '@/lib/types'
 import { BodyCard } from './BodyCard'
+import { WeeklyCheckIn } from './WeeklyCheckIn'
 import { WeightTrend } from './WeightTrend'
 
 interface ChartDay {
@@ -33,12 +32,13 @@ interface ChartDay {
 }
 
 export default async function DashboardPage() {
-  const [user, today, weeklyPlan, templates, history, foodToday, settings, weightLog] = await Promise.all([
+  const [user, today, weeklyPlan, templates, history, current, foodToday, settings, weightLog] = await Promise.all([
     requireUser(),
     getToday(),
     getWeeklyPlan(),
     getRoutineTemplates(),
     getWorkoutHistory(),
+    getToday().then(getCurrentWorkout),
     getToday().then(getFoodEntries),
     getUserSettings(),
     getWeightLog(),
@@ -46,8 +46,10 @@ export default async function DashboardPage() {
   const thisWeek = mondayOf(today)
   const showCheckIn = weightLog.at(-1)?.week !== thisWeek && !(await isCheckInDismissed(thisWeek))
 
-  const todayLog = history.find((day) => day.date === today)
-  const split = todayLog?.split ?? weeklyPlan[dayOfWeek(today)]
+  // Just after midnight, yesterday's workout can still be going.
+  const workoutDate = current?.date ?? today
+  const workout = history.find((day) => day.date === workoutDate)
+  const split = workout?.split ?? weeklyPlan[dayOfWeek(workoutDate)]
   const exercises = resolveRoutine(split, templates)
   const { streak, skippedDays, restoresLeftThisMonth, missedYesterday } = computeStreakStats(
     history,
@@ -55,7 +57,7 @@ export default async function DashboardPage() {
     today
   )
   const totalCompletedSets = history.reduce((sum, day) => sum + day.completedSets, 0)
-  const trainedToday = (todayLog?.completedSets ?? 0) > 0
+  const training = workoutDate !== today || (workout?.completedSets ?? 0) > 0
 
   const setsByDate = new Map(history.map((day) => [day.date, day.completedSets]))
   const week: ChartDay[] = DAYS_OF_WEEK.map((name, i) => {
@@ -66,7 +68,7 @@ export default async function DashboardPage() {
 
   return (
     <Page>
-      {missedYesterday && !trainedToday && (
+      {missedYesterday && !training && (
         <div className="mb-5 rounded-2xl border border-primary/50 bg-surface p-3.5 text-center font-black text-primary">
           You skipped yesterday — make today count! 💪
         </div>
@@ -107,7 +109,7 @@ export default async function DashboardPage() {
         </dl>
       </Card>
 
-      <SectionTitle subtitle={DAYS_OF_WEEK[dayOfWeek(today)]}>Today</SectionTitle>
+      <SectionTitle subtitle={DAYS_OF_WEEK[dayOfWeek(workoutDate)]}>Today</SectionTitle>
       <Card className="relative mb-8 overflow-hidden">
         <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
 
@@ -132,17 +134,17 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <div className="relative">
-            <WorkoutStatus day={todayLog} />
+            <WorkoutStatus day={workout} />
             <h3 className="mt-3 font-display text-2xl font-bold">
               {getSplitOption(split).emoji} {getSplitOption(split).name}
             </h3>
             <p className="mt-1 text-sm text-muted">
-              {plural(exercises.length, 'exercise')}. {workoutSummary(todayLog)}
+              {plural(exercises.length, 'exercise')}. {workoutSummary(workout)}
             </p>
 
             <Link href="/tracker" className={`${buttonStyles.primary} mt-5`}>
               <Dumbbell size={18} />
-              {todayLog?.finished ? 'View workout' : todayLog?.totalSets ? 'Continue workout' : 'Start workout'}
+              {workout?.finished ? 'View workout' : workout?.totalSets ? 'Continue workout' : 'Start workout'}
             </Link>
           </div>
         )}
@@ -229,44 +231,6 @@ function WorkoutStatus({ day }: { day: DaySummary | undefined }) {
       ? ['In progress', 'border-primary/30 bg-primary/15 text-primary']
       : ['Not started', 'border-border bg-surface text-foreground/60']
   return <span className={`inline-block rounded-full border px-2.5 py-0.5 text-xs font-medium ${tone}`}>{label}</span>
-}
-
-/**
- * Asks for this week's weight until it's logged or closed (closing skips the week); the history is on the Profile
- * page.
- */
-function WeeklyCheckIn({
-  lastWeight,
-  unit,
-  healthConsent,
-}: {
-  lastWeight: number | null
-  unit: WeightUnit
-  healthConsent: boolean
-}) {
-  return (
-    <Card className="mb-8">
-      <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-          <Weight size={18} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h2 className="font-semibold">Weekly check-in</h2>
-          <p className="text-xs text-muted">
-            {lastWeight === null
-              ? 'Log your weight once a week to see how it changes.'
-              : 'Same weight as last time? One tap and you’re done.'}
-          </p>
-        </div>
-        <form action={dismissWeeklyCheckIn} className="-mr-1 -mt-1">
-          <button type="submit" aria-label="Skip this week" title="Skip this week" className={buttonStyles.icon}>
-            <X size={16} />
-          </button>
-        </form>
-      </div>
-      <WeightForm lastWeight={lastWeight} unit={unit} healthConsent={healthConsent} />
-    </Card>
-  )
 }
 
 /** Today's calories against the goal; opens the food log. */

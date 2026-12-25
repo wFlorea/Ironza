@@ -143,7 +143,7 @@ export default function PrivacyPage() {
             with nothing that links them to you.
           </li>
           <li>
-            The times of your photo scans are deleted in a weekly cleanup, once they&apos;re more than {MEAL_SCAN_DAYS} days old, or{' '}
+            The times of your photo scans are deleted in a daily cleanup, once they&apos;re more than {MEAL_SCAN_DAYS} days old, or{' '}
             {STRONG_SCAN_DAYS} days for scans by the stronger AI.
           </li>
           <li>A sign-up whose email is never confirmed is deleted after {UNCONFIRMED_SIGNUP_DAYS} days.</li>

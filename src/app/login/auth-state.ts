@@ -1,6 +1,6 @@
 // Shared by the login and password forms and their server actions ('use server' files can only export functions).
 
-export const MIN_PASSWORD_LENGTH = 6
+export const MIN_PASSWORD_LENGTH = 8
 export const MAX_NAME_LENGTH = 50
 
 /** Where a password link from an email ends up: the only place to set a new password. */

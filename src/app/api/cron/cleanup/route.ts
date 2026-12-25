@@ -25,7 +25,7 @@ async function removeStaleSignups(admin: Admin, now: Date): Promise<number> {
   return removed
 }
 
-/** Removes products nobody checked in time: the photos first, so a failure leaves the row to retry next week. */
+/** Removes products nobody checked in time: the photos first, so a failure leaves the row to retry the next day. */
 async function removeExpiredSubmissions(admin: Admin, now: Date): Promise<number> {
   const { data, error } = await admin
     .from('product_submissions')
@@ -113,7 +113,7 @@ async function attempt(step: () => Promise<number>): Promise<number | null> {
 
 /**
  * Deletes data nobody is using, on the schedule the Privacy page promises (see `lib/retention.ts`). Vercel Cron calls
- * it once a week (see vercel.json) with `Authorization: Bearer $CRON_SECRET`.
+ * it once a day (see vercel.json) with `Authorization: Bearer $CRON_SECRET`.
  */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET

@@ -19,7 +19,7 @@ import { EarlierNote, NoteBox } from './NoteBox'
 import { applyChanges, applyNoteChanges, type TrackerChange } from './outbox'
 import { addExerciseToWorkout, finishWorkout, syncWithPlan } from './server'
 
-const UNSENT_MESSAGE = 'You’re offline. Your sets and notes are saved on this phone; try again once you’re back online.'
+const UNSENT_MESSAGE = 'Can’t reach the server. Your sets and notes are saved on this phone; try again in a moment, or once you’re back online.'
 /** How long the note about a new personal best stays up. */
 const RECORD_NOTE_MS = 5000
 
@@ -273,8 +273,8 @@ export function TrackerClient({
         <div role="status" className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3.5 text-xs text-foreground/80">
           <CloudOff size={18} className="shrink-0 text-muted" />
           <span>
-            No connection. {plural(persistence.pending, 'change')} saved on this phone, sent as soon as you’re back
-            online.
+            Can’t reach the server. {plural(persistence.pending, 'change')} saved on this phone, sent as soon as it works
+            again.
           </span>
         </div>
       )}

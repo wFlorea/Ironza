@@ -83,7 +83,7 @@ export function WeightHistory({
               <StatItem value={signedWeight(latest!.weight - first.weight, unit)} label={`Since ${shortDate(first.week)}`} />
               <StatItem value={entries.length} label="Check-ins" />
             </dl>
-            <p className="mb-4 mt-5 text-xs text-muted">In kilograms. Tap or drag along the chart to see each week.</p>
+            <p className="mb-4 mt-5 text-xs text-muted">In {unit === 'kg' ? 'kilograms' : 'pounds'}. Tap or drag along the chart to see each week.</p>
             <LineChart
               unit={unit}
               points={entries.map((entry) => ({ date: entry.week, value: entry.weight }))}

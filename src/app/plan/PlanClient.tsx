@@ -6,6 +6,7 @@ import { ExerciseBrowser } from '@/components/ExerciseBrowser'
 import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { DragHandle, SortableItem, SortableList } from '@/components/ui/Sortable'
+import { attempt } from '@/lib/attempt'
 import { MUSCLE_GROUP_EMOJIS, MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { plural } from '@/lib/format'
 import { DEFAULT_SETS_PER_EXERCISE, MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE } from '@/lib/sets'
@@ -42,7 +43,7 @@ export function PlanClient({
     setSavingSplit(split)
     startTransition(async () => {
       if (optimisticItems) setOptimisticRoutine({ split, items: optimisticItems })
-      const result = await action()
+      const result = await attempt(action())
       if (!result.ok) setError(result.error)
     })
   }
@@ -85,7 +86,7 @@ export function PlanClient({
     setOrder(next)
     setError(null)
     startSavingOrder(async () => {
-      const result = await saveSplitOrder(next)
+      const result = await attempt(saveSplitOrder(next))
       if (!result.ok) {
         setError(result.error)
         setOrder(splits)

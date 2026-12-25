@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { Inter } from 'next/font/google'
 import './globals.css'
+import { NewDay } from '@/components/NewDay'
 import { PageSwitch } from '@/components/PageSwitch'
 import { TimezoneSync } from '@/components/TimezoneSync'
 import { SITE_URL } from '@/lib/site'
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className={`${inter.className} ${lora.variable}`}>
         <PageSwitch>{children}</PageSwitch>
         <TimezoneSync />
+        <NewDay />
       </body>
     </html>
   )

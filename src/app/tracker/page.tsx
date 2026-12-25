@@ -13,7 +13,7 @@ import { getWorkoutNotes } from '@/lib/data/notes'
 import { getExerciseHistory } from '@/lib/data/progress'
 import { getToday } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
-import { getWorkoutDay } from '@/lib/data/workouts'
+import { getCurrentWorkout } from '@/lib/data/workouts'
 import { StartWorkoutButton, StartWorkoutPicker } from './StartWorkout'
 import { TrackerClient } from './TrackerClient'
 
@@ -26,17 +26,19 @@ const planLink = (
 export default async function TrackerPage() {
   const today = await getToday()
   const [day, weeklyPlan, templates, settings, history] = await Promise.all([
-    getWorkoutDay(today),
+    getCurrentWorkout(today),
     getWeeklyPlan(),
     getRoutineTemplates(),
     getUserSettings(),
     getExerciseHistory(),
   ])
 
-  const split = day?.split ?? weeklyPlan[dayOfWeek(today)]
+  // A workout that runs past midnight keeps its own date.
+  const date = day?.date ?? today
+  const split = day?.split ?? weeklyPlan[dayOfWeek(date)]
   const option = getSplitOption(split)
   const exercises = resolveRoutine(split, templates)
-  const dateLabel = formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })
+  const dateLabel = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })
 
   if (day && day.sets.length > 0) {
     // Logging sets matters more than the notes, so the workout still opens when they can't be read.

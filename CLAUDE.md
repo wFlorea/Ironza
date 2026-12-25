@@ -12,7 +12,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 - Supabase (auth + DB) via @supabase/ssr — clients in `src/utils/supabase/` (client.ts, server.ts, auth-user.ts;
   admin.ts = service-role client, server-only, for the crons and account deletion)
 - Push reminders via web-push; `public/sw.js` = service worker; `public/icon.svg` = source drawing of the app icon (the PNGs and `favicon.ico` are rendered from it); `src/app/api/cron/weight-reminder` runs on a Monday Vercel cron
-- `src/app/api/cron/cleanup` runs on a Sunday Vercel cron and deletes old unused data (see `retention.ts`)
+- `src/app/api/cron/cleanup` runs on a daily Vercel cron and deletes old unused data (see `retention.ts`)
 - Hosted on Vercel; `regions` in `vercel.json` keeps the server in Frankfurt, next to the Supabase database (Vercel's default, Washington, made every page switch slow)
 - Tests: vitest (`*.test.ts` next to the code)
 - Icons: lucide-react
@@ -22,7 +22,9 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
 - Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, privacy, terms, licences,
   auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
-- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving;
+- `src/lib/attempt.ts` = client components call server actions as `attempt(action())`, so a call that breaks off (no signal) comes back as an error to show; without it the error page replaces the page and what was typed.
+  Forms with `useActionState` use `keepingForm(action)` from `src/app/login/keeping-form.ts` instead
+- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline or while the database is down; `hooks.ts` = rest timer and set saving;
   `server.ts` = the tracker's server calls: import these, not `actions.ts`, in tracker components; they switch to the `api/tracker` route when the page is older than the server
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
@@ -37,11 +39,11 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
   `splits.ts`, `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL), `navigation.ts` (which tab a page belongs to, which way it animates in),
   `units.ts` (kg/lb conversion), `notes.ts` (journal: note limit, picking the note from last time), `push.ts` (push endpoints, reminder timing),
   `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces, the pace a goal date asks for), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central, plus `homemade()` ones worked out from a recipe), `food-pieces.ts` (what one piece of the countable foods weighs, egg sizes), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `licences.ts` (the open-source software sent to the browser, with its licence texts; its test says when to update it), `retention.ts` (how long unused data is kept)
-- `src/lib/data/` = server-only data access (session, plans, workouts, food, settings, weight, progress, notes, `open-food-facts.ts` product search and barcode lookup, `products.ts` products added through the app, `consent.ts` body-data consent, kept in the auth `user_metadata`)
+- `src/lib/data/` = server-only data access (session, plans, workouts, food, settings, weight, progress, notes, `open-food-facts.ts` product search and barcode lookup, `products.ts` products added through the app, `consent.ts` body-data consent, kept in the auth `user_metadata`, `all-rows.ts` queries that can pass Supabase's 1,000 rows per answer)
   and `ActionResult` helpers for server actions
 - `src/components/ui/` = shared UI (Page, Card, Alert, Modal, SubmitButton, Switch, MenuLink, LineChart, Meter, button/input styles, Logo = the app icon shown next to the name, PlateMark = faint plate decoration);
   `WeightForm.tsx` = weigh-in form; `LegalPage.tsx` = layout of the Privacy, Terms and Licences pages and the links to them; `HealthConsent.tsx` = body-data consent box;
-  `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready);
+  `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready); `NewDay.tsx` = loads the open page again when a new day starts;
   `GoalsSheet.tsx` = goals sheet, which asks for missing body details first; `GoalsForm.tsx` = the goals in it, with `PlanSlider.tsx` (cut/maintain/bulk) and `PaceDial.tsx` (circle slider for the pace)
 - `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware)
 - `supabase/templates/` = the emails Supabase Auth sends; `build.mjs` writes the HTML, which is pasted into Supabase by hand

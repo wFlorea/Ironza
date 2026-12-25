@@ -8,7 +8,7 @@ import { WORKOUT_SPLIT_OPTIONS, isWorkoutSplit } from '@/lib/splits'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
 import { getRoutineTemplates } from '@/lib/data/plans'
 import { getSession, getToday } from '@/lib/data/session'
-import { followRoutine, getWorkoutDay } from '@/lib/data/workouts'
+import { followRoutine, getCurrentWorkout } from '@/lib/data/workouts'
 import type { ActionResult, RoutineItem, WorkoutSplit } from '@/lib/types'
 
 const MAX_ROUTINE_EXERCISES = 30
@@ -22,12 +22,12 @@ function revalidateRoutines() {
 }
 
 /**
- * Reads a split's routine and today's workout before the routine changes, and returns what to call with the new
+ * Reads a split's routine and the current workout before the routine changes, and returns what to call with the new
  * routine once it's saved, so a workout that has already started follows it.
  */
 async function prepareWorkoutUpdate(split: WorkoutSplit): Promise<(after: RoutineItem[]) => Promise<void>> {
   try {
-    const [templates, day] = await Promise.all([getRoutineTemplates(), getToday().then(getWorkoutDay)])
+    const [templates, day] = await Promise.all([getRoutineTemplates(), getToday().then(getCurrentWorkout)])
     const before = getRoutine(split, templates)
     return async (after) => {
       if (day?.split === split) await followRoutine(day, before, after)

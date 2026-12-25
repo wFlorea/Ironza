@@ -7,6 +7,21 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.11.3 (2026-12-25)
+
+- **No signal:** saving food, goals, your weight, plan, schedule or settings without a connection now tells you so and keeps
+  what you typed, instead of opening "Something went wrong".
+- **Past midnight:** the app moves on to the new day by itself, so a food you add then is no longer saved to the day before.
+  A workout that runs past midnight keeps its own date, and you can open it again from the dashboard.
+- **Changing your repeating week** no longer changes your streak and missed workouts: past days keep the plan they had.
+- **Workouts:** your sets also wait on the phone when the server has a problem for a moment. Signing out sends them first, and
+  asks before it deletes any that couldn't be sent.
+- **Underweight:** the app now warns you when your plan or goal weight isn't healthy for your height.
+- **Remove my body data** also clears your goals, because your weight can be worked out from them.
+- **Smaller fixes:** new passwords need at least 8 characters (the one you have keeps working), old unused data is deleted
+  every day instead of once a week, the weight chart says pounds if you use them, and long histories are counted and exported
+  in full.
+
 ## v1.11.2 (2026-12-25)
 
 - **Licences page:** the licences of the open-source software in the app, linked from the Terms.

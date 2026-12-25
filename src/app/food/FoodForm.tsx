@@ -6,6 +6,7 @@ import { AmountField, Field } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { buttonStyles, inputStyles, pillStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { formatKcal } from '@/lib/format'
 import { MACROS, MAX_FOOD_NAME_LENGTH, MEALS, MEAL_LABELS, caloriesFromMacros, parseAmount } from '@/lib/nutrition'
 import type { FoodEntry, FoodItem, IsoDate, Meal, Nutrition } from '@/lib/types'
@@ -82,7 +83,7 @@ export function FoodForm({
     }
     setError(null)
     startTransition(async () => {
-      const result = entry ? await updateFoodEntry(entry.id, meal, food) : await addFoodEntry(date, meal, food)
+      const result = await attempt<string | undefined>(entry ? updateFoodEntry(entry.id, meal, food) : addFoodEntry(date, meal, food))
       if (!result.ok) return setError(result.error)
       onSaved(result.data ?? null)
     })

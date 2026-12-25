@@ -10,6 +10,27 @@ export function planningWindow(today: IsoDate) {
   return { weekStart, first: today, last: addDays(weekStart, PLANNING_WEEKS * 7 - 1) }
 }
 
+const HOUR_MS = 60 * 60 * 1000
+/** A workout that runs past midnight is still going this long after a set was last added to it. */
+const STILL_GOING_MS = 4 * HOUR_MS
+/** Once it's finished it stays this long, so its summary can be read. */
+const JUST_FINISHED_MS = HOUR_MS
+
+/** Whether yesterday's workout is still the one on screen after midnight. */
+export function isStillGoing(finishedAt: string | null, lastSetAt: string | undefined, now: Date): boolean {
+  // Without sets it never started.
+  if (!lastSetAt) return false
+  const since = now.getTime() - Date.parse(finishedAt ?? lastSetAt)
+  return since < (finishedAt === null ? STILL_GOING_MS : JUST_FINISHED_MS)
+}
+
+/** The dates from `first` up to yesterday that fall on weekday `day` (0 = Monday). */
+export function pastDates(day: number, first: IsoDate, today: IsoDate): IsoDate[] {
+  const dates: IsoDate[] = []
+  for (let date = addDays(first, (day - dayOfWeek(first) + 7) % 7); date < today; date = addDays(date, 7)) dates.push(date)
+  return dates
+}
+
 /** A date's split: its own plan if it has one, otherwise the repeating week. */
 export function splitForDate(date: IsoDate, datePlans: DatePlans, weeklyPlan: WeeklyPlan): SplitType {
   return datePlans[date] ?? weeklyPlan[dayOfWeek(date)]

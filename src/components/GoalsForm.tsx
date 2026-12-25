@@ -8,7 +8,8 @@ import { AmountField, Field } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
-import { goalWeightText, maintenanceCaloriesFor, missingForCalories } from '@/lib/body'
+import { attempt } from '@/lib/attempt'
+import { goalWeightText, maintenanceCaloriesFor, missingForCalories, underweightWarning } from '@/lib/body'
 import { addDays, formatDate } from '@/lib/date'
 import { formatKcal, formatWeight } from '@/lib/format'
 import {
@@ -94,6 +95,7 @@ export function GoalsForm({
   const heldAtLimit = maintenance !== null && planned !== null && planned > planCalories(maintenance, plan, pace)
 
   const hasTarget = target !== null && target > 0
+  const warning = underweightWarning(body, hasTarget ? target : null, plan)
   const days = hasTarget && isGoalDate(date, today) ? daysToGoal(body, target, plan, pace) : null
   const arrival = days === null ? null : addDays(today, days)
   const dateNote = !date
@@ -182,7 +184,7 @@ export function GoalsForm({
     const next: NutritionGoals = { calories: round(calories), protein: round(protein), carbs: round(carbs), fat: round(fat) }
     setError(null)
     startTransition(async () => {
-      const result = await saveGoals(target, date || null, plan, pace, next)
+      const result = await attempt(saveGoals(target, date || null, plan, pace, next))
       if (!result.ok) return setError(result.error)
       onSaved()
     })
@@ -232,6 +234,7 @@ export function GoalsForm({
       </div>
 
       <div className="space-y-3 border-t border-white/5 pt-4">
+        {warning && <Alert>{warning}</Alert>}
         <PlanSlider value={plan} onChange={(next) => chooseByHand(next, pace)} />
         {maintenance === null && (
           <Alert tone="info">

@@ -35,7 +35,8 @@ export default async function FoodPage({ searchParams }: { searchParams: Promise
       <PageHeader title="Food" subtitle="Log what you eat to see your calories and macros." />
       <DaySwitcher date={date} today={today} />
       <FoodClient
-        key={date}
+        // Today stays "today" when a new day starts, so a food being added then isn't lost.
+        key={date === today ? 'today' : date}
         date={date}
         entries={entries}
         previousDay={{

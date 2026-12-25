@@ -313,5 +313,8 @@ export interface SavedMeal {
 /** Daily targets; null where the user hasn't set one. */
 export type NutritionGoals = Record<keyof Nutrition, number | null>
 
-/** Result of a server action called from a client component. */
-export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string }
+/**
+ * Result of a server action called from a client component. `temporary`: the database couldn't be reached or was too
+ * busy, so the same call can work later.
+ */
+export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string; temporary?: true }

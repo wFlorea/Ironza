@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Camera, Loader2, PenLine, ScanBarcode, Search, Store } from 'lucide-react'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { searchCommonFoods } from '@/lib/foods-data'
 import { formatGrams } from '@/lib/format'
 import type { CatalogFood, FoodItem } from '@/lib/types'
@@ -53,7 +54,7 @@ export function FoodSearch({
     // A newer search cancels this one, so slow answers can't replace newer results.
     let cancelled = false
     const timer = setTimeout(async () => {
-      const result = await searchFoodProducts(text)
+      const result = await attempt(searchFoodProducts(text))
       if (cancelled) return
       setProducts((all) => ({
         ...all,

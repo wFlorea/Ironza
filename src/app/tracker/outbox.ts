@@ -1,6 +1,6 @@
 // Changes to sets and notes are kept on the device first and sent to the server one by one, in order, so the tracker keeps
-// working without signal: what can't be sent waits in localStorage and goes out once the connection is back,
-// even if the app was closed in between. Every change can safely be sent twice.
+// working without signal or while the database is down: what can't be saved waits in localStorage and goes out once that
+// works again, even if the app was closed in between. Every change can safely be sent twice.
 
 import { getExercise } from '@/lib/exercises-data'
 import type { ActionResult, SetValues, WorkoutSet } from '@/lib/types'
@@ -120,7 +120,7 @@ function send(change: TrackerChange): Promise<Result> {
   }
 }
 
-/** Sends the queue in order; stops at the first change that can't reach the server and tries again later. */
+/** Sends the queue in order; stops at the first change that can't be saved right now and tries again later. */
 function drain(): Promise<void> {
   draining ??= (async () => {
     clearTimeout(retryTimer)
@@ -129,10 +129,9 @@ function drain(): Promise<void> {
     while (changes.length > 0) {
       const change = changes[0]
       sending = change
-      let result: Result
-      try {
-        result = await send(change)
-      } catch {
+      // Null when the server couldn't be reached.
+      const result = await send(change).catch(() => null)
+      if (!result || (!result.ok && result.temporary)) {
         sending = null
         setOffline(true)
         retryTimer = setTimeout(() => {
@@ -206,7 +205,7 @@ export function enqueue(change: TrackerChange): Promise<Result> {
   return done
 }
 
-/** Sends everything in the queue now; resolves to true once nothing is left, false when offline. */
+/** Sends everything in the queue now; resolves to true once nothing is left, false when some of it has to wait. */
 export async function sendChanges(): Promise<boolean> {
   if (load().length > 0) await drain()
   return load().length === 0

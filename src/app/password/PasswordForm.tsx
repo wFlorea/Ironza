@@ -1,15 +1,18 @@
 'use client'
 
-import { useActionState } from 'react'
+import { useActionState, useState } from 'react'
 import Link from 'next/link'
 import { Alert, Card } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { MIN_PASSWORD_LENGTH } from '@/app/login/auth-state'
+import { keepingForm } from '@/app/login/keeping-form'
 import { updatePassword } from './actions'
 
 export function PasswordForm() {
-  const [state, action] = useActionState(updatePassword, null)
+  const [state, action] = useActionState(keepingForm(updatePassword), null)
+  const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
 
   if (state?.notice) {
     return (
@@ -30,6 +33,8 @@ export function PasswordForm() {
           <input
             name="password"
             type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             autoComplete="new-password"
             minLength={MIN_PASSWORD_LENGTH}
             required
@@ -42,6 +47,8 @@ export function PasswordForm() {
           <input
             name="confirmPassword"
             type="password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             autoComplete="new-password"
             minLength={MIN_PASSWORD_LENGTH}
             required
