@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // A stray lockfile in a parent folder would otherwise be picked as the workspace root.
   turbopack: { root: __dirname },
+  // CLAUDE.md has the rules for AI assistants; `next dev` would add its own, which contradict them.
+  agentRules: false,
   async headers() {
     return [
       {

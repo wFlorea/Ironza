@@ -7,6 +7,10 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.11.1 (2026-12-25)
+
+- **Security update:** Next.js, the framework Ironza runs on, is now the latest version, with all its security fixes.
+
 ## v1.11 (2026-12-25)
 
 - **Weigh your plate for a better scan:** type the total weight of the food with a meal photo, and the amounts are made to add
