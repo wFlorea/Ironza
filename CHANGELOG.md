@@ -13,7 +13,7 @@ bottom of the Profile page.
   save up to 100 meals.
 - **Safer building:** the tools that build and test the app are up to date again, because some had known security problems.
   They aren't part of the live app. New versions of packages now have to be out for a day before they're used.
-- **Safer releases:** a release without the Supabase settings that every page needs now stops before it goes live. Before, it
+- **Safer releases:** a release that misses the Supabase settings every page needs now uses the live app's own. Before, it
   replaced a working app with one that didn't open.
 
 ## v1.11.4 (2026-12-25)
