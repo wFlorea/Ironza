@@ -34,6 +34,8 @@ export const MIN_CALORIE_GOAL = 500
 export const MAX_FOOD_GRAMS = 5000
 export const MAX_SAVED_MEAL_NAME_LENGTH = 40
 export const MAX_SAVED_MEAL_FOODS = 30
+/** Kept by the database, which refuses more (see the limits in supabase-schema.sql). */
+export const MAX_SAVED_MEALS = 100
 
 /** One glass: what a tap on the water card adds or takes away. */
 export const WATER_STEP_ML = 250

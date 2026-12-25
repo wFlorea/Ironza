@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -44,4 +45,12 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  // Without these every page fails. Stopping the build here keeps the last good deployment live instead.
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    for (const name of ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY']) {
+      if (!process.env[name]) throw new Error(`${name} is not set, so no page would open.`);
+    }
+  }
+  return nextConfig;
+}

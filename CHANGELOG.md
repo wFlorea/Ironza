@@ -7,6 +7,15 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.11.5 (2026-12-26)
+
+- **Storage limits:** the database now limits how much one account can keep, at many times what normal use needs. You can
+  save up to 100 meals.
+- **Safer building:** the tools that build and test the app are up to date again, because some had known security problems.
+  They aren't part of the live app. New versions of packages now have to be out for a day before they're used.
+- **Safer releases:** a release without the Supabase settings that every page needs now stops before it goes live. Before, it
+  replaced a working app with one that didn't open.
+
 ## v1.11.4 (2026-12-25)
 
 - **Staying signed in:** when Supabase, which handles signing in, is busy or can't be reached, the app now asks you to try
