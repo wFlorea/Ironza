@@ -7,6 +7,8 @@ import type { FoodGuess, Nutrition, ScannedFood } from './types'
 
 /** Photo scans one person can do in 24 hours. */
 export const MAX_SCANS_PER_DAY = 10
+/** Scans with the stronger model one person can do in 30 days. After that, weighed scans use the usual one. */
+export const MAX_STRONG_SCANS_PER_MONTH = 20
 /** The most foods logged from one photo. */
 export const MAX_SCANNED_FOODS = 20
 /** The most other foods offered for one the AI isn't sure of. */
@@ -14,6 +16,12 @@ const MAX_ALTERNATIVES = 2
 export const MAX_SCAN_NOTE_LENGTH = 200
 /** A shrunk photo is around 200 KB; this leaves room without letting through anything huge (base64 characters). */
 const MAX_PHOTO_CHARACTERS = 2_000_000
+
+/** The weight someone typed for the food on their plate: null when there is none, `undefined` when it can't be right. */
+export function checkWeight(value: unknown): number | null | undefined {
+  if (value === null || value === undefined) return null
+  return typeof value === 'number' && value >= 1 && value <= MAX_FOOD_GRAMS ? value : undefined
+}
 
 /** Whether this is a JPEG in base64, as `readMealPhoto` makes them. Every JPEG starts with the same three bytes. */
 export function isScanPhoto(value: unknown): value is string {
@@ -45,13 +53,14 @@ export const SCAN_SCHEMA = {
           // Asked before the weight, so the grams follow from a size instead of a first hunch.
           size: { type: 'string', description: 'How much there is, in a few words: the part of the plate it covers and its height in cm, or the number of pieces' },
           grams: { ...number, description: 'Weight of the part that gets eaten, worked out from size' },
+          drink: { type: 'boolean', description: 'Whether it is a drink' },
           alternatives: {
             type: 'array',
             description: 'Other foods it could be, most likely first; usually empty',
             items: { type: 'object', properties: GUESS_PROPERTIES, required: GUESS_FIELDS, additionalProperties: false },
           },
         },
-        required: [...GUESS_FIELDS, 'size', 'grams', 'alternatives'],
+        required: [...GUESS_FIELDS, 'size', 'grams', 'drink', 'alternatives'],
         additionalProperties: false,
       },
     },
@@ -117,8 +126,19 @@ function toScannedFood(raw: unknown): ScannedFood | null {
   }
 }
 
-/** The foods in the AI's answer, without the ones that can't be right; null when the answer can't be read at all. */
-export function parseScan(text: string): ScannedFood[] | null {
+/** Scales the guessed grams so the foods add up to what they weigh together. A drink isn't on the scale, so it stays. */
+function fitToWeight(foods: unknown[], weight: number): unknown[] {
+  const isWeighed = (food: unknown) => !(food as { drink?: unknown }).drink
+  const guessed = foods.reduce<number>((sum, food) => (isWeighed(food) ? sum + (food as { grams: number }).grams : sum), 0)
+  if (guessed === 0) return foods
+  return foods.map((food) => (isWeighed(food) ? { ...(food as { grams: number }), grams: ((food as { grams: number }).grams * weight) / guessed } : food))
+}
+
+/**
+ * The foods in the AI's answer, without the ones that can't be right; null when the answer can't be read at all. With a
+ * `weight`, their grams are made to add up to it.
+ */
+export function parseScan(text: string, weight: number | null = null): ScannedFood[] | null {
   let answer: unknown
   try {
     answer = JSON.parse(text)
@@ -127,8 +147,6 @@ export function parseScan(text: string): ScannedFood[] | null {
   }
   const foods = (answer as { foods?: unknown } | null)?.foods
   if (!Array.isArray(foods)) return null
-  return foods
-    .map(toScannedFood)
-    .filter((food): food is ScannedFood => food !== null)
-    .slice(0, MAX_SCANNED_FOODS)
+  const usable = foods.filter((food) => toScannedFood(food) !== null).slice(0, MAX_SCANNED_FOODS)
+  return (weight === null ? usable : fitToWeight(usable, weight)).map(toScannedFood).filter((food): food is ScannedFood => food !== null)
 }

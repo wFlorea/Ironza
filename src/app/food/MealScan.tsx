@@ -13,7 +13,7 @@ import { savePhotoConsent } from '@/app/settings/actions'
 import { usualSize } from '@/lib/food-pieces'
 import { searchCommonFoods } from '@/lib/foods-data'
 import { formatKcal } from '@/lib/format'
-import { MAX_SCANNED_FOODS, MAX_SCAN_NOTE_LENGTH } from '@/lib/meal-scan'
+import { MAX_SCANNED_FOODS, MAX_SCAN_NOTE_LENGTH, MAX_STRONG_SCANS_PER_MONTH, checkWeight } from '@/lib/meal-scan'
 import { MAX_FOOD_GRAMS, MEAL_LABELS, nutritionFor, parseAmount, sumNutrition } from '@/lib/nutrition'
 import type { ActionResult, CatalogFood, FoodGuess, FoodItem, IsoDate, Meal, ScannedFood } from '@/lib/types'
 import { MealPicker } from './FoodForm'
@@ -35,11 +35,11 @@ function gramsOfRow(row: Row): number | null {
 }
 
 /** Asks the server which foods are in the photo (a JPEG data URL). */
-async function requestScan(photo: string, note: string, signal: AbortSignal): Promise<ActionResult<ScannedFood[]>> {
+async function requestScan(photo: string, note: string, weight: number | null, signal: AbortSignal): Promise<ActionResult<ScannedFood[]>> {
   const response = await fetch('/api/food/scan', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ photo: photo.slice(photo.indexOf(',') + 1), note }),
+    body: JSON.stringify({ photo: photo.slice(photo.indexOf(',') + 1), note, weight }),
     signal,
   })
   return response.json()
@@ -72,8 +72,9 @@ export function MealScan({
   const [agreed, setAgreed] = useState(hasConsent)
   const [photo, setPhoto] = useState<string | null>(null)
   const [note, setNote] = useState('')
+  const [weight, setWeight] = useState('')
   const [scanning, setScanning] = useState(false)
-  const [foods, setFoods] = useState<ScannedFood[] | null>(null)
+  const [found, setFound] = useState<{ foods: ScannedFood[]; weight: number | null } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const request = useRef<AbortController | null>(null)
 
@@ -93,13 +94,15 @@ export function MealScan({
   async function scan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!photo) return
+    const grams = weight.trim() ? checkWeight(parseAmount(weight) ?? NaN) : null
+    if (grams === undefined) return setError('Enter the weight in grams, like 450, or leave it empty.')
     const controller = new AbortController()
     request.current = controller
     setError(null)
     setScanning(true)
     try {
-      const result = await requestScan(photo, note.trim(), controller.signal)
-      if (result.ok) setFoods(result.data)
+      const result = await requestScan(photo, note.trim(), grams, controller.signal)
+      if (result.ok) setFound({ foods: result.data, weight: grams })
       else setError(result.error)
     } catch {
       if (controller.signal.aborted) return
@@ -109,7 +112,7 @@ export function MealScan({
   }
 
   if (!agreed) return <PhotoConsent onBack={onBack} onAgreed={() => setAgreed(true)} />
-  if (foods) return <ScanResults date={date} meal={meal} foods={foods} onBack={() => setFoods(null)} onSaved={onSaved} />
+  if (found) return <ScanResults date={date} meal={meal} {...found} onBack={() => setFound(null)} onSaved={onSaved} />
 
   return (
     <form onSubmit={scan} className="min-h-0 space-y-4 overflow-y-auto pt-4">
@@ -141,6 +144,25 @@ export function MealScan({
 
       {photo && (
         <>
+          <Field label="Total weight of the food (optional)">
+            <span className="relative block">
+              <input
+                type="text"
+                inputMode="decimal"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+                disabled={scanning}
+                placeholder="e.g. 450"
+                autoComplete="off"
+                className={`${inputStyles} pr-8`}
+              />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted">g</span>
+            </span>
+          </Field>
+          <p className="text-[11px] leading-relaxed text-muted">
+            Without the plate and drinks. The amounts are then made to add up to it, and a stronger AI looks at the photo, up to{' '}
+            {MAX_STRONG_SCANS_PER_MONTH} times a month.
+          </p>
           <Field label="Anything you know (optional)">
             <input
               value={note}
@@ -152,7 +174,7 @@ export function MealScan({
               className={inputStyles}
             />
           </Field>
-          <p className="text-[11px] leading-relaxed text-muted">One known weight, or the oil and sauce used, makes the result a lot better.</p>
+          <p className="text-[11px] leading-relaxed text-muted">Naming the dish, or the oil and sauce used, helps too.</p>
         </>
       )}
 
@@ -244,12 +266,15 @@ function ScanResults({
   date,
   meal: initialMeal,
   foods,
+  weight,
   onBack,
   onSaved,
 }: {
   date: IsoDate
   meal: Meal
   foods: ScannedFood[]
+  /** What the food weighed together, when the user typed it. */
+  weight: number | null
   onBack: () => void
   onSaved: () => void
 }) {
@@ -310,7 +335,9 @@ function ScanResults({
     <form onSubmit={submit} className="min-h-0 space-y-4 overflow-y-auto pt-4">
       <Header title="Check the amounts" backLabel="Back to the photo" onBack={onBack} />
       <p className="text-xs leading-relaxed text-muted">
-        These are guesses, and large portions often come out too low. Correct the grams, and add any oil or sauce the photo can&apos;t show.
+        {weight === null
+          ? "These are guesses, and can be far off. Correct the grams, and add any oil or sauce the photo can't show."
+          : `The amounts were made to add up to the ${weight} g you weighed. How they're split is a guess, so correct what looks wrong.`}
       </p>
 
       {rows.length > 0 && (

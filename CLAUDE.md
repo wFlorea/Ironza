@@ -27,7 +27,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket)
 - `src/app/food/MealScan.tsx` = meal photo screens (Pro): consent, photo and note, correcting the found foods; posts to `api/food/scan`
-  (a route, so a slow scan doesn't hold up server actions) and saves through `api/food/entries` (also a route, so it still works on a page left open during an update); `src/lib/data/meal-scan.ts` = the call to Claude, with the model in `SCAN_MODEL`;
+  (a route, so a slow scan doesn't hold up server actions) and saves through `api/food/entries` (also a route, so it still works on a page left open during an update); `src/lib/data/meal-scan.ts` = the call to Claude, with the models in `SCAN_MODEL` and `STRONG_MODEL` (meals with a typed total weight, `MAX_STRONG_SCANS_PER_MONTH` per person, counted by `use_strong_model()`);
   `src/lib/meal-scan.ts` = limits, prompt and checking the answer. Photos are never stored; `start_meal_scan()` in the database counts scans
 - `scan-test/` = scores the photo scan on 41 weighed meals (see its README); costs real money, so it only runs from the `scan-test` label on a pull request
 - `src/app/admin/pro` = gives or removes Pro (`pro_members`, which users can only read); `src/lib/data/pro.ts` = `hasPro()`

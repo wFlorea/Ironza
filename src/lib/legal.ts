@@ -7,9 +7,9 @@ export const OPERATOR = {
 } as const
 
 /** Shown on the legal pages. Change both when their text changes. */
-export const LEGAL_UPDATED = '24 December 2026'
+export const LEGAL_UPDATED = '25 December 2026'
 /** Saved with each account, so we can tell which terms it accepted. */
-export const LEGAL_VERSION = '2026-12-24'
+export const LEGAL_VERSION = '2026-12-25'
 
 /**
  * When the user agreed that we keep their body details (health data under the GDPR, which needs explicit consent).

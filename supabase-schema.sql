@@ -301,7 +301,9 @@ CREATE TABLE pro_members (
 CREATE TABLE meal_scans (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
-  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+  -- A weighed scan, done with the stronger AI model (limited per month)
+  strong_model BOOLEAN NOT NULL DEFAULT false
 );
 
 CREATE INDEX meal_scans_user_id_created_at_idx ON meal_scans (user_id, created_at);
@@ -347,6 +349,34 @@ $$;
 
 REVOKE ALL ON FUNCTION public.start_meal_scan(UUID, INTEGER) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.start_meal_scan(UUID, INTEGER) TO service_role;
+
+-- Marks a scan that was just started as using the stronger model. False when the user has used up `p_limit` of those in
+-- 30 days. Locks the Pro row for the same reason as start_meal_scan. Deleting a scan that failed gives it back.
+CREATE FUNCTION public.use_strong_model(p_scan_id UUID, p_limit INTEGER) RETURNS BOOLEAN
+LANGUAGE plpgsql
+SET search_path = ''
+AS $$
+DECLARE
+  scan_user UUID;
+BEGIN
+  SELECT user_id INTO scan_user FROM public.meal_scans WHERE id = p_scan_id;
+  PERFORM 1 FROM public.pro_members WHERE user_id = scan_user FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  IF (SELECT count(*) FROM public.meal_scans
+      WHERE user_id = scan_user AND strong_model AND created_at > now() - INTERVAL '30 days') >= p_limit THEN
+    RETURN false;
+  END IF;
+
+  UPDATE public.meal_scans SET strong_model = true WHERE id = p_scan_id;
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.use_strong_model(UUID, INTEGER) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.use_strong_model(UUID, INTEGER) TO service_role;
 
 -- Progress page. security_invoker keeps the RLS of the underlying tables.
 -- Heaviest completed set of each exercise per month.

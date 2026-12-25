@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { findCommonFood } from './foods-data'
-import { MAX_SCANNED_FOODS, SCAN_INSTRUCTIONS, isScanPhoto, parseScan, scanRequest } from './meal-scan'
+import { MAX_SCANNED_FOODS, SCAN_INSTRUCTIONS, checkWeight, isScanPhoto, parseScan, scanRequest } from './meal-scan'
 
 const curry = { name: 'Green curry', listName: '', grams: 310.4, calories: 120, protein: 7, carbs: 6, fat: 8 }
 const answer = (...foods: unknown[]) => JSON.stringify({ foods })
@@ -38,11 +38,29 @@ describe('parseScan', () => {
     expect(parseScan(answer(...Array(50).fill(curry)))).toHaveLength(MAX_SCANNED_FOODS)
   })
 
+  it('makes the grams add up to a known weight, without the drinks and the foods it leaves out', () => {
+    const tea = { ...curry, name: 'Sweet tea', grams: 250, drink: true }
+    const foods = answer({ ...curry, grams: 300 }, { ...curry, name: 'Naan', grams: 100 }, tea, { ...curry, name: 'Bad', calories: 5000 })
+    expect(parseScan(foods, 600)?.map((food) => food.grams)).toEqual([450, 150, 250])
+    expect(parseScan(foods)?.map((food) => food.grams)).toEqual([300, 100, 250])
+    expect(parseScan(answer(tea), 600)?.map((food) => food.grams)).toEqual([250])
+    expect(parseScan(answer(), 600)).toEqual([])
+  })
+
   it('tells an unreadable answer from a photo without food', () => {
     expect(parseScan(answer())).toEqual([])
     expect(parseScan('{"foods": [')).toBeNull()
     expect(parseScan('null')).toBeNull()
     expect(parseScan('{}')).toBeNull()
+  })
+})
+
+describe('checkWeight', () => {
+  it('takes a sensible weight or none', () => {
+    expect(checkWeight(450.5)).toBe(450.5)
+    expect(checkWeight(null)).toBeNull()
+    expect(checkWeight(undefined)).toBeNull()
+    for (const wrong of [0, -5, 90_000, NaN, '450']) expect(checkWeight(wrong)).toBeUndefined()
   })
 })
 

@@ -43,7 +43,7 @@ as a PWA and works like a native app.
 - **Shared products:** when a barcode isn't found, send the product with two photos; once it's checked, it works for everyone
 - **Barcode scanning:** point your camera at a packaged food, or type the number under the barcode, and pick how much
   you had. Works on Android and iPhone, and products come from Open Food Facts.
-- **Meal photos (Pro):** take a photo of your plate, and an AI names the foods and guesses the grams. You correct them
+- **Meal photos (Pro):** take a photo of your plate, and an AI names the foods and guesses the grams (better when you type the total weight). You correct them
   before anything is saved. Pro has no payments yet: the `ADMIN_EMAIL` account gives it out on the Pro members page.
 - **Food log:** add foods to breakfast, lunch, dinner or snacks, or type one in by hand with its calories, protein,
   carbs and fat (leave the calories empty and they're worked out from the macros). Recent foods can be added again

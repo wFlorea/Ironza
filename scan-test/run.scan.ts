@@ -1,10 +1,10 @@
 // Scans every meal in meals.json with the app's own prompt and writes the scores to results.md. See README.md.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { it } from 'vitest'
-import { type ScanSettings, askForFoods } from '@/lib/data/meal-scan'
+import { askForFoods } from '@/lib/data/meal-scan'
 import allMeals from './meals.json'
 import { type Meal, type Scan, score } from './score'
-import { VARIANTS } from './variants'
+import { VARIANTS, type Variant } from './variants'
 
 /** Dollars per million tokens, in and out (https://platform.claude.com/docs/en/about-claude/pricing). */
 const PRICES: Record<string, [number, number]> = {
@@ -21,11 +21,11 @@ const TRIES = 3
 const percent = (value: number) => `${Math.round(value * 100)}%`
 let spent = 0
 
-async function scan(meal: Meal, settings: ScanSettings): Promise<Scan> {
+async function scan(meal: Meal, { weighed, ...settings }: Variant): Promise<Scan> {
   const photo = readFileSync(new URL(`./photos/${meal.id}.jpg`, import.meta.url)).toString('base64')
   for (let attempt = 1; ; attempt++) {
     try {
-      const { foods, usage } = await askForFoods(photo, '', settings)
+      const { foods, usage } = await askForFoods(photo, '', weighed ? meal.grams : null, settings)
       const [input, output] = PRICES[settings.model]
       spent += (usage.input_tokens * input + usage.output_tokens * output) / 1e6
       if (!foods) return null
