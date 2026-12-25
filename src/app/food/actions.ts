@@ -11,6 +11,7 @@ import {
   MAX_FOOD_GRAMS,
   MAX_FOOD_NAME_LENGTH,
   MAX_MACRO_GRAMS,
+  MAX_SAVED_MEALS,
   MAX_SAVED_MEAL_FOODS,
   MAX_SAVED_MEAL_NAME_LENGTH,
   MAX_WATER_ML,
@@ -23,6 +24,8 @@ import { getSession, getToday, requireUser } from '@/lib/data/session'
 import { MAX_WAITING_PRODUCTS, cleanProduct, isOwnProductPhoto } from '@/lib/products'
 import type { ActionResult, BarcodeLookup, CatalogFood, FoodItem, IsoDate, Meal, NewProduct } from '@/lib/types'
 
+/** Postgres's error for a row that a check or limit in the database refuses. */
+const CHECK_VIOLATION = '23514'
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 function revalidateFood() {
@@ -260,6 +263,7 @@ export async function saveMeal(name: string, foods: FoodItem[]): Promise<ActionR
 
   const { user, supabase } = await getSession()
   const { error } = await supabase.from('saved_meals').insert({ user_id: user.id, name: title, foods: clean })
+  if (error?.code === CHECK_VIOLATION) return fail(`You can save up to ${MAX_SAVED_MEALS} meals. Delete one you don’t use first.`)
   if (error) return dbFail('saveMeal', error, 'Could not save the meal. Please try again.')
 
   revalidatePath('/food')

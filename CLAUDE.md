@@ -48,7 +48,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
   `GoalsSheet.tsx` = goals sheet, which asks for missing body details first; `GoalsForm.tsx` = the goals in it, with `PlanSlider.tsx` (cut/maintain/bulk) and `PaceDial.tsx` (circle slider for the pace)
 - `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware); keeps the session and answers "try again" while Supabase is busy or out of reach
 - `supabase/templates/` = the emails Supabase Auth sends; `build.mjs` writes the HTML, which is pasted into Supabase by hand
-- `supabase-schema.sql` = current DB schema; `supabase/migrations/` = changes to apply (update both when tables change)
+- `supabase-schema.sql` = current DB schema; `supabase/migrations/` = changes to apply (update both when tables change). The limits at its end cap how much one person can store: a new table that users write to needs them too
 
 ## Commands
 - `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`

@@ -4,3 +4,6 @@ allowBuilds:
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
+# Minutes a new version has to be out before it's installed, so a hijacked package has time to be found. Dependabot's
+# pnpm asks for the same and fails on a lockfile with newer ones.
+minimumReleaseAge: 1440

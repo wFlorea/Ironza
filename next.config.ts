@@ -1,5 +1,12 @@
 import type { NextConfig } from "next";
 
+// Without these every page fails, so a deployment that misses one gets the live project's. They're public: every browser
+// gets them too.
+if (process.env.VERCEL) {
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||= 'https://yqwpqvaocamozhxhsbtu.supabase.co';
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||= 'sb_publishable_FWvpjM04rlqORJlJ4HgK1A_pxoMSFEY';
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
