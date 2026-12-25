@@ -12,6 +12,12 @@ bottom of the Profile page.
 - **Weigh your plate for a better scan:** type the total weight of the food with a meal photo, and the amounts are made to add
   up to it. Up to 20 of these scans a month use a stronger AI. On 41 weighed test meals this about halved the calorie error.
 
+## v1.10.3 (2026-12-25)
+
+- **No more false "No connection" in workouts:** when the app was updated while your workout was open, the tracker said you
+  were offline and kept your sets on the phone until you reloaded. They are now saved right away, and the rest timer keeps
+  running.
+
 ## v1.10.2 (2026-12-24)
 
 - **Sauces in meal photos:** a cooked sauce stays one food instead of turning into plain cream and loose mushrooms. Mushroom

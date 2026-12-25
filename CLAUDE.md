@@ -21,8 +21,9 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 ## Structure
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
 - Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, privacy, terms,
-  auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/cron/weight-reminder, api/cron/cleanup
-- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving
+  auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
+- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline; `hooks.ts` = rest timer and set saving;
+  `server.ts` = the tracker's server calls: import these, not `actions.ts`, in tracker components; they switch to the `api/tracker` route when the page is older than the server
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket)

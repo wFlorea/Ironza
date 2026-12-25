@@ -14,10 +14,10 @@ import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, setsToFill } from '
 import { getSplitOption } from '@/lib/splits'
 import type { Exercise, PlannedExercise, PreviousNote, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutNotes, WorkoutSet } from '@/lib/types'
 import { fromKg, roundWeight, toKg } from '@/lib/units'
-import { addExerciseToWorkout, finishWorkout, syncWithPlan } from './actions'
 import { useRestTimer, useSetPersistence } from './hooks'
 import { EarlierNote, NoteBox } from './NoteBox'
 import { applyChanges, applyNoteChanges, type TrackerChange } from './outbox'
+import { addExerciseToWorkout, finishWorkout, syncWithPlan } from './server'
 
 const UNSENT_MESSAGE = 'You’re offline. Your sets and notes are saved on this phone; try again once you’re back online.'
 /** How long the note about a new personal best stays up. */
