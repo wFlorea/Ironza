@@ -37,6 +37,10 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
       `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/password`
 - [ ] Sign In / Providers → Email: turn on **Secure password change**
 - [ ] Then try Settings → Change password, and the forgot-password link
+- [ ] Rate Limits: turn on **Enable IP address forwarding**
+- [ ] New API keys, before Supabase stops the old ones in early 2027. On Vercel (and in `.env.local`), put the
+      `sb_publishable_…` key in `NEXT_PUBLIC_SUPABASE_ANON_KEY` and the `sb_secret_…` key in `SUPABASE_SERVICE_ROLE_KEY`,
+      then redeploy
 - [ ] Optional, needs the Pro plan: leaked password protection
 - [x] Remove the permissions logged-out visitors had on four older tables (`routine_templates`, `weekly_plans`,
       `workout_logs`, `workout_sets`) (done on the live database 2026-11-09)

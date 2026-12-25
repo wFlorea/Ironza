@@ -97,7 +97,8 @@ export default function PrivacyPage() {
       <LegalSection title="Who else handles it">
         <LegalList>
           <li>
-            <strong>Supabase</strong> stores the database, sign-in and product photos, on servers in Frankfurt, Germany.
+            <strong>Supabase</strong> stores the database, sign-in and product photos, on servers in Frankfurt, Germany. It
+            also gets your IP address when it checks your sign-in, to limit repeated tries.
           </li>
           <li>
             <strong>Vercel</strong> hosts the app and sees requests, including your IP address.

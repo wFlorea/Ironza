@@ -7,6 +7,13 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.11.4 (2026-12-25)
+
+- **Staying signed in:** when Supabase, which handles signing in, is busy or can't be reached, the app now asks you to try
+  again in a minute. Before, it could sign you out.
+- **Signing in:** the app is ready for Supabase's new API keys, and passes your IP address on so Supabase can limit repeated
+  tries. The Privacy page says so.
+
 ## v1.11.3 (2026-12-25)
 
 - **No signal:** saving food, goals, your weight, plan, schedule or settings without a connection now tells you so and keeps
