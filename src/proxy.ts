@@ -7,7 +7,7 @@ const PUBLIC_PATHS = ['/login', '/welcome']
 /** Email links, which sign the visitor in themselves: open to everyone, signed in or not. */
 const LINK_PATHS = ['/auth']
 /** The legal pages: open to everyone too, including from an app that's signed in. */
-const LEGAL_PATHS = ['/privacy', '/terms']
+const LEGAL_PATHS = ['/privacy', '/terms', '/licences']
 
 const isUnder = (paths: string[], pathname: string) =>
   paths.some((path) => pathname === path || pathname.startsWith(`${path}/`))

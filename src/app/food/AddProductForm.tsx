@@ -18,16 +18,14 @@ import { uploadProductPhoto } from './photos'
 /** Sends in a product whose barcode wasn't found, then carries on to logging it. */
 export function AddProductForm({
   barcode,
-  initialName,
   onBack,
   onSubmitted,
 }: {
   barcode: string
-  initialName: string
   onBack: () => void
   onSubmitted: (food: CatalogFood) => void
 }) {
-  const [name, setName] = useState(initialName)
+  const [name, setName] = useState('')
   const [amounts, setAmounts] = useState(NO_PRODUCT_AMOUNTS)
   const [frontPhoto, setFrontPhoto] = useState<File | null>(null)
   const [labelPhoto, setLabelPhoto] = useState<File | null>(null)

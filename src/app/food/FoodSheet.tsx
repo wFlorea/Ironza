@@ -23,7 +23,7 @@ type View =
   | { step: 'search' }
   | { step: 'scan' }
   | { step: 'photo' }
-  | { step: 'add-product'; barcode: string; name: string }
+  | { step: 'add-product'; barcode: string }
   | { step: 'portion'; food: CatalogFood; grams?: number }
   | { step: 'manual'; prefill?: FoodItem; name?: string }
 
@@ -101,7 +101,7 @@ export function FoodSheet({
         onBack={() => setView({ step: 'search' })}
         onFound={(food) => setView({ step: 'portion', food })}
         onManual={(name) => setView({ step: 'manual', name })}
-        onAddProduct={(barcode, name) => setView({ step: 'add-product', barcode, name })}
+        onAddProduct={(barcode) => setView({ step: 'add-product', barcode })}
       />
     )
   }
@@ -122,7 +122,6 @@ export function FoodSheet({
     return (
       <AddProductForm
         barcode={view.barcode}
-        initialName={view.name}
         onBack={() => setView({ step: 'scan' })}
         onSubmitted={(food) => setView({ step: 'portion', food })}
       />

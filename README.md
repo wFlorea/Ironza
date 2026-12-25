@@ -164,7 +164,7 @@ src/
 │   ├── food/            # Food log, food search and daily calorie and macro goals
 │   ├── profile/         # Stats, weigh-ins, gym-history calendar, sign out
 │   ├── settings/        # Rest timer, units, reminder, password, data export, removing body data, account deletion
-│   ├── privacy/, terms/ # Privacy Policy and Terms of Service
+│   ├── privacy/, terms/, licences/ # Privacy Policy, Terms of Service and open-source licences
 │   └── api/             # Data export and the weekly crons (the reminder, and deleting old unused data)
 ├── components/          # Bottom navigation, exercise browser and shared UI (cards, modals, buttons, sortable lists)
 ├── lib/                 # Shared types and logic (dates, streaks, splits, routines, exercise list)

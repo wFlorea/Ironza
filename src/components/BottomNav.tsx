@@ -21,7 +21,7 @@ export function BottomNav() {
   const [current, setCurrent] = useOptimistic(tabPath(pathname))
   // The tab the user tapped last; its icon jumps.
   const [tapped, setTapped] = useState<string | null>(null)
-  if (['/login', '/welcome', '/privacy', '/terms'].includes(pathname)) return null
+  if (['/login', '/welcome', '/privacy', '/terms', '/licences'].includes(pathname)) return null
 
   function onTap(href: string) {
     setTapped(href)

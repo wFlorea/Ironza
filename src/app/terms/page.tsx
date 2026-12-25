@@ -111,7 +111,13 @@ export default function TermsPage() {
       </LegalSection>
 
       <LegalSection title="Credits and licences">
-        <p>Ironza is built on open data and open-source software.</p>
+        <p>
+          Ironza is built on open data and open-source software. The software&apos;s licences are on the{' '}
+          <Link href="/licences" className={legalLinkStyles}>
+            Licences
+          </Link>{' '}
+          page.
+        </p>
         <LegalList>
           <li>
             <strong>Packaged foods:</strong> © Open Food Facts contributors, available under the{' '}
@@ -127,10 +133,11 @@ export default function TermsPage() {
             <strong>Fonts:</strong> Inter and Lora, under the SIL Open Font License.
           </li>
           <li>
-            <strong>Icons:</strong> Lucide, under the ISC License.
+            <strong>Icons:</strong> Lucide, under the ISC License, some of them from Feather, under the MIT License.
           </li>
           <li>
-            <strong>Barcode reading:</strong> barcode-detector and zxing-wasm, under the MIT License.
+            <strong>Barcode reading:</strong> barcode-detector and zxing-wasm, under the MIT License, and ZXing-C++, under
+            the Apache License 2.0.
           </li>
           <li>The other open-source packages the app uses, each under its own licence.</li>
         </LegalList>
