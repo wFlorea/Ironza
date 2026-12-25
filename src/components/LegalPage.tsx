@@ -15,15 +15,15 @@ export function ContactEmail() {
   )
 }
 
-/** A page of legal text, open to everyone. "Back" lands signed-out visitors on the sign-in page. */
-export function LegalPage({ title, children }: { title: string; children: ReactNode }) {
+/** A page of legal text, open to everyone. "Back" to Settings lands signed-out visitors on the sign-in page. */
+export function LegalPage({ title, back = '/settings', children }: { title: string; back?: string; children: ReactNode }) {
   return (
     <Page>
       <PageHeader
         title={title}
         eyebrow={`Last updated ${LEGAL_UPDATED}`}
         action={
-          <Link href="/settings" className={buttonStyles.chip}>
+          <Link href={back} className={buttonStyles.chip}>
             <ChevronLeft size={13} /> Back
           </Link>
         }

@@ -1,4 +1,4 @@
-// Who runs the app, and the consents people give. The legal pages themselves are /privacy and /terms.
+// Who runs the app, and the consents people give. The legal pages themselves are /privacy, /terms and /licences.
 
 export const OPERATOR = {
   name: 'Nedelcu Florin Cristian',

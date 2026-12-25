@@ -33,8 +33,8 @@ export function BarcodeScan({
   onFound: (food: CatalogFood) => void
   /** Opens the manual form, starting from this name. */
   onManual: (name: string) => void
-  /** Opens the form that adds this barcode to the database, starting from this name. */
-  onAddProduct: (barcode: string, name: string) => void
+  /** Opens the form that adds this barcode to our own list, without a name: Open Food Facts data has its own licence. */
+  onAddProduct: (barcode: string) => void
 }) {
   const [phase, setPhase] = useState<Phase>({ step: 'scanning' })
   const [typed, setTyped] = useState('')
@@ -141,7 +141,7 @@ export function BarcodeScan({
 
         {phase.step === 'unknown' && (
           <Outcome title="Not in the database yet" text="Add it with two photos of the pack, and once we've checked it, it works for everyone.">
-            <button type="button" onClick={() => onAddProduct(phase.code, '')} className={`${buttonStyles.primary} w-full`}>
+            <button type="button" onClick={() => onAddProduct(phase.code)} className={`${buttonStyles.primary} w-full`}>
               Add this product
             </button>
             <button type="button" onClick={() => onManual('')} className={`${buttonStyles.secondary} w-full text-sm`}>
@@ -153,7 +153,7 @@ export function BarcodeScan({
 
         {phase.step === 'incomplete' && (
           <Outcome title={phase.name} text="We found this product, but not its full nutrition details. Add them with two photos of the pack.">
-            <button type="button" onClick={() => onAddProduct(phase.code, phase.name)} className={`${buttonStyles.primary} w-full`}>
+            <button type="button" onClick={() => onAddProduct(phase.code)} className={`${buttonStyles.primary} w-full`}>
               Add this product
             </button>
             <button type="button" onClick={() => onManual(phase.name)} className={`${buttonStyles.secondary} w-full text-sm`}>

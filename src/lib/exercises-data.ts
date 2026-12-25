@@ -803,7 +803,7 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: 'ex-059',
-    name: 'Stairmaster',
+    name: 'Stair Climber',
     muscle_group: 'cardio',
     description: 'Stair climbing; burns a lot of calories and works glutes and legs.',
   },
