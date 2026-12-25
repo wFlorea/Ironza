@@ -10,6 +10,8 @@ export const STRAY_PHOTO_DAYS = 2
 
 /** When someone scanned a meal photo is only needed for the daily limit, so the weekly cleanup removes older times. */
 export const MEAL_SCAN_DAYS = 2
+/** The same for scans with the stronger model, whose limit is per 30 days. */
+export const STRONG_SCAN_DAYS = 31
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

@@ -17,7 +17,7 @@ export async function GET() {
     // Without the device's encryption keys, which are secrets and of no use to the user.
     supabase.from('push_subscriptions').select('endpoint, time_zone, created_at').eq('user_id', user.id).order('created_at'),
     supabase.from('pro_members').select('created_at').eq('user_id', user.id).maybeSingle(),
-    supabase.from('meal_scans').select('created_at').eq('user_id', user.id).order('created_at'),
+    supabase.from('meal_scans').select('created_at, strong_model').eq('user_id', user.id).order('created_at'),
   ])
   const error = [settings, weeklyPlans, routines, workouts, food, savedMeals, water, weighIns, productSubmissions, pushDevices, pro, mealScans].find(
     (result) => result.error,

@@ -2,7 +2,7 @@ import { fail, ok } from '@/lib/data/action-result'
 import { canScanMeals, scanMeal } from '@/lib/data/meal-scan'
 import { hasPro } from '@/lib/data/pro'
 import { hasPhotoConsent } from '@/lib/legal'
-import { MAX_SCANS_PER_DAY, MAX_SCAN_NOTE_LENGTH, isScanPhoto } from '@/lib/meal-scan'
+import { MAX_SCANS_PER_DAY, MAX_SCAN_NOTE_LENGTH, MAX_STRONG_SCANS_PER_MONTH, checkWeight, isScanPhoto } from '@/lib/meal-scan'
 import type { ActionResult, ScannedFood } from '@/lib/types'
 import { createAdminClient } from '@/utils/supabase/admin'
 import { getAuthUser } from '@/utils/supabase/auth-user'
@@ -30,6 +30,9 @@ export async function POST(request: Request) {
   if (!isScanPhoto(photo)) return answer(fail("That photo couldn't be read. Try another one."), 400)
   if (note.length > MAX_SCAN_NOTE_LENGTH) return answer(fail(`Keep the note under ${MAX_SCAN_NOTE_LENGTH} characters.`), 400)
 
+  const weight = checkWeight(body?.weight)
+  if (weight === undefined) return answer(fail('Enter the weight in grams, like 450, or leave it empty.'), 400)
+
   if (!canScanMeals()) {
     console.error('meal scan: ANTHROPIC_API_KEY is not set.')
     return answer(fail("Photo scanning isn't set up yet."), 503)
@@ -43,8 +46,16 @@ export async function POST(request: Request) {
   }
   if (!scanId) return answer(fail(`You've used your ${MAX_SCANS_PER_DAY} scans for the last 24 hours. Try again later, or search for the foods.`), 429)
 
+  let strong = false
+  if (weight !== null) {
+    const { data, error: strongError } = await admin.rpc('use_strong_model', { p_scan_id: scanId, p_limit: MAX_STRONG_SCANS_PER_MONTH })
+    // The usual model does it too, so this is no reason to stop.
+    if (strongError) console.error('meal scan:', strongError.message)
+    strong = data === true
+  }
+
   try {
-    const foods = await scanMeal(photo, note)
+    const foods = await scanMeal(photo, note, weight, strong)
     if (!foods) return answer(fail("The scan didn't work out. Try another photo."), 502)
     if (foods.length === 0) return answer(fail("No food found in this photo. Try one from above, with the whole plate in it."), 422)
     return answer(ok(foods))

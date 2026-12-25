@@ -1,5 +1,5 @@
 import { PRODUCT_PHOTOS_BUCKET } from '@/lib/products'
-import { MEAL_SCAN_DAYS, WAITING_PRODUCT_DAYS, cutoff, isStaleSignup, strayPhotos } from '@/lib/retention'
+import { MEAL_SCAN_DAYS, STRONG_SCAN_DAYS, WAITING_PRODUCT_DAYS, cutoff, isStaleSignup, strayPhotos } from '@/lib/retention'
 import { createAdminClient } from '@/utils/supabase/admin'
 
 type Admin = ReturnType<typeof createAdminClient>
@@ -90,11 +90,15 @@ async function removeStrayPhotos(admin: Admin, now: Date): Promise<number> {
   return stray.length
 }
 
-/** Removes the times of photo scans that no longer count towards the daily limit. */
+/** Removes the times of photo scans that no longer count towards the daily or monthly limit. */
 async function removeOldScans(admin: Admin, now: Date): Promise<number> {
-  const { count, error } = await admin.from('meal_scans').delete({ count: 'exact' }).lt('created_at', cutoff(MEAL_SCAN_DAYS, now))
-  if (error) throw new Error(error.message)
-  return count ?? 0
+  let removed = 0
+  for (const [strong, days] of [[false, MEAL_SCAN_DAYS], [true, STRONG_SCAN_DAYS]] as const) {
+    const { count, error } = await admin.from('meal_scans').delete({ count: 'exact' }).eq('strong_model', strong).lt('created_at', cutoff(days, now))
+    if (error) throw new Error(error.message)
+    removed += count ?? 0
+  }
+  return removed
 }
 
 /** Runs one step; a failure is logged and shows as null, and doesn't stop the other steps. */

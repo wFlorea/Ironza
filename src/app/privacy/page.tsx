@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { ContactEmail, LegalList, LegalPage, LegalSection, legalLinkStyles } from '@/components/LegalPage'
 import { MIN_AGE } from '@/lib/body'
 import { OPERATOR } from '@/lib/legal'
-import { MEAL_SCAN_DAYS, UNCONFIRMED_SIGNUP_DAYS, WAITING_PRODUCT_DAYS } from '@/lib/retention'
+import { MEAL_SCAN_DAYS, STRONG_SCAN_DAYS, UNCONFIRMED_SIGNUP_DAYS, WAITING_PRODUCT_DAYS } from '@/lib/retention'
 
 export const metadata = {
   title: 'Privacy Policy',
@@ -47,9 +47,10 @@ export default function PrivacyPage() {
             photos are re-saved on your phone first, which removes location and camera details.
           </li>
           <li>
-            <strong>Pro and meal photos:</strong> whether you have Pro, and when you scanned a photo, for the daily limit. The
-            photo is made smaller on your phone, which removes location and camera details, and the app doesn&apos;t keep
-            it: only the foods you save go into your log.
+            <strong>Pro and meal photos:</strong> whether you have Pro, when you scanned a photo, and whether the stronger AI
+            did it, for the daily and monthly limits. A meal&apos;s total weight is only used for that scan. The photo is made
+            smaller on your phone, which removes location and camera details, and the app doesn&apos;t keep it: only the foods
+            you save go into your log.
           </li>
           <li>
             <strong>Reminders, if you turn them on:</strong>{' '}
@@ -141,7 +142,10 @@ export default function PrivacyPage() {
             Approved products stay in the shared list after that. They hold only the barcode, name and nutrition values,
             with nothing that links them to you.
           </li>
-          <li>The times of your photo scans are deleted in a weekly cleanup, once they&apos;re more than {MEAL_SCAN_DAYS} days old.</li>
+          <li>
+            The times of your photo scans are deleted in a weekly cleanup, once they&apos;re more than {MEAL_SCAN_DAYS} days old, or{' '}
+            {STRONG_SCAN_DAYS} days for scans by the stronger AI.
+          </li>
           <li>A sign-up whose email is never confirmed is deleted after {UNCONFIRMED_SIGNUP_DAYS} days.</li>
           <li>Provider logs and backups can hold copies for a limited time before they expire.</li>
         </LegalList>

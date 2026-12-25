@@ -7,6 +7,11 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.11 (2026-12-25)
+
+- **Weigh your plate for a better scan:** type the total weight of the food with a meal photo, and the amounts are made to add
+  up to it. Up to 20 of these scans a month use a stronger AI. On 41 weighed test meals this about halved the calorie error.
+
 ## v1.10.3 (2026-12-25)
 
 - **No more false "No connection" in workouts:** when the app was updated while your workout was open, the tracker said you
