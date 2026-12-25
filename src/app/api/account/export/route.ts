@@ -1,3 +1,4 @@
+import { allRows } from '@/lib/data/all-rows'
 import { getSession, getToday } from '@/lib/data/session'
 import { HEALTH_CONSENT_KEY, PHOTO_CONSENT_KEY } from '@/lib/legal'
 
@@ -8,10 +9,12 @@ export async function GET() {
     supabase.from('user_settings').select('*').eq('user_id', user.id).maybeSingle(),
     supabase.from('weekly_plans').select('*').eq('user_id', user.id),
     supabase.from('routine_templates').select('*').eq('user_id', user.id),
-    supabase.from('workout_logs').select('*, workout_sets(*), workout_notes(*)').eq('user_id', user.id).order('date'),
-    supabase.from('food_entries').select('*').eq('user_id', user.id).order('date'),
+    allRows((from, to) =>
+      supabase.from('workout_logs').select('*, workout_sets(*), workout_notes(*)').eq('user_id', user.id).order('date').range(from, to)
+    ),
+    allRows((from, to) => supabase.from('food_entries').select('*').eq('user_id', user.id).order('date').order('id').range(from, to)),
     supabase.from('saved_meals').select('*').eq('user_id', user.id).order('name'),
-    supabase.from('water_logs').select('*').eq('user_id', user.id).order('date'),
+    allRows((from, to) => supabase.from('water_logs').select('*').eq('user_id', user.id).order('date').range(from, to)),
     supabase.from('weight_logs').select('*').eq('user_id', user.id).order('week_start'),
     supabase.from('product_submissions').select('*').eq('user_id', user.id).order('created_at'),
     // Without the device's encryption keys, which are secrets and of no use to the user.

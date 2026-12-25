@@ -3,7 +3,9 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { MIN_AGE } from '@/lib/body'
+import { dbFail } from '@/lib/data/action-result'
 import { LEGAL_VERSION } from '@/lib/legal'
+import type { ActionResult } from '@/lib/types'
 import { createClient } from '@/utils/supabase/server'
 import { authErrorMessage } from './auth-errors'
 import {
@@ -93,9 +95,13 @@ export async function requestPasswordReset(_previous: AuthState, formData: FormD
   return { notice: `If ${email} has an account, a link to set a new password is on its way. Check your inbox.` }
 }
 
-export async function logout() {
+/** Signs out and ends on the sign-in page; only answers when that failed. */
+export async function logout(): Promise<ActionResult> {
   const supabase = await createClient()
-  await supabase.auth.signOut()
+  const { error } = await supabase.auth.signOut()
+  // The session is still there when Supabase couldn't be reached.
+  if (error) return dbFail('logout', error, 'Could not sign you out. Please try again.')
+
   revalidatePath('/', 'layout')
   redirect('/login')
 }

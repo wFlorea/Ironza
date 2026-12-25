@@ -5,6 +5,7 @@ import { HealthConsent } from '@/components/HealthConsent'
 import { AmountField } from '@/components/ui/AmountField'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
+import { attempt } from '@/lib/attempt'
 import {
   ACTIVITY_LEVELS,
   MAX_AGE,
@@ -105,7 +106,7 @@ export function BodyForm({
 
     setError(null)
     startTransition(async () => {
-      const result = await saveBodyStats({ weight, height, age, sex, bodyFat, activity }, consent)
+      const result = await attempt(saveBodyStats({ weight, height, age, sex, bodyFat, activity }, consent))
       if (!result.ok) return setError(result.error)
       onSaved()
     })

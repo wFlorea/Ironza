@@ -8,6 +8,7 @@ import { Alert, EmptyState, cardStyles } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { formatDate } from '@/lib/date'
 import { MUSCLE_GROUP_EMOJIS, getExercise } from '@/lib/exercises-data'
 import { formatWeight } from '@/lib/format'
@@ -52,7 +53,7 @@ export function ProgressClient({
     if (tracked) setNewlyTracked(exerciseId)
     startTransition(async () => {
       setOptimisticTracked({ exerciseId, tracked })
-      const result = await setTracked(exerciseId, tracked)
+      const result = await attempt(setTracked(exerciseId, tracked))
       if (!result.ok) setError(result.error)
     })
   }

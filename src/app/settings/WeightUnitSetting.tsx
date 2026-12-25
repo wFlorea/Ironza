@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { Weight } from 'lucide-react'
 import { Alert, Card } from '@/components/ui/Card'
 import { pillStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { WEIGHT_UNITS, WEIGHT_UNIT_LABELS } from '@/lib/units'
 import type { WeightUnit } from '@/lib/types'
 import { saveWeightUnit } from './actions'
@@ -20,7 +21,7 @@ export function WeightUnitSetting({ initial }: { initial: WeightUnit }) {
     setUnit(next)
     setError(null)
     startSaving(async () => {
-      const result = await saveWeightUnit(next)
+      const result = await attempt(saveWeightUnit(next))
       if (!result.ok) {
         setUnit(previous)
         setError(result.error)

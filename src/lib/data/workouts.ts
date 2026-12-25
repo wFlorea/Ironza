@@ -1,9 +1,12 @@
 import 'server-only'
 import { cache } from 'react'
+import { addDays } from '@/lib/date'
 import { resolveItems, workoutChanges } from '@/lib/routines'
+import { isStillGoing } from '@/lib/schedule'
 import { DEFAULT_REPS } from '@/lib/sets'
 import { REST_DAY, isSplitType } from '@/lib/splits'
 import type { DaySummary, IsoDate, PlannedExercise, RoutineItem, SetValues, WorkoutDay, WorkoutSet } from '@/lib/types'
+import { allRows } from './all-rows'
 import { getSession } from './session'
 
 export const SET_COLUMNS = 'id, exercise_id, exercise_name, set_number, actual_reps, actual_weight, is_completed'
@@ -41,24 +44,32 @@ export function sortSets(sets: WorkoutSet[]): WorkoutSet[] {
   )
 }
 
-export const getWorkoutDay = cache(async (date: IsoDate): Promise<WorkoutDay | null> => {
+/** Today's workout; just after midnight that can still be yesterday's (see `isStillGoing`), until today's has started. */
+export const getCurrentWorkout = cache(async (today: IsoDate): Promise<WorkoutDay | null> => {
   const { user, supabase } = await getSession()
   const { data, error } = await supabase
     .from('workout_logs')
     .select(`id, date, split, finished_at, workout_sets(${SET_COLUMNS}, created_at)`)
     .eq('user_id', user.id)
-    .eq('date', date)
+    .in('date', [today, addDays(today, -1)])
     .order('created_at', { referencedTable: 'workout_sets' })
-    .maybeSingle()
   if (error) throw new Error(`Could not load the workout: ${error.message}`)
-  if (!data) return null
+
+  const todays = data.find((log) => log.date === today)
+  const yesterdays = data.find((log) => log.date !== today)
+  const goesOn =
+    !todays?.workout_sets.length &&
+    yesterdays &&
+    isStillGoing(yesterdays.finished_at, yesterdays.workout_sets.at(-1)?.created_at, new Date())
+  const log = goesOn ? yesterdays : todays
+  if (!log) return null
 
   return {
-    id: data.id,
-    date: data.date,
-    split: isSplitType(data.split) ? data.split : REST_DAY,
-    finished_at: data.finished_at,
-    sets: sortSets((data.workout_sets ?? []).map(toWorkoutSet)),
+    id: log.id,
+    date: log.date,
+    split: isSplitType(log.split) ? log.split : REST_DAY,
+    finished_at: log.finished_at,
+    sets: sortSets(log.workout_sets.map(toWorkoutSet)),
   }
 })
 
@@ -160,11 +171,14 @@ export async function followRoutine(day: WorkoutDay, before: RoutineItem[], afte
 /** Every logged or planned day, with set counts, for streaks and stats. */
 export const getWorkoutHistory = cache(async (): Promise<DaySummary[]> => {
   const { user, supabase } = await getSession()
-  const { data, error } = await supabase
-    .from('workout_logs')
-    .select('date, split, finished_at, workout_sets(exercise_id, is_completed)')
-    .eq('user_id', user.id)
-    .order('date')
+  const { data, error } = await allRows((from, to) =>
+    supabase
+      .from('workout_logs')
+      .select('date, split, finished_at, workout_sets(exercise_id, is_completed)')
+      .eq('user_id', user.id)
+      .order('date')
+      .range(from, to)
+  )
   if (error) throw new Error(`Could not load your workout history: ${error.message}`)
 
   return data.map((row) => {

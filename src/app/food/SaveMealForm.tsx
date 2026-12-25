@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from 'react'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { inputStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { formatKcal } from '@/lib/format'
 import { MAX_SAVED_MEAL_FOODS, MAX_SAVED_MEAL_NAME_LENGTH, MEAL_LABELS, sumNutrition } from '@/lib/nutrition'
 import type { FoodEntry, Meal } from '@/lib/types'
@@ -21,7 +22,7 @@ export function SaveMealForm({ meal, entries, onSaved }: { meal: Meal; entries: 
     setError(null)
     const foods = entries.map(({ name, calories, protein, carbs, fat, grams }) => ({ name, calories, protein, carbs, fat, grams }))
     startTransition(async () => {
-      const result = await saveMeal(name, foods)
+      const result = await attempt(saveMeal(name, foods))
       if (!result.ok) return setError(result.error)
       onSaved()
     })

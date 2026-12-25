@@ -3,10 +3,19 @@
 import { useState } from 'react'
 import { Activity, Pencil, Target } from 'lucide-react'
 import { GoalsSheet } from '@/components/GoalsSheet'
-import { Card, StatItem } from '@/components/ui/Card'
+import { Alert, Card, StatItem } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
-import { ACTIVITY_LEVELS, BMI_CATEGORIES, SEXES, bmiCategory, bmiOf, goalWeightText, missingForCalories } from '@/lib/body'
+import {
+  ACTIVITY_LEVELS,
+  BMI_CATEGORIES,
+  SEXES,
+  bmiCategory,
+  bmiOf,
+  goalWeightText,
+  missingForCalories,
+  underweightWarning,
+} from '@/lib/body'
 import { formatDate } from '@/lib/date'
 import { formatKcal, formatWeight } from '@/lib/format'
 import { WEIGHT_PLANS } from '@/lib/nutrition'
@@ -56,6 +65,8 @@ export function BodyCard({
     weightPlan !== 'maintain' && `${WEIGHT_PLANS.find((plan) => plan.key === weightPlan)?.label.toLowerCase()} ${planPace}%`,
     goals.calories !== null && `${formatKcal(goals.calories)} a day`,
   ].filter(Boolean)
+
+  const warning = underweightWarning(body, goalWeight, weightPlan)
 
   // Without a goal yet, adding the details leads on to setting one (see GoalsSheet).
   const setUp = !hasGoal && missingForCalories(body).length > 0
@@ -118,6 +129,7 @@ export function BodyCard({
             <Target size={14} /> {hasGoal ? 'Goal' : 'Set goal'}
           </button>
         </div>
+        {warning && <Alert className="mt-3">{warning}</Alert>}
       </Card>
 
       <Modal open={sheet === 'body'} onClose={() => setSheet(null)} title="Your details">

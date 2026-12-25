@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition } from 'react'
 import { Loader2, Trash2 } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
+import { attempt } from '@/lib/attempt'
 import { sumNutrition } from '@/lib/nutrition'
 import type { IsoDate, Meal, SavedMeal } from '@/lib/types'
 import { deleteSavedMeal, logSavedMeal } from './actions'
@@ -33,7 +34,7 @@ export function SavedMealList({
     setConfirming(null)
     setLogging(saved.id)
     startLogging(async () => {
-      const result = await logSavedMeal(saved.id, date, meal)
+      const result = await attempt(logSavedMeal(saved.id, date, meal))
       if (!result.ok) return setError(result.error)
       onLogged()
     })
@@ -45,7 +46,7 @@ export function SavedMealList({
     setConfirming(null)
     startDeleting(async () => {
       removeShown(saved.id)
-      const result = await deleteSavedMeal(saved.id)
+      const result = await attempt(deleteSavedMeal(saved.id))
       if (!result.ok) setError(result.error)
     })
   }

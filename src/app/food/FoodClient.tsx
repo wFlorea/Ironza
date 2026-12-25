@@ -7,6 +7,7 @@ import { Alert, Card, cardStyles } from '@/components/ui/Card'
 import { Meter } from '@/components/ui/Meter'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { formatGrams, formatKcal, formatMl } from '@/lib/format'
 import { MACROS, MAX_WATER_ML, MEALS, MEAL_EMOJIS, MEAL_LABELS, WATER_STEP_ML, sumNutrition, waterGoalMl } from '@/lib/nutrition'
 import type {
@@ -79,8 +80,8 @@ export function FoodClient({
   const [sheet, setSheet] = useState<Sheet | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [goalsOpen, setGoalsOpen] = useState(false)
-  // Like `sheet`, `saving` outlives `savingOpen`.
-  const [saving, setSaving] = useState<Meal | null>(null)
+  // Like `sheet`, `saving` outlives `savingOpen`. The foods are the ones on screen when it opened, also if a new day starts.
+  const [saving, setSaving] = useState<{ meal: Meal; entries: FoodEntry[] } | null>(null)
   const [savingOpen, setSavingOpen] = useState(false)
   const [copying, setCopying] = useState<Meal | null>(null)
   const [isCopying, startCopying] = useTransition()
@@ -105,7 +106,7 @@ export function FoodClient({
   }
 
   function openSaving(meal: Meal) {
-    setSaving(meal)
+    setSaving({ meal, entries: optimisticEntries.filter((entry) => entry.meal === meal) })
     setFormKey((key) => key + 1)
     setSavingOpen(true)
   }
@@ -114,7 +115,7 @@ export function FoodClient({
     setError(null)
     setCopying(meal)
     startCopying(async () => {
-      const result = await copyMeal(previousDay.date, date, meal)
+      const result = await attempt(copyMeal(previousDay.date, date, meal))
       if (!result.ok) setError(result.error)
     })
   }
@@ -124,7 +125,7 @@ export function FoodClient({
     setError(null)
     startTransition(async () => {
       removeEntry(entry.id)
-      const result = await deleteFoodEntry(entry.id)
+      const result = await attempt(deleteFoodEntry(entry.id))
       if (!result.ok) setError(result.error)
     })
   }
@@ -177,8 +178,8 @@ export function FoodClient({
         {saving && (
           <SaveMealForm
             key={formKey}
-            meal={saving}
-            entries={optimisticEntries.filter((entry) => entry.meal === saving)}
+            meal={saving.meal}
+            entries={saving.entries}
             onSaved={() => setSavingOpen(false)}
           />
         )}
@@ -295,7 +296,7 @@ function WaterCard({
     onError(null)
     startTransition(async () => {
       setShown(ml)
-      const result = await saveWater(date, ml)
+      const result = await attempt(saveWater(date, ml))
       if (!result.ok) onError(result.error)
     })
   }

@@ -5,6 +5,7 @@ import { Loader2, UserX } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { removeBodyData } from './actions'
 
 /** A Settings row that deletes the body details and weigh-ins, which also withdraws the consent to keep them. */
@@ -24,13 +25,9 @@ export function RemoveBodyData() {
   function remove() {
     setError(null)
     startRemoving(async () => {
-      try {
-        const result = await removeBodyData()
-        if (result.ok) setDone(true)
-        else setError(result.error)
-      } catch {
-        setError('Could not reach the server. Check your connection and try again.')
-      }
+      const result = await attempt(removeBodyData())
+      if (result.ok) setDone(true)
+      else setError(result.error)
     })
   }
 
@@ -46,19 +43,19 @@ export function RemoveBodyData() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">Remove my body data</span>
-          <span className="text-xs text-muted">Withdraws your consent and deletes your details and weigh-ins</span>
+          <span className="text-xs text-muted">Withdraws your consent and deletes your details, weigh-ins and goals</span>
         </span>
       </button>
 
       <Modal open={open} onClose={close} title="Remove your body data?">
         <div className="space-y-4 pt-4">
           {done ? (
-            <Alert tone="success">Your body details and weigh-ins were deleted.</Alert>
+            <Alert tone="success">Your body details, weigh-ins and goals were deleted.</Alert>
           ) : (
             <>
               <p className="text-sm text-muted">
-                This deletes your weight, height, age, sex, body fat, activity level, goal weight and date and every weigh-in, and
-                you can’t undo it. Your workouts and food log stay.
+                This deletes your weight, height, age, sex, body fat, activity level, every weigh-in, and your goal weight and
+                daily calorie and macro goals, and you can’t undo it. Your workouts and food log stay.
               </p>
               {error && <Alert>{error}</Alert>}
               <button type="button" onClick={remove} disabled={isRemoving} className={`${buttonStyles.danger} w-full disabled:opacity-50`}>

@@ -97,7 +97,10 @@ export async function savePhotoConsent(agreed: boolean): Promise<ActionResult> {
   return ok()
 }
 
-/** Deletes the body details and every weigh-in, and withdraws the consent to keep them; workouts and food stay. */
+/**
+ * Deletes the body details, every weigh-in and the daily goals, which give the weight away (protein is per kg), and
+ * withdraws the consent to keep them; workouts and food stay.
+ */
 export async function removeBodyData(): Promise<ActionResult> {
   const { user, supabase } = await getSession()
   const message = 'Could not remove your body data. Please try again.'
@@ -116,6 +119,12 @@ export async function removeBodyData(): Promise<ActionResult> {
       activity_level: null,
       goal_weight_kg: null,
       goal_date: null,
+      weight_plan: null,
+      plan_pace: null,
+      calorie_goal: null,
+      protein_goal: null,
+      carbs_goal: null,
+      fat_goal: null,
       updated_at: new Date().toISOString(),
     })
     .eq('user_id', user.id)

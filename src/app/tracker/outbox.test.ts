@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WorkoutSet } from '@/lib/types'
-import { applyChanges, applyNoteChanges, enqueue, pendingChanges, sendChanges, type SetChange, type TrackerChange } from './outbox'
-import { saveNote } from './server'
+import { applyChanges, applyNoteChanges, enqueue, isOffline, pendingChanges, sendChanges, type SetChange, type TrackerChange } from './outbox'
+import { saveNote, updateSet } from './server'
 
 vi.mock('./server', () => ({ addSet: vi.fn(), updateSet: vi.fn(), removeSet: vi.fn(), saveNote: vi.fn() }))
 
@@ -50,7 +50,7 @@ describe('applyChanges', () => {
   })
 })
 
-describe('notes', () => {
+describe('the queue', () => {
   const note = (exerciseId: string, text: string): TrackerChange => ({ kind: 'note', logId: 'log-1', exerciseId, note: text })
   const stored = new Map<string, string>()
 
@@ -86,5 +86,19 @@ describe('notes', () => {
     ])
     expect((await first).ok && (await second).ok).toBe(true)
     expect(JSON.parse(stored.get('ironza:set-changes')!)).toEqual([])
+  })
+
+  it('keeps a change while the database is down, and drops one it turns down', async () => {
+    const send = vi.mocked(updateSet).mockResolvedValue({ ok: false, error: 'Could not save the set.', temporary: true })
+    const change: SetChange = { kind: 'update', logId: 'log-1', setId: 'set-1', patch: { actual_reps: 12 } }
+    const saved = enqueue(change)
+    expect(await sendChanges()).toBe(false)
+    expect(pendingChanges('log-1')).toEqual([change])
+    expect(isOffline()).toBe(true)
+
+    send.mockResolvedValue({ ok: false, error: 'This set no longer exists.' })
+    expect(await sendChanges()).toBe(true)
+    expect(await saved).toEqual({ ok: false, error: 'This set no longer exists.' })
+    expect(isOffline()).toBe(false)
   })
 })

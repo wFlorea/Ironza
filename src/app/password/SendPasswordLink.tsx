@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { KeyRound, Loader2, MailCheck } from 'lucide-react'
+import { attempt } from '@/lib/attempt'
 import { sendPasswordLink } from './actions'
 
 /**
@@ -16,13 +17,9 @@ export function SendPasswordLink({ email }: { email?: string }) {
   function send() {
     setError(null)
     startSending(async () => {
-      try {
-        const result = await sendPasswordLink()
-        if (result.ok) setSent(true)
-        else setError(result.error)
-      } catch {
-        setError('Could not reach the server. Check your connection and try again.')
-      }
+      const result = await attempt(sendPasswordLink())
+      if (result.ok) setSent(true)
+      else setError(result.error)
     })
   }
 

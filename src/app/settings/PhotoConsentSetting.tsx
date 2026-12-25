@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { Camera } from 'lucide-react'
 import { Alert, Card } from '@/components/ui/Card'
 import { Switch } from '@/components/ui/Switch'
+import { attempt } from '@/lib/attempt'
 import { savePhotoConsent } from './actions'
 
 /** Whether meal photos may be sent to the AI service that scans them; saved as soon as it changes. */
@@ -16,10 +17,10 @@ export function PhotoConsentSetting({ initial }: { initial: boolean }) {
     setOn(next)
     setError(null)
     startSaving(async () => {
-      const result = await savePhotoConsent(next).catch(() => null)
-      if (result?.ok) return
+      const result = await attempt(savePhotoConsent(next))
+      if (result.ok) return
       setOn(!next)
-      setError(result?.error ?? 'Could not reach the server. Check your connection and try again.')
+      setError(result.error)
     })
   }
 

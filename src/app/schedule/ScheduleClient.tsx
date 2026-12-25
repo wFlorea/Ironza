@@ -3,6 +3,7 @@
 import { useOptimistic, useState, useTransition, type ReactNode } from 'react'
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Lock, RotateCcw } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
+import { attempt } from '@/lib/attempt'
 import { DAYS_OF_WEEK, addDays, formatDate } from '@/lib/date'
 import { plural } from '@/lib/format'
 import { PLANNING_WEEKS, planningWindow, splitForDate } from '@/lib/schedule'
@@ -52,7 +53,7 @@ export function ScheduleClient({
     setSavingKey(key)
     startTransition(async () => {
       applyOptimistic()
-      const result = await action()
+      const result = await attempt(action())
       if (!result.ok) setError(result.error)
     })
   }
@@ -122,7 +123,9 @@ export function ScheduleClient({
           <ul className="space-y-2.5">
             {weekDates.map((date, day) => {
               const split = splitForDate(date, plans, week)
-              const isCustom = plans[date] !== undefined && plans[date] !== week[day]
+              const isPast = date < today
+              // Past days keep the plan they had, also from before the repeating week changed.
+              const isCustom = !isPast && plans[date] !== undefined && plans[date] !== week[day]
               return (
                 <DayRow
                   key={date}
@@ -131,7 +134,7 @@ export function ScheduleClient({
                   detail={formatDate(date, { day: 'numeric', month: 'short' })}
                   description={describe(split)}
                   isToday={date === today}
-                  isPast={date < today}
+                  isPast={isPast}
                   isCustom={isCustom}
                   isOpen={openKey === date}
                   isSaving={isPending && savingKey === date}

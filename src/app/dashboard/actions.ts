@@ -169,7 +169,7 @@ export async function logWeeklyWeight(weight: number, consent: boolean): Promise
 }
 
 /** Hides the weekly check-in reminder on this device until next week; checking in stays possible from Profile. */
-export async function dismissWeeklyCheckIn(): Promise<void> {
+export async function dismissWeeklyCheckIn(): Promise<ActionResult> {
   const week = mondayOf(await getToday())
   const cookieStore = await cookies()
   cookieStore.set(CHECK_IN_DISMISSED_COOKIE, week, {
@@ -180,6 +180,7 @@ export async function dismissWeeklyCheckIn(): Promise<void> {
     secure: process.env.NODE_ENV === 'production',
   })
   revalidatePath('/dashboard')
+  return ok()
 }
 
 /** Saves the goal weight and the date to reach it by, the weight plan and its pace, and the daily calorie and macro goals; null clears a goal. */

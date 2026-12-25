@@ -88,7 +88,7 @@ export function AddProductForm({
       </div>
       <p className="text-[11px] leading-relaxed text-muted">
         Barcode {barcode}. You can log it right away, and once we&apos;ve checked it, it works for everyone. Only we see your
-        photos, and they&apos;re deleted after the check, or after {WAITING_PRODUCT_DAYS} days at the latest. By sending this, you agree that its name, barcode and nutrition
+        photos, and they&apos;re deleted after the check, or after {WAITING_PRODUCT_DAYS} days. By sending this, you agree that its name, barcode and nutrition
         values can be shared with everyone using the app (
         <Link href="/terms" target="_blank" className="font-semibold text-primary hover:underline">
           Terms

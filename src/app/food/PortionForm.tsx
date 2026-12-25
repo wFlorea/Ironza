@@ -5,6 +5,7 @@ import { ChevronLeft, Trash2 } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { buttonStyles, inputStyles, pillStyles } from '@/components/ui/styles'
+import { attempt } from '@/lib/attempt'
 import { gramsOf, nearestCount, piecesIn, usualSize } from '@/lib/food-pieces'
 import { formatGrams, formatKcal } from '@/lib/format'
 import { MACROS, MAX_FOOD_GRAMS, MAX_FOOD_NAME_LENGTH, MEAL_LABELS, nutritionFor, parseAmount } from '@/lib/nutrition'
@@ -76,7 +77,7 @@ export function PortionForm({
     const item: FoodItem = { name: name.slice(0, MAX_FOOD_NAME_LENGTH).trim(), ...nutrition, grams }
     setError(null)
     startTransition(async () => {
-      const result = entry ? await updateFoodEntry(entry.id, meal, item) : await addFoodEntry(date, meal, item)
+      const result = await attempt<string | undefined>(entry ? updateFoodEntry(entry.id, meal, item) : addFoodEntry(date, meal, item))
       if (!result.ok) return setError(result.error)
       onSaved(result.data ?? null)
     })

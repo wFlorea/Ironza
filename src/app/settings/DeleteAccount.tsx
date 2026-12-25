@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { clearOutbox } from '@/app/tracker/outbox'
+import { attempt } from '@/lib/attempt'
 import { deleteAccount } from './actions'
 
 const CONFIRM_WORD = 'DELETE'
@@ -28,15 +29,9 @@ export function DeleteAccount() {
   function remove() {
     setError(null)
     startDeleting(async () => {
-      try {
-        // Before the call: on success it redirects, and nothing after it runs.
-        clearOutbox()
-        // Only answers when it failed; otherwise it redirects to the sign-in page and there's no result to read.
-        const result = await deleteAccount()
-        if (result && !result.ok) setError(result.error)
-      } catch {
-        setError('Could not reach the server. Check your connection and try again.')
-      }
+      // Only answers when it failed. Once it worked, the sets still waiting on this device go too.
+      const result = await attempt(deleteAccount(), clearOutbox)
+      if (!result.ok) setError(result.error)
     })
   }
 

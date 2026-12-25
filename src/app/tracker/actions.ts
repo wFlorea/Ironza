@@ -122,7 +122,8 @@ export async function addSet(
     .single()
   if (error?.code === UNIQUE_VIOLATION) {
     // Row-level security hides a set with this id that belongs to someone else, so it reads as missing.
-    const { data: saved } = await supabase.from('workout_sets').select(SET_COLUMNS).eq('id', setId).maybeSingle()
+    const { data: saved, error: savedError } = await supabase.from('workout_sets').select(SET_COLUMNS).eq('id', setId).maybeSingle()
+    if (savedError) return dbFail('addSet', savedError)
     return saved ? ok(toWorkoutSet(saved)) : fail('Could not add the set. Please try again.')
   }
   // Row-level security rejects logs that belong to someone else.
@@ -219,11 +220,11 @@ async function renumberSets(
  * Returns the session's sets afterwards.
  */
 export async function syncWithPlan(logId: string): Promise<ActionResult<WorkoutSet[]>> {
-  const [{ user, supabase }, templates, today] = await Promise.all([getSession(), getRoutineTemplates(), getToday()])
+  const [{ user, supabase }, templates] = await Promise.all([getSession(), getRoutineTemplates()])
 
   const { data: log, error } = await supabase
     .from('workout_logs')
-    .select(`id, split, workout_sets(${SET_COLUMNS})`)
+    .select(`id, date, split, workout_sets(${SET_COLUMNS})`)
     .eq('id', logId)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -249,7 +250,7 @@ export async function syncWithPlan(logId: string): Promise<ActionResult<WorkoutS
   if (behind.length > 0) {
     const { error: insertError } = await supabase
       .from('workout_sets')
-      .insert(await seedSets(log.id, behind, today, sets))
+      .insert(await seedSets(log.id, behind, log.date, sets))
     if (insertError) return dbFail('syncWithPlan', insertError)
   }
 

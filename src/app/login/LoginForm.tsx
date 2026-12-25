@@ -11,6 +11,7 @@ import { SubmitButton } from '@/components/ui/SubmitButton'
 import { MIN_AGE } from '@/lib/body'
 import { login, requestPasswordReset, resendConfirmation, signup } from './actions'
 import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH } from './auth-state'
+import { keepingForm } from './keeping-form'
 
 export type Mode = 'login' | 'signup' | 'forgot'
 
@@ -36,10 +37,10 @@ export function LoginForm({
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [accepted, setAccepted] = useState(false)
-  const [loginState, loginAction] = useActionState(login, null)
-  const [signupState, signupAction] = useActionState(signup, null)
-  const [resetState, resetAction] = useActionState(requestPasswordReset, null)
-  const [resendState, resendAction] = useActionState(resendConfirmation, null)
+  const [loginState, loginAction] = useActionState(keepingForm(login), null)
+  const [signupState, signupAction] = useActionState(keepingForm(signup), null)
+  const [resetState, resetAction] = useActionState(keepingForm(requestPasswordReset), null)
+  const [resendState, resendAction] = useActionState(keepingForm(resendConfirmation), null)
 
   const isSignup = mode === 'signup'
   const isForgot = mode === 'forgot'
@@ -149,11 +150,12 @@ export function LoginForm({
 
           {isSignup && (
             <label className="flex cursor-pointer items-start gap-3 px-5 text-xs leading-relaxed text-muted">
+              {/* `defaultChecked`, because React resets the form after every try: that goes back to the default. */}
               <input
                 type="checkbox"
                 name="accepted"
                 value="yes"
-                checked={accepted}
+                defaultChecked={accepted}
                 onChange={(e) => setAccepted(e.target.checked)}
                 required
                 className="mt-0.5 h-4 w-4 shrink-0 accent-primary-solid"

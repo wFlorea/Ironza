@@ -1,5 +1,5 @@
 // Body stats limits, activity levels, BMI and daily calorie maths.
-import type { ActivityLevel, BodyStats, Sex, WeightUnit } from './types'
+import type { ActivityLevel, BodyStats, Sex, WeightPlan, WeightUnit } from './types'
 import { fromKg } from './units'
 
 export const MIN_WEIGHT_KG = 20
@@ -77,6 +77,26 @@ export function bmiOf(weightKg: number, heightCm: number): number {
 
 export function bmiCategory(bmi: number) {
   return BMI_CATEGORIES.find((category) => bmi < category.below) ?? BMI_CATEGORIES[BMI_CATEGORIES.length - 1]
+}
+
+/**
+ * What to say when someone's goal or plan has them lose weight they shouldn't: they're already underweight, or the goal
+ * weight is under it. Null when that isn't so, or can't be told without their height.
+ */
+export function underweightWarning(
+  { weight, height }: Pick<BodyStats, 'weight' | 'height'>,
+  goalKg: number | null,
+  plan: WeightPlan
+): string | null {
+  if (height === null) return null
+  const isUnderweight = (kg: number) => bmiCategory(bmiOf(kg, height)) === BMI_CATEGORIES[0]
+  if (weight !== null && isUnderweight(weight) && (plan === 'cut' || (goalKg !== null && goalKg < weight))) {
+    return `You're already underweight for your height, with a BMI of ${bmiOf(weight, height).toFixed(1)}. Losing more can harm your health, so please talk to a doctor first.`
+  }
+  if (goalKg !== null && isUnderweight(goalKg) && (weight === null || goalKg < weight)) {
+    return `This goal is underweight for your height, with a BMI of ${bmiOf(goalKg, height).toFixed(1)}. That can harm your health, so please talk to a doctor first.`
+  }
+  return null
 }
 
 /** "5 kg to gain", "2.5 lb to lose", "You're at your goal" */

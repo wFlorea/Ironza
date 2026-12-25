@@ -114,7 +114,7 @@ as a PWA and works like a native app.
    ```
    These are optional; without them the app still runs:
    ```
-   # Deleting an account, the weekly reminder and the weekly cleanup (Supabase → Project Settings → API keys). Server-only.
+   # Deleting an account, the weekly reminder and the daily cleanup (Supabase → Project Settings → API keys). Server-only.
    SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
    # The account that reviews products people add and gives out Pro (needs the service role key too)
    ADMIN_EMAIL=you@example.com
@@ -165,7 +165,7 @@ src/
 │   ├── profile/         # Stats, weigh-ins, gym-history calendar, sign out
 │   ├── settings/        # Rest timer, units, reminder, password, data export, removing body data, account deletion
 │   ├── privacy/, terms/, licences/ # Privacy Policy, Terms of Service and open-source licences
-│   └── api/             # Data export and the weekly crons (the reminder, and deleting old unused data)
+│   └── api/             # Data export and the crons (the weekly reminder, and deleting old unused data every day)
 ├── components/          # Bottom navigation, exercise browser and shared UI (cards, modals, buttons, sortable lists)
 ├── lib/                 # Shared types and logic (dates, streaks, splits, routines, exercise list)
 │   └── data/            # Server-only data access
