@@ -255,7 +255,6 @@ export const LICENCES: Licence[] = [
         software: ['@dnd-kit/accessibility', '@dnd-kit/core', '@dnd-kit/sortable', '@dnd-kit/utilities'],
         copyright: 'Copyright (c) 2021, Claudéric Demers',
       },
-      { software: ['@edge-runtime/cookies'], copyright: 'Copyright (c) 2024 Vercel, Inc.' },
       {
         software: [
           '@supabase/auth-js',

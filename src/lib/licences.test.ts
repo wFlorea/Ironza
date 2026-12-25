@@ -7,7 +7,6 @@ import { LICENCES } from './licences'
 const SERVER_ONLY = ['@anthropic-ai/sdk', 'web-push']
 /** Software that comes inside another package, without a licence file of its own. */
 const NO_LICENCE_FILE = [
-  '@edge-runtime/cookies',
   'base64-js',
   'core-js',
   'Emscripten',
