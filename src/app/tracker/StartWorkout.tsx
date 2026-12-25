@@ -6,7 +6,7 @@ import { Alert } from '@/components/ui/Card'
 import { buttonStyles } from '@/components/ui/styles'
 import { WORKOUT_SPLIT_OPTIONS } from '@/lib/splits'
 import type { WorkoutSplit } from '@/lib/types'
-import { startWorkout } from './actions'
+import { isOutdated, startWorkout } from './server'
 
 function useStartWorkout() {
   const [error, setError] = useState<string | null>(null)
@@ -20,6 +20,8 @@ function useStartWorkout() {
       try {
         const result = await startWorkout(split)
         if (!result.ok) setError(result.error)
+        // A page from before an update doesn't switch to the started workout by itself.
+        else if (isOutdated()) window.location.reload()
       } catch {
         setError('Could not reach the server. Check your connection and try again.')
       }

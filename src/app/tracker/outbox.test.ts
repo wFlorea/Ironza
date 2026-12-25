@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { WorkoutSet } from '@/lib/types'
-import { saveNote } from './actions'
 import { applyChanges, applyNoteChanges, enqueue, pendingChanges, sendChanges, type SetChange, type TrackerChange } from './outbox'
+import { saveNote } from './server'
 
-vi.mock('./actions', () => ({ addSet: vi.fn(), updateSet: vi.fn(), removeSet: vi.fn(), saveNote: vi.fn() }))
+vi.mock('./server', () => ({ addSet: vi.fn(), updateSet: vi.fn(), removeSet: vi.fn(), saveNote: vi.fn() }))
 
 const bench: WorkoutSet = {
   id: 'set-1',
