@@ -10,7 +10,8 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS v4 (via @tailwindcss/postcss, no tailwind.config); theme tokens live in `@theme` in `src/app/globals.css`
 - Supabase (auth + DB) via @supabase/ssr — clients in `src/utils/supabase/` (client.ts, server.ts, auth-user.ts;
-  admin.ts = service-role client, server-only, for the crons and account deletion)
+  admin.ts = service-role client, server-only, for the crons and account deletion;
+  fetch-for.ts = passes the visitor's IP address on to Supabase Auth, whose limits are per address)
 - Push reminders via web-push; `public/sw.js` = service worker; `public/icon.svg` = source drawing of the app icon (the PNGs and `favicon.ico` are rendered from it); `src/app/api/cron/weight-reminder` runs on a Monday Vercel cron
 - `src/app/api/cron/cleanup` runs on a daily Vercel cron and deletes old unused data (see `retention.ts`)
 - Hosted on Vercel; `regions` in `vercel.json` keeps the server in Frankfurt, next to the Supabase database (Vercel's default, Washington, made every page switch slow)
@@ -20,7 +21,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 
 ## Structure
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
-- Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, privacy, terms, licences,
+- Routes: dashboard, schedule, plan, tracker, food, exercises, progress, profile, settings, password, login, welcome, busy (shown when a session can't be checked), privacy, terms, licences,
   auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
 - `src/lib/attempt.ts` = client components call server actions as `attempt(action())`, so a call that breaks off (no signal) comes back as an error to show; without it the error page replaces the page and what was typed.
   Forms with `useActionState` use `keepingForm(action)` from `src/app/login/keeping-form.ts` instead
@@ -45,7 +46,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
   `WeightForm.tsx` = weigh-in form; `LegalPage.tsx` = layout of the Privacy, Terms and Licences pages and the links to them; `HealthConsent.tsx` = body-data consent box;
   `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready); `NewDay.tsx` = loads the open page again when a new day starts;
   `GoalsSheet.tsx` = goals sheet, which asks for missing body details first; `GoalsForm.tsx` = the goals in it, with `PlanSlider.tsx` (cut/maintain/bulk) and `PaceDial.tsx` (circle slider for the pace)
-- `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware)
+- `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware); keeps the session and answers "try again" while Supabase is busy or out of reach
 - `supabase/templates/` = the emails Supabase Auth sends; `build.mjs` writes the HTML, which is pasted into Supabase by hand
 - `supabase-schema.sql` = current DB schema; `supabase/migrations/` = changes to apply (update both when tables change)
 

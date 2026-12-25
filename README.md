@@ -107,16 +107,17 @@ as a PWA and works like a native app.
    pnpm install
    ```
 
-2. **Add your Supabase keys.** Create a `.env.local` file in the project root:
+2. **Add your Supabase keys** (Supabase → Project Settings → API keys). Create a `.env.local` file in the project root:
    ```
    NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_your-key
    ```
    These are optional; without them the app still runs:
    ```
-   # Deleting an account, the weekly reminder and the daily cleanup (Supabase → Project Settings → API keys). Server-only.
-   SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
-   # The account that reviews products people add and gives out Pro (needs the service role key too)
+   # Deleting an account, the weekly reminder and the daily cleanup. Also passes the visitor's IP address on to Supabase
+   # Auth; turn on IP address forwarding there too (Authentication → Rate Limits). Server-only.
+   SUPABASE_SERVICE_ROLE_KEY=sb_secret_your-key
+   # The account that reviews products people add and gives out Pro (needs the secret key too)
    ADMIN_EMAIL=you@example.com
    # Scanning meal photos: a key from https://platform.claude.com (paid per scan)
    ANTHROPIC_API_KEY=your-anthropic-api-key
