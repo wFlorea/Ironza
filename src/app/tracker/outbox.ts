@@ -4,7 +4,8 @@
 
 import { getExercise } from '@/lib/exercises-data'
 import type { ActionResult, SetValues, WorkoutSet } from '@/lib/types'
-import { addSet, removeSet, saveNote, updateSet, type SetPatch } from './actions'
+import type { SetPatch } from './actions'
+import { addSet, removeSet, saveNote, updateSet } from './server'
 
 export type SetChange =
   | { kind: 'create'; logId: string; setId: string; exerciseId: string; values: SetValues }

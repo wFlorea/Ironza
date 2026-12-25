@@ -7,6 +7,12 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.10.3 (2026-12-25)
+
+- **No more false "No connection" in workouts:** when the app was updated while your workout was open, the tracker said you
+  were offline and kept your sets on the phone until you reloaded. They are now saved right away, and the rest timer keeps
+  running.
+
 ## v1.10.2 (2026-12-24)
 
 - **Sauces in meal photos:** a cooked sauce stays one food instead of turning into plain cream and loose mushrooms. Mushroom
