@@ -3,13 +3,13 @@
 import { revalidatePath } from 'next/cache'
 import { dayOfWeek, isIsoDate } from '@/lib/date'
 import { isSplitType } from '@/lib/splits'
-import { pastDates, planningWindow } from '@/lib/schedule'
+import { PLANNING_WEEKS, pastDates, planningWindow } from '@/lib/schedule'
 import { planStart } from '@/lib/streak'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
 import { getSession, getToday } from '@/lib/data/session'
 import { getWeeklyPlan } from '@/lib/data/plans'
 import { getWorkoutHistory } from '@/lib/data/workouts'
-import type { ActionResult, IsoDate, SplitType, WeeklyPlan } from '@/lib/types'
+import type { ActionResult, DatePlans, SplitType, WeeklyPlan } from '@/lib/types'
 
 function revalidateSchedule() {
   revalidatePath('/schedule')
@@ -17,57 +17,39 @@ function revalidateSchedule() {
   revalidatePath('/tracker')
 }
 
-async function checkPlannableDate(date: unknown): Promise<string | null> {
-  if (!isIsoDate(date)) return 'Invalid date.'
+/**
+ * Plans dates from today on, within the planning window. Each of them keeps its plan when the repeating week changes, so
+ * that a week put in another order never ends up with a workout twice. When they all get what the repeating week says,
+ * they follow it again.
+ */
+export async function saveScheduleDays(plans: DatePlans): Promise<ActionResult> {
+  if (typeof plans !== 'object' || plans === null) return fail('Invalid plan.')
+  const days = Object.entries(plans)
   const { first, last } = planningWindow(await getToday())
-  if (date < first || date > last) return 'You can only plan from today up to 4 weeks ahead.'
-  return null
-}
+  if (!days.every(([date]) => isIsoDate(date) && date >= first && date <= last)) {
+    return fail(`You can only plan from today up to ${PLANNING_WEEKS} weeks ahead.`)
+  }
+  if (days.length === 0 || !days.every(([, split]) => isSplitType(split))) return fail('Unknown workout type.')
 
-/** Plans a split for one date (today or later, within the planning window). */
-export async function saveScheduleDay(date: IsoDate, split: SplitType): Promise<ActionResult> {
-  const dateError = await checkPlannableDate(date)
-  if (dateError) return fail(dateError)
-  if (!isSplitType(split)) return fail('Unknown workout type.')
-
-  const { user, supabase } = await getSession()
-  const { error } = await supabase
+  const [{ user, supabase }, week] = await Promise.all([getSession(), getWeeklyPlan()])
+  const { data: logs, error } = await supabase
     .from('workout_logs')
-    .upsert({ user_id: user.id, date, split }, { onConflict: 'user_id,date' })
-  if (error) return dbFail('saveScheduleDay', error, 'Could not save the schedule. Please try again.')
+    .upsert(
+      days.map(([date, split]) => ({ user_id: user.id, date, split })),
+      { onConflict: 'user_id,date' }
+    )
+    .select('id, workout_sets(count), workout_notes(count)')
+  if (error) return dbFail('saveScheduleDays', error, 'Could not save the schedule. Please try again.')
 
-  revalidateSchedule()
-  return ok()
-}
-
-/** Makes a date follow the repeating week again. Returns the split it falls back to. */
-export async function resetScheduleDay(date: IsoDate): Promise<ActionResult<SplitType>> {
-  const dateError = await checkPlannableDate(date)
-  if (dateError) return fail(dateError)
-
-  const { user, supabase } = await getSession()
-  const fallback = (await getWeeklyPlan())[dayOfWeek(date)]
-
-  const { data: log, error: readError } = await supabase
-    .from('workout_logs')
-    .select('id, workout_sets(count)')
-    .eq('user_id', user.id)
-    .eq('date', date)
-    .maybeSingle()
-  if (readError) return dbFail('resetScheduleDay', readError)
-
-  if (log) {
-    const setCount: number = log.workout_sets?.[0]?.count ?? 0
-    // A day with logged sets keeps its row (the sets belong to it); only its split changes.
-    const { error } =
-      setCount > 0
-        ? await supabase.from('workout_logs').update({ split: fallback }).eq('id', log.id)
-        : await supabase.from('workout_logs').delete().eq('id', log.id)
-    if (error) return dbFail('resetScheduleDay', error, 'Could not reset the day. Please try again.')
+  if (days.every(([date, split]) => split === week[dayOfWeek(date)])) {
+    // A day with sets or notes keeps its row, because they belong to it.
+    const unused = logs.filter((log) => !log.workout_sets[0]?.count && !log.workout_notes[0]?.count).map((log) => log.id)
+    const { error: resetError } = await supabase.from('workout_logs').delete().in('id', unused)
+    if (resetError) return dbFail('saveScheduleDays', resetError, 'Could not save the schedule. Please try again.')
   }
 
   revalidateSchedule()
-  return ok(fallback)
+  return ok()
 }
 
 /**
@@ -115,7 +97,7 @@ export async function saveWeeklyDefault(day: number, split: SplitType): Promise<
   return changeWeek([{ day, split }])
 }
 
-/** Replaces the whole repeating week from today on, with a ready-made split or with the week from before it. */
+/** Replaces the whole repeating week from today on: with a ready-made split, or with its workouts moved to other days. */
 export async function saveWeek(week: WeeklyPlan): Promise<ActionResult> {
   if (!Array.isArray(week) || week.length !== 7 || !week.every(isSplitType)) return fail('Invalid week.')
   return changeWeek(week.map((split, day) => ({ day, split })))
