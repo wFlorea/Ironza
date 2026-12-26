@@ -22,16 +22,17 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 ## Structure
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
 - Routes: dashboard, schedule, plan, plan/splits (menu of ready-made weeks), tracker, workouts/[date] (the workout of a day that's over), food, exercises, progress, profile, settings, password, login, welcome, busy (shown when a session can't be checked), privacy, terms, licences,
-  auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
+  auth/confirm (email links), admin/products, admin/exercises, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
 - `src/lib/attempt.ts` = client components call server actions as `attempt(action())`, so a call that breaks off (no signal) comes back as an error to show; without it the error page replaces the page and what was typed.
   Forms with `useActionState` use `keepingForm(action)` from `src/app/login/keeping-form.ts` instead
 - `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline or while the database is down; `hooks.ts` = set saving;
   `rest-timer.ts` = the rest countdown, which goes on outside the tracker (`src/components/RestTimerBar.tsx` shows it on every page);
   `server.ts` = the tracker's server calls: import these, not `actions.ts`, in tracker components; they switch to the `api/tracker` route when the page is older than the server
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
-- `src/app/exercises/actions.ts` = the exercises people add themselves (`custom_exercises`); `src/lib/custom-exercises.ts` = their limits and checks; `src/components/ExerciseForm.tsx` = the form.
-  Routines, sets, notes and pins hold ids of both kinds: look one up with `getExercise(id, custom)`, where `custom` comes from `getCustomExercises()`, or with `findExercise(id)` in a server action.
-  Deleting one only sets `deleted_at`, because past workouts still show it: leave those out of lists to pick from
+- `src/app/exercises/actions.ts` = the exercises people add themselves (`custom_exercises`), which only they see; `src/lib/custom-exercises.ts` = their limits and checks; `src/components/ExerciseForm.tsx` = the form.
+  They can suggest one for everyone: `src/app/admin/exercises` = the review page, which moves an accepted one to `shared_exercises` with the same id, so routines and workouts keep it.
+  Routines, sets, notes and pins hold ids of all three kinds: look one up with `getExercise(id, custom)`, where `custom` comes from `getCustomExercises()` (the user's own and the accepted ones), or with `findExercise(id)` in a server action.
+  Deleting one only sets `deleted_at`, because past workouts still show it: leave those out of lists to pick from (`isOwn()`)
 - `src/app/workouts/[date]/` = `WorkoutDayClient.tsx` shows a past workout or offers to add one; `WorkoutEditor.tsx` changes a draft with the tracker's
   `ExerciseCard`, and saves only what changed in one go (`src/lib/past-workouts.ts`), not through the outbox. A day written down after it was over (`addedLater`)
   never makes the days around it count as missed

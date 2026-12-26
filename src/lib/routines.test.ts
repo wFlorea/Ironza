@@ -21,7 +21,15 @@ const item = (exerciseId: string, sets = 3) => ({ exerciseId, sets })
 
 describe('resolveItems', () => {
   it('looks up the exercises of the app and of the user, also deleted ones, and skips unknown ones', () => {
-    const own = (id: string, deleted: boolean): CustomExercise => ({ id, name: id, muscle_group: 'glutes', description: '', deleted })
+    const own = (id: string, deleted: boolean): CustomExercise => ({
+      id,
+      name: id,
+      muscle_group: 'glutes',
+      description: '',
+      shared: false,
+      suggestion: null,
+      deleted,
+    })
     const items = [item('swing', 5), item('ex-001'), item('gone'), item('clean')]
     expect(resolveItems(items, [own('clean', true), own('swing', false)])).toMatchObject([
       { name: 'swing', sets: 5 },

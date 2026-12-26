@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_EXERCISE_DESCRIPTION_LENGTH, MAX_EXERCISE_NAME_LENGTH, cleanExercise, findBuiltIn, findByName } from './custom-exercises'
+import {
+  MAX_EXERCISE_DESCRIPTION_LENGTH,
+  MAX_EXERCISE_NAME_LENGTH,
+  cleanExercise,
+  findForEveryone,
+  findOwn,
+  isOwn,
+} from './custom-exercises'
 import type { CustomExercise, ExerciseDetails } from './types'
 
 const flip: ExerciseDetails = { name: 'Tire Flip', muscle_group: 'glutes', description: 'Turn the tire over.' }
+const own = (id: string, name: string, deleted = false): CustomExercise => ({
+  ...flip,
+  id,
+  name,
+  shared: false,
+  suggestion: null,
+  deleted,
+})
+const shared = (id: string, name: string): CustomExercise => ({ ...own(id, name), shared: true })
 
 describe('cleanExercise', () => {
   it('takes out stray spaces', () => {
@@ -38,24 +54,36 @@ describe('cleanExercise', () => {
   })
 })
 
-describe('findByName', () => {
-  const own = (id: string, name: string, deleted = false): CustomExercise => ({ ...flip, id, name, deleted })
+describe('isOwn', () => {
+  it('leaves out deleted ones and the ones everyone has', () => {
+    expect([own('a', 'Tire Flip'), own('b', 'Zercher Squat', true), shared('c', 'Sled Drag')].filter(isOwn).map((e) => e.id)).toEqual(['a'])
+  })
+})
 
+describe('findOwn', () => {
   it('ignores capitals', () => {
-    expect(findByName('tire FLIP', [own('a', 'Zercher Squat'), own('b', 'Tire Flip')])?.id).toBe('b')
-    expect(findByName('Flip', [own('b', 'Tire Flip')])).toBeUndefined()
+    expect(findOwn('tire FLIP', [own('a', 'Zercher Squat'), own('b', 'Tire Flip')])?.id).toBe('b')
+    expect(findOwn('Flip', [own('b', 'Tire Flip')])).toBeUndefined()
   })
 
   it('takes the one in the list, or else the one deleted last', () => {
     const deleted = [own('a', 'Zercher Squat', true), own('b', 'Zercher Squat', true)]
-    expect(findByName('Zercher Squat', deleted)?.id).toBe('b')
-    expect(findByName('Zercher Squat', [own('c', 'Zercher Squat'), ...deleted])?.id).toBe('c')
+    expect(findOwn('Zercher Squat', deleted)?.id).toBe('b')
+    expect(findOwn('Zercher Squat', [own('c', 'Zercher Squat'), ...deleted])?.id).toBe('c')
+  })
+
+  it('never takes one that everyone has', () => {
+    expect(findOwn('Sled Drag', [shared('c', 'Sled Drag')])).toBeUndefined()
   })
 })
 
-describe('findBuiltIn', () => {
-  it('finds a name in the app’s own list', () => {
-    expect(findBuiltIn('barbell bench press')?.name).toBe('Barbell Bench Press')
-    expect(findBuiltIn('Tire Flip')).toBeUndefined()
+describe('findForEveryone', () => {
+  it('finds a name in the app’s own list and among the accepted ones', () => {
+    expect(findForEveryone('barbell bench press', [])?.name).toBe('Barbell Bench Press')
+    expect(findForEveryone('sled drag', [own('a', 'Tire Flip'), shared('c', 'Sled Drag')])?.id).toBe('c')
+  })
+
+  it('leaves out the user’s own', () => {
+    expect(findForEveryone('Tire Flip', [own('a', 'Tire Flip')])).toBeUndefined()
   })
 })

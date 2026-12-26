@@ -1,13 +1,13 @@
 import Link from 'next/link'
-import { BookOpen, Crown, PackageCheck, Settings, TrendingUp } from 'lucide-react'
+import { BookOpen, Crown, ListChecks, PackageCheck, Settings, TrendingUp } from 'lucide-react'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
 import { Logo } from '@/components/ui/Logo'
 import { MenuLink } from '@/components/ui/MenuLink'
 import { Page, SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { mondayOf, monthOf } from '@/lib/date'
-import { EXERCISES } from '@/lib/exercises-data'
 import { plural } from '@/lib/format'
+import { countExerciseSuggestions } from '@/lib/data/exercises'
 import { countWaitingProducts, isAdmin } from '@/lib/data/products'
 import { getDisplayName, getToday, requireUser } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
@@ -28,7 +28,9 @@ export default async function ProfilePage() {
   ])
 
   const reviewer = isAdmin(user)
-  const waitingProducts = reviewer ? await countWaitingProducts() : 0
+  const [waitingProducts, waitingExercises] = reviewer
+    ? await Promise.all([countWaitingProducts(), countExerciseSuggestions()])
+    : [0, 0]
   const name = getDisplayName(user)
   const gymDates = history.filter((day) => day.completedSets > 0).map((day) => day.date)
   const thisMonth = gymDates.filter((date) => monthOf(date) === monthOf(today)).length
@@ -82,7 +84,7 @@ export default async function ProfilePage() {
           href="/exercises"
           icon={<BookOpen size={18} />}
           title="Exercise library"
-          description={`${plural(EXERCISES.length, 'exercise')} with technique tips, and your own`}
+          description="Technique tips, and your own exercises"
         />
         {reviewer && (
           <MenuLink
@@ -90,6 +92,14 @@ export default async function ProfilePage() {
             icon={<PackageCheck size={18} />}
             title="Products to check"
             description={`${plural(waitingProducts, 'product')} waiting`}
+          />
+        )}
+        {reviewer && (
+          <MenuLink
+            href="/admin/exercises"
+            icon={<ListChecks size={18} />}
+            title="Exercises to check"
+            description={`${plural(waitingExercises, 'exercise')} waiting`}
           />
         )}
         {reviewer && (

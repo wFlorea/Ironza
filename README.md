@@ -25,7 +25,8 @@ as a PWA and works like a native app.
 - **Exercise library:** 130+ exercises you can search by name or filter by muscle group, each with a
   short description of how to do it.
 - **Your own exercises:** add the ones that are missing, with the muscle they train most. They work like the others in
-  your routines, workouts and progress charts, and only you see them.
+  your routines, workouts and progress charts, and only you see them. Suggest one for everyone, and it joins the
+  library once it's been checked.
 
 ### Log your workouts
 - **Workout tracker:** today's routine opens ready to go. Every set is prefilled with the reps and weight
@@ -126,7 +127,7 @@ as a PWA and works like a native app.
    # Deleting an account, the weekly reminder and the daily cleanup. Also passes the visitor's IP address on to Supabase
    # Auth; turn on IP address forwarding there too (Authentication → Rate Limits). Server-only.
    SUPABASE_SERVICE_ROLE_KEY=sb_secret_your-key
-   # The account that reviews products people add and gives out Pro (needs the secret key too)
+   # The account that checks the products and exercises people send in and gives out Pro (needs the secret key too)
    ADMIN_EMAIL=you@example.com
    # Scanning meal photos: a key from https://platform.claude.com (paid per scan)
    ANTHROPIC_API_KEY=your-anthropic-api-key

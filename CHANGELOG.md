@@ -12,6 +12,8 @@ bottom of the Profile page.
 - **Your own exercises:** if one is missing, add it yourself, in the exercise library or right where you pick exercises: in
   Plan, Workout, Progress and past workouts. Give it a name, the muscle it trains most and, if you like, how it's done. It
   then works like the others in your routines, workouts, personal bests and progress charts. Only you can see it.
+- **Suggest one for everyone:** turn on "Suggest it for everyone" and we check it. Once it's accepted, everyone can pick it,
+  without your name on it. You can already use it before that.
 - **Changing them:** edit or delete your own exercises in the exercise library. Deleting one takes it out of your routines, but
   the workouts you've done keep it. If you add it again later, its history comes back.
 - **13 more in Ironza's own list:** kettlebell swing, power clean, clean and jerk, snatch, muscle-ups, trap bar deadlift,
