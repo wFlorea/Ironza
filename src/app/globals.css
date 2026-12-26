@@ -17,15 +17,14 @@
   --color-primary-solid: #F2C14E;
   --color-primary-hover: #DFAE3A;
   --color-on-primary: #2b2b2e;
+  /* The darker gold in the muscle pictures: the muscles that help. What a workout trains most is in `primary`. */
+  --color-primary-deep: #AF8036;
 
   /* These four (and `primary`) are the shades for charcoal; on the purple page they are lighter, see `body` below. */
   --color-muted: #B9B2C1;
   --color-error: #F87171;
   --color-success: #22c55e;
   --color-success-solid: #22c55e;
-
-  /* The red in the muscle pictures: what a workout trains most. The muscles that help are in `primary`. */
-  --color-trained: #DC3A37;
 
   --color-border: #45454b;
   /* The edge of something you can use, like an input: must stand out from what's behind it. */

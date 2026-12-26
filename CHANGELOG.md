@@ -9,9 +9,9 @@ bottom of the Profile page.
 
 ## v1.16.1 (2026-12-26)
 
-- **Red and yellow muscles:** the pictures now show what a workout trains most in red, and what helps in yellow. Push Day
-  has a red chest with yellow shoulders and triceps, so it no longer looks almost the same as Chest Day. The key to the
-  colours is under Plan and in the splits menu.
+- **Two shades of gold:** the pictures now show what a workout trains most in bright gold, and what helps in a darker one.
+  Push Day has a bright chest with darker shoulders and triceps, so it no longer looks almost the same as Chest Day. The
+  key to the colours is under Plan and in the splits menu.
 
 ## v1.16 (2026-12-26)
 
