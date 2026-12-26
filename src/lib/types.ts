@@ -57,7 +57,8 @@ export type WorkoutSplit = Exclude<SplitType, 'Rest Day'>
 export interface SplitOption {
   id: SplitType
   name: string
-  emoji: string
+  /** Its picture in `public/muscles/`, with the trained muscles in gold. A rest day has none. */
+  picture: string | null
   description: string
   /** Most relevant first; the exercise pickers recommend exercises in this order. */
   targetMuscleGroups: MuscleGroup[]

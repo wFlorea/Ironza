@@ -130,6 +130,22 @@ export default function TermsPage() {
             <strong>Everyday foods:</strong> USDA FoodData Central, in the public domain.
           </li>
           <li>
+            <strong>Muscle pictures:</strong> made from{' '}
+            <a
+              href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html"
+              target="_blank"
+              rel="noreferrer"
+              className={legalLinkStyles}
+            >
+              BodyParts3D
+            </a>
+            , © The Database Center for Life Science, licensed under{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className={legalLinkStyles}>
+              CC Attribution 4.0 International
+            </a>
+            . We changed the shapes and the colours.
+          </li>
+          <li>
             <strong>Fonts:</strong> Inter and Lora, under the SIL Open Font License.
           </li>
           <li>

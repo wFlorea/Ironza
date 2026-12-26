@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cardStyles } from '@/components/ui/Card'
+import { SplitPicture } from '@/components/ui/MusclePicture'
 import { Page, PageHeader } from '@/components/ui/Page'
 import { Stars } from '@/components/ui/Stars'
 import { buttonStyles } from '@/components/ui/styles'
 import { DAYS_OF_WEEK } from '@/lib/date'
 import { plural } from '@/lib/format'
-import { REST_DAY, getSplitOption } from '@/lib/splits'
+import { REST_DAY } from '@/lib/splits'
 import { WEEK_SPLITS, findWeekSplit, musclesInWeek, trainingDays } from '@/lib/week-splits'
 import { getWeeklyPlan } from '@/lib/data/plans'
 import type { WeekSplit, WeeklyPlan } from '@/lib/types'
@@ -78,20 +79,20 @@ function howOften(week: WeeklyPlan): string {
   return least === 1 ? 'most muscles once' : `every muscle ${least === 2 ? 'twice' : `${least} times`}`
 }
 
-/** The week at a glance: each day's emoji, and a dash for a rest day. */
+/** The week at a glance: what each day trains, and a dash for a rest day. */
 function WeekStrip({ week }: { week: WeeklyPlan }) {
   return (
     <span className="mt-3 grid grid-cols-7 gap-1.5 text-center" aria-hidden>
       {week.map((split, day) => (
         <span key={day}>
           <span className="mb-1 block text-[10px] font-bold text-muted">{DAYS_OF_WEEK[day][0]}</span>
-          <span
-            className={`flex h-10 items-center justify-center rounded-xl text-lg ${
-              split === REST_DAY ? 'border border-dashed border-border text-muted' : 'bg-primary/15'
-            }`}
-          >
-            {split === REST_DAY ? '–' : getSplitOption(split).emoji}
-          </span>
+          {split === REST_DAY ? (
+            <span className="flex aspect-square items-center justify-center rounded-xl border border-dashed border-border text-lg text-muted">
+              –
+            </span>
+          ) : (
+            <SplitPicture split={split} className="aspect-square rounded-xl" />
+          )}
         </span>
       ))}
     </span>

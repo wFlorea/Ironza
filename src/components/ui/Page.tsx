@@ -9,16 +9,20 @@ export function PageHeader({
   title,
   eyebrow,
   subtitle,
+  picture,
   action,
 }: {
   title: ReactNode
   eyebrow?: ReactNode
   subtitle?: ReactNode
+  /** In front of the title, like the muscles of a workout. */
+  picture?: ReactNode
   action?: ReactNode
 }) {
   return (
     <header className="mb-6 flex items-start justify-between gap-3">
-      <div className="min-w-0">
+      {picture}
+      <div className="min-w-0 flex-1">
         {eyebrow && <p className="text-xs font-medium text-muted">{eyebrow}</p>}
         <h1 className="mt-0.5 font-display text-[1.75rem] font-bold leading-tight text-white">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}

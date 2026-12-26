@@ -5,10 +5,11 @@ import { ChevronDown, Dumbbell, Loader2, Minus, Plus, RotateCcw, Trash2 } from '
 import { ExerciseBrowser } from '@/components/ExerciseBrowser'
 import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
+import { SplitPicture } from '@/components/ui/MusclePicture'
 import { DragHandle, SortableItem, SortableList } from '@/components/ui/Sortable'
 import { useCustomExercises } from '@/components/use-custom-exercises'
 import { attempt } from '@/lib/attempt'
-import { MUSCLE_GROUP_EMOJIS, MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
+import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { plural } from '@/lib/format'
 import { DEFAULT_SETS_PER_EXERCISE, MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
@@ -136,12 +137,10 @@ export function PlanClient({
                     type="button"
                     onClick={() => setExpanded(isExpanded ? null : split)}
                     aria-expanded={isExpanded}
-                    className="flex min-w-0 flex-1 items-center justify-between gap-3 py-4 pl-1 pr-4 text-left"
+                    className="flex min-w-0 flex-1 items-center justify-between gap-3 py-2.5 pl-1 pr-4 text-left"
                   >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="text-2xl" aria-hidden>
-                        {option.emoji}
-                      </span>
+                    <div className="flex min-w-0 items-center gap-3 max-[359px]:gap-2">
+                      <SplitPicture split={split} className="h-14 w-14 rounded-xl max-[359px]:h-9 max-[359px]:w-9" />
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-base font-black text-white">{option.name}</h3>
@@ -195,7 +194,7 @@ export function PlanClient({
                               <div className="min-w-0 flex-1">
                                 <h4 className="text-sm font-bold text-white">{exercise.name}</h4>
                                 <span className="text-[10px] text-muted">
-                                  {MUSCLE_GROUP_EMOJIS[exercise.muscle_group]} {MUSCLE_GROUP_LABELS[exercise.muscle_group]}
+                                  {MUSCLE_GROUP_LABELS[exercise.muscle_group]}
                                 </span>
                               </div>
 
@@ -248,13 +247,7 @@ export function PlanClient({
         open={pickerSplit !== null}
         onClose={() => setPickerSplit(null)}
         title="Add to routine"
-        eyebrow={
-          pickerOption && (
-            <>
-              <span aria-hidden>{pickerOption.emoji}</span> {pickerOption.name}
-            </>
-          )
-        }
+        eyebrow={pickerOption?.name}
       >
         {pickerSplit && pickerOption && (
           <ExerciseBrowser

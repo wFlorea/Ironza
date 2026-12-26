@@ -31,21 +31,6 @@ export const MUSCLE_GROUP_LABELS: Record<MuscleGroup, string> = {
   cardio: 'Cardio',
 }
 
-export const MUSCLE_GROUP_EMOJIS: Record<MuscleGroup, string> = {
-  chest: '🛡️',
-  back: '🦅',
-  shoulders: '🚀',
-  biceps: '💪',
-  triceps: '🦾',
-  forearms: '✊',
-  core: '🎯',
-  glutes: '🍑',
-  quads: '🦵',
-  hamstrings: '🦿',
-  calves: '🦶',
-  cardio: '❤️',
-}
-
 // Ids are stored in workout history and routines: never renumber or reuse them.
 export const EXERCISES: Exercise[] = [
   // Chest

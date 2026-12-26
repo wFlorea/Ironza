@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Check, ChevronLeft, ChevronRight, LayoutGrid, Loader2, RotateCcw } from 'lucide-react'
 import { DayRow, WeekList } from '@/components/DayRow'
 import { Alert } from '@/components/ui/Card'
+import { SplitPicture } from '@/components/ui/MusclePicture'
 import { buttonStyles } from '@/components/ui/styles'
 import { attempt } from '@/lib/attempt'
 import { addDays, formatDate } from '@/lib/date'
@@ -265,15 +266,13 @@ function SplitPicker({ selected, onSelect }: { selected: SplitType; onSelect: (s
             type="button"
             onClick={() => onSelect(option.id)}
             aria-pressed={isSelected}
-            className={`flex items-center gap-1.5 rounded-xl border px-2 py-2.5 text-xs font-bold transition-colors ${
+            className={`flex items-center gap-2 rounded-xl border p-1.5 pr-2 text-xs font-bold transition-colors max-[359px]:gap-1 max-[359px]:pr-1 ${
               isSelected
                 ? 'border-primary bg-primary/15 text-white'
                 : 'border-border bg-sunken/60 text-foreground/80 hover:border-foreground/35'
             }`}
           >
-            <span className="text-base" aria-hidden>
-              {option.emoji}
-            </span>
+            <SplitPicture split={option.id} className="h-10 w-10 rounded-lg max-[359px]:h-7 max-[359px]:w-7" />
             <span className="flex-1 text-left">{option.name}</span>
             {isSelected && <Check size={14} className="text-primary" />}
           </button>

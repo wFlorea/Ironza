@@ -6,14 +6,15 @@ import { Dumbbell, Plus, Star } from 'lucide-react'
 import { ExerciseBrowser } from '@/components/ExerciseBrowser'
 import { Alert, EmptyState, cardStyles } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
+import { MuscleGroupPicture } from '@/components/ui/MusclePicture'
 import { SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { useCustomExercises } from '@/components/use-custom-exercises'
 import { attempt } from '@/lib/attempt'
 import { formatDate } from '@/lib/date'
-import { MUSCLE_GROUP_EMOJIS, getExercise } from '@/lib/exercises-data'
+import { getExercise } from '@/lib/exercises-data'
 import { formatWeight } from '@/lib/format'
-import type { CustomExercise, Exercise, ExerciseHistory, WeightUnit } from '@/lib/types'
+import type { CustomExercise, Exercise, ExerciseHistory, MuscleGroup, WeightUnit } from '@/lib/types'
 import { setTracked } from './actions'
 
 interface RowProps {
@@ -137,7 +138,7 @@ export function ProgressClient({
 function exerciseInfo({ exercise, entry }: Pick<RowProps, 'exercise' | 'entry'>) {
   return {
     name: exercise?.name ?? entry?.name ?? 'Exercise',
-    emoji: exercise ? MUSCLE_GROUP_EMOJIS[exercise.muscle_group] : '🏋️',
+    group: exercise?.muscle_group,
     lastDone: entry
       ? `Last done ${formatDate(entry.lastDate, { day: 'numeric', month: 'short', year: 'numeric' })}`
       : 'Not done yet',
@@ -146,7 +147,7 @@ function exerciseInfo({ exercise, entry }: Pick<RowProps, 'exercise' | 'entry'>)
 
 /** Tracked lifts get a card each, with the best weight as the headline. */
 function TrackedCard({ exerciseId, exercise, entry, tracked, onToggle, unit, isNew }: RowProps & { isNew: boolean }) {
-  const { name, emoji, lastDone } = exerciseInfo({ exercise, entry })
+  const { name, group, lastDone } = exerciseInfo({ exercise, entry })
 
   return (
     <li className={`relative ${isNew ? 'animate-float-in' : ''}`}>
@@ -154,7 +155,7 @@ function TrackedCard({ exerciseId, exercise, entry, tracked, onToggle, unit, isN
         href={`/progress/${exerciseId}`}
         className={`${cardStyles} press flex h-full flex-col p-4 hover:border-primary/60 [--press-scale:0.97]`}
       >
-        <Emoji emoji={emoji} />
+        <ExercisePicture group={group} />
         <span className="mt-3 line-clamp-2 text-sm font-semibold text-white">{name}</span>
         <span className="mt-auto pt-3">
           {entry &&
@@ -172,7 +173,7 @@ function TrackedCard({ exerciseId, exercise, entry, tracked, onToggle, unit, isN
 }
 
 function ExerciseRow({ exerciseId, exercise, entry, tracked, onToggle, unit }: RowProps) {
-  const { name, emoji, lastDone } = exerciseInfo({ exercise, entry })
+  const { name, group, lastDone } = exerciseInfo({ exercise, entry })
 
   return (
     <li className="flex items-center pr-2">
@@ -180,7 +181,7 @@ function ExerciseRow({ exerciseId, exercise, entry, tracked, onToggle, unit }: R
         href={`/progress/${exerciseId}`}
         className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-4 pr-2 transition-colors hover:bg-white/[0.03]"
       >
-        <Emoji emoji={emoji} />
+        <ExercisePicture group={group} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold text-white">{name}</span>
           <span className="text-[11px] text-muted">{lastDone}</span>
@@ -196,10 +197,12 @@ function ExerciseRow({ exerciseId, exercise, entry, tracked, onToggle, unit }: R
   )
 }
 
-function Emoji({ emoji }: { emoji: string }) {
+/** The muscle an exercise trains, or a dumbbell for one that's no longer in the list. */
+function ExercisePicture({ group }: { group?: MuscleGroup }) {
+  if (group) return <MuscleGroupPicture group={group} />
   return (
-    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/5 text-lg" aria-hidden>
-      {emoji}
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/5 text-muted" aria-hidden>
+      <Dumbbell size={18} />
     </span>
   )
 }

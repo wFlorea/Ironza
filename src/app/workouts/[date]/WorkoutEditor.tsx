@@ -7,6 +7,7 @@ import { ExerciseBrowser } from '@/components/ExerciseBrowser'
 import { SplitGrid } from '@/components/SplitGrid'
 import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
+import { SplitPicture, headerPicture } from '@/components/ui/MusclePicture'
 import { PageHeader } from '@/components/ui/Page'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { useCustomExercises } from '@/components/use-custom-exercises'
@@ -143,7 +144,8 @@ export function WorkoutEditor({
     <>
       <PageHeader
         eyebrow={dateLabel}
-        title={`${option.emoji} ${option.name}`}
+        title={option.name}
+        picture={<SplitPicture split={split} className={headerPicture} />}
         action={
           // The type of a new one was just picked, and its exercises came with it.
           !isNew && (
@@ -248,11 +250,7 @@ export function WorkoutEditor({
         open={openSheet === 'exercise'}
         onClose={() => setOpenSheet(null)}
         title="Add exercise"
-        eyebrow={
-          <>
-            <span aria-hidden>{option.emoji}</span> {option.name}
-          </>
-        }
+        eyebrow={option.name}
       >
         <ExerciseBrowser
           scrollable
