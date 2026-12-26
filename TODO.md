@@ -21,7 +21,7 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
   - [x] Send in an unknown product, then approve it at `/admin/products` (2026-12-24)
   - [x] Save a workout note and a goal date (2026-12-24)
   - [ ] Settings: remove body data, and open the delete-account dialog
-  - [ ] Sign out
+  - [x] Sign out (2026-12-26)
   - [ ] Do I like the new colours and icon (2026-12-12: dusty purple, charcoal, gold)?
 
 **2. Before real people use it**
@@ -35,7 +35,7 @@ Everything left that only I can do or decide, written 2026-11-09. Some of these 
 - [ ] URL Configuration: add `https://gym.florea.lol/**` and `http://localhost:3000/**` to the redirect URLs
 - [ ] Email Templates → Reset Password: link to
       `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/password`
-- [ ] Sign In / Providers → Email: turn on **Secure password change**
+- [x] Sign In / Providers → Email: turn on **Secure password change** (it's on, checked 2026-12-26)
 - [ ] Then try Settings → Change password, and the forgot-password link
 - [x] Rate Limits: turn on **Enable IP address forwarding** (2026-12-26)
 - [x] New API keys on Vercel, before Supabase stops the old ones in early 2027 (2026-12-26)
@@ -153,7 +153,7 @@ password emails a link; the new-password page only takes a password within 30 mi
 
 - [x] Custom SMTP: Resend with a verified `florea.lol` domain, in Supabase Auth → Emails → SMTP Settings
 - [x] Supabase Auth → Sign In / Providers → Email: turn on **Confirm email**
-- [ ] Same place: turn on **Secure password change**
+- [x] Same place: turn on **Secure password change**
 - [x] Confirm signup template → `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next=/dashboard`
 - [ ] Reset password template → `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=recovery&next=/password`
       (so the link also works when the email opens in another browser)
@@ -173,6 +173,8 @@ password emails a link; the new-password page only takes a password within 30 mi
 - [x] **Reminder time:** the reminder goes out at 07:00 UTC for everyone; send it in the morning of each user's own
       time zone (done for Hobby: each device's time zone is saved, and the Monday run skips devices where it's night
       or not Monday yet; a second Monday cron, around 15:00 UTC, would also reach the Americas)
+- [ ] **Reminder after signing out:** a phone still gets the weekly reminder after you sign out there. Stop it then, and
+      turn it back on at the next sign-in.
 
 ## Planned features
 
