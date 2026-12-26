@@ -7,6 +7,13 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.18.4 (2026-12-27)
+
+- Some muscles in the pictures weren't where they belong, so all pictures are made again. You see it most in
+  **Arms Day** and biceps, where the bent arm came apart at the elbow.
+- The chest runs into the arm without a gap, the back has no dark slits under the arms, and the small holes at the hips,
+  along the spine and between the legs are closed.
+
 ## v1.18.3 (2026-12-27)
 
 - **Leg Day** shows both legs from the front again, now with the inner thighs where they belong.
