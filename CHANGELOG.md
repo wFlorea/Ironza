@@ -7,6 +7,10 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.18.1 (2026-12-26)
+
+- **Leg Day** has its picture from the side back. The one from the front looked odd.
+
 ## v1.18 (2026-12-26)
 
 - **Profile pictures:** the first letter of your name is gone from your profile. Pick one of 16 pictures instead, all made for
