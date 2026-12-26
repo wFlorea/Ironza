@@ -78,7 +78,7 @@ export function ExerciseForm({
               required
               autoFocus={!name}
               maxLength={MAX_EXERCISE_NAME_LENGTH}
-              placeholder="e.g. Kettlebell Swing"
+              placeholder="e.g. Tire Flip"
               autoComplete="off"
               autoCapitalize="words"
               className={inputStyles}

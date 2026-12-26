@@ -14,6 +14,8 @@ bottom of the Profile page.
   then works like the others in your routines, workouts, personal bests and progress charts. Only you can see it.
 - **Changing them:** edit or delete your own exercises in the exercise library. Deleting one takes it out of your routines, but
   the workouts you've done keep it. If you add it again later, its history comes back.
+- **13 more in Ironza's own list:** kettlebell swing, power clean, clean and jerk, snatch, muscle-ups, trap bar deadlift,
+  thruster, push press, box jump, bodyweight squat, sit-ups, diamond push-ups and outdoor running. That makes 145.
 
 ## v1.13 (2026-12-26)
 

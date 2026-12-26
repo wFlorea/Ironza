@@ -191,7 +191,9 @@ password emails a link; the new-password page only takes a password within 30 mi
   - **Find people:** search for someone in the app and send a friend request; they accept or decline.
   - **Privacy:** choose who sees each part of your profile: friends, everyone or no one. The parts: what and how much
     you eat, how much you train, how much you lift, your progress, and your body stats and weigh-ins.
-  - **Friends' profiles:** see everything a friend allows: their meals, workouts, lifts and progress.
+  - **Friends' profiles:** see everything a friend allows: their meals, workouts, lifts and progress. Only exercises from
+    Ironza's own list show there, in the feed and in comparisons. The ones people add themselves (v1.14) stay private,
+    so a made-up "Mayonnaise" never shows up.
   - **Feed:** posts from your friends, including photos of yourself (progress pictures), and maybe automatic posts
     for a finished workout or a new personal best, if you turn them on.
   - To decide before building:

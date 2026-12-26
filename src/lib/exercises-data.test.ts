@@ -4,6 +4,13 @@ import type { Exercise } from './types'
 
 const names = (query: string) => searchExercises(EXERCISES, query).map((e) => e.name)
 
+describe('EXERCISES', () => {
+  it('has every id and every name only once', () => {
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length)
+    expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length)
+  })
+})
+
 describe('searchExercises', () => {
   it('lists everything without a query, by muscle group', () => {
     const all = searchExercises(EXERCISES, '')
@@ -24,6 +31,9 @@ describe('searchExercises', () => {
     ['biceps curl', 'Barbell Bicep Curl'],
     ['tricep pushdown', 'Triceps Rope Pushdown'],
     ['  Bench PRESS ', 'Barbell Bench Press'],
+    ['muscle up', 'Muscle-ups'],
+    ['hex bar deadlift', 'Trap Bar Deadlift'],
+    ['air squat', 'Bodyweight Squat'],
   ])('finds "%s"', (query, name) => {
     expect(names(query)[0]).toBe(name)
   })
@@ -48,9 +58,9 @@ describe('searchExercises', () => {
   })
 
   it('searches the exercises it is given, which can include the user’s own', () => {
-    const swing: Exercise = { id: 'own', name: 'Kettlebell Swing', muscle_group: 'glutes', description: '' }
-    expect(searchExercises([swing, ...EXERCISES], 'kettlebell swing')).toEqual([swing])
-    expect(names('kettlebell swing')).toEqual([])
+    const flip: Exercise = { id: 'own', name: 'Tire Flip', muscle_group: 'glutes', description: '' }
+    expect(searchExercises([flip, ...EXERCISES], 'tire flip')).toEqual([flip])
+    expect(names('tire flip')).toEqual([])
   })
 
   it('finds nothing when a word is nowhere', () => {

@@ -86,7 +86,7 @@ export function ExerciseBrowser({
     <ExerciseForm
       key={form.key}
       exercise={form.exercise}
-      // "kettlebell swing" becomes "Kettlebell Swing", like the names in the list.
+      // "tire flip" becomes "Tire Flip", like the names in the list.
       initialName={text.replace(/(^|\s)\S/g, (start) => start.toUpperCase())}
       initialGroup={isMuscleGroup(filter) ? filter : null}
       create={create}
