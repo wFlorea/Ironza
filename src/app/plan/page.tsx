@@ -1,13 +1,18 @@
-import { Page } from '@/components/ui/Page'
+import { LayoutGrid } from 'lucide-react'
+import { cardStyles } from '@/components/ui/Card'
+import { MenuLink } from '@/components/ui/MenuLink'
+import { Page, PageHeader, SectionTitle } from '@/components/ui/Page'
 import { getRoutine, isCustomRoutine } from '@/lib/routines'
 import { WORKOUT_SPLIT_OPTIONS, orderWorkoutSplits } from '@/lib/splits'
-import { getRoutineTemplates } from '@/lib/data/plans'
+import { findWeekSplit } from '@/lib/week-splits'
+import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getUserSettings } from '@/lib/data/settings'
 import type { RoutineItem, WorkoutSplit } from '@/lib/types'
 import { PlanClient } from './PlanClient'
 
 export default async function PlanPage() {
-  const [templates, settings] = await Promise.all([getRoutineTemplates(), getUserSettings()])
+  const [templates, settings, weeklyPlan] = await Promise.all([getRoutineTemplates(), getUserSettings(), getWeeklyPlan()])
+  const split = findWeekSplit(weeklyPlan)
 
   const routines = Object.fromEntries(
     WORKOUT_SPLIT_OPTIONS.map((option) => [option.id, getRoutine(option.id, templates)])
@@ -16,6 +21,16 @@ export default async function PlanPage() {
 
   return (
     <Page>
+      <PageHeader title="Plan" subtitle="What you train in a week, and the exercises for each workout." />
+      <div className={`${cardStyles} mb-8 overflow-hidden`}>
+        <MenuLink
+          href="/plan/splits"
+          icon={<LayoutGrid size={18} />}
+          title={split ? `Your split: ${split.name}` : 'Pick a split'}
+          description={split ? 'See what it trains, or pick another' : 'See what each one trains, then pick'}
+        />
+      </div>
+      <SectionTitle subtitle="The exercises for each workout">Routines</SectionTitle>
       <PlanClient splits={orderWorkoutSplits(settings.splitOrder)} routines={routines} customSplits={customSplits} />
     </Page>
   )

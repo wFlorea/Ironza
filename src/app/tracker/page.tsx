@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, Calendar, ClipboardList, Coffee, Dumbbell } from 'lucide-react'
+import { ArrowRight, Calendar, ClipboardList, Coffee, Dumbbell, LayoutGrid } from 'lucide-react'
 import { Card, EmptyState } from '@/components/ui/Card'
 import { Page, PageHeader } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
@@ -8,6 +8,7 @@ import { MUSCLE_GROUP_LABELS } from '@/lib/exercises-data'
 import { plural } from '@/lib/format'
 import { resolveRoutine } from '@/lib/routines'
 import { REST_DAY, getSplitOption } from '@/lib/splits'
+import { isEmptyWeek } from '@/lib/week-splits'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getWorkoutNotes } from '@/lib/data/notes'
 import { getExerciseHistory } from '@/lib/data/progress'
@@ -58,6 +59,30 @@ export default async function TrackerPage() {
           weightUnit={settings.weightUnit}
           personalBests={Object.fromEntries(history.map((entry) => [entry.exerciseId, entry.bestWeight]))}
         />
+      </Page>
+    )
+  }
+
+  // No repeating week and no plan for today either, as on a new account.
+  if (!day && isEmptyWeek(weeklyPlan)) {
+    return (
+      <Page>
+        <PageHeader eyebrow={dateLabel} title="Nothing planned" />
+        <Card className="space-y-5 shadow-xl">
+          <div>
+            <h2 className="text-lg font-black text-white">Plan your week first?</h2>
+            <p className="mb-4 mt-1 text-sm leading-relaxed text-muted">
+              Pick a split, and there’s a workout ready for you here on every training day.
+            </p>
+            <Link href="/plan/splits" className={buttonStyles.primary}>
+              <LayoutGrid size={18} /> Pick a split
+            </Link>
+          </div>
+          <div className="space-y-2 border-t border-border/60 pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Or start a workout now</h3>
+            <StartWorkoutPicker />
+          </div>
+        </Card>
       </Page>
     )
   }

@@ -2,13 +2,15 @@
 
 import { useOptimistic, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, RotateCcw } from 'lucide-react'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Loader2, RotateCcw } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
+import { buttonStyles } from '@/components/ui/styles'
 import { attempt } from '@/lib/attempt'
 import { DAYS_OF_WEEK, addDays, formatDate } from '@/lib/date'
 import { plural } from '@/lib/format'
 import { PLANNING_WEEKS, planningWindow, splitForDate } from '@/lib/schedule'
 import { REST_DAY, SPLIT_OPTIONS, getSplitOption } from '@/lib/splits'
+import { isEmptyWeek } from '@/lib/week-splits'
 import type { ActionResult, DatePlans, IsoDate, SplitType, WeeklyPlan } from '@/lib/types'
 import { resetScheduleDay, saveScheduleDay, saveWeeklyDefault } from './actions'
 
@@ -21,13 +23,15 @@ export function ScheduleClient({
   weeklyPlan,
   datePlans,
   exerciseCounts,
+  startWith,
 }: {
   today: IsoDate
   weeklyPlan: WeeklyPlan
   datePlans: DatePlans
   exerciseCounts: Record<SplitType, number>
+  startWith: Mode
 }) {
-  const [mode, setMode] = useState<Mode>('dates')
+  const [mode, setMode] = useState(startWith)
   const [weekOffset, setWeekOffset] = useState(0)
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [savingKey, setSavingKey] = useState<string | null>(null)
@@ -95,6 +99,12 @@ export function ScheduleClient({
       </div>
 
       {error && <Alert>{error}</Alert>}
+
+      {(mode === 'week' || isEmptyWeek(week)) && (
+        <Link href="/plan/splits" className={`${buttonStyles.secondary} text-xs`}>
+          <LayoutGrid size={14} /> Fill in the week with a ready-made split
+        </Link>
+      )}
 
       {mode === 'dates' ? (
         <>

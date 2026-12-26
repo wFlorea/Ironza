@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, BookOpen, Calendar, ChevronRight, ClipboardList, Coffee, Dumbbell, Flame } from 'lucide-react'
+import { ArrowRight, BookOpen, Calendar, ChevronRight, ClipboardList, Coffee, Dumbbell, Flame, LayoutGrid } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
 import { Meter } from '@/components/ui/Meter'
@@ -14,6 +14,7 @@ import { MACROS, sumNutrition } from '@/lib/nutrition'
 import { resolveRoutine } from '@/lib/routines'
 import { REST_DAY, getSplitOption } from '@/lib/splits'
 import { MAX_RESTORES_PER_MONTH, computeStreakStats } from '@/lib/streak'
+import { isEmptyWeek } from '@/lib/week-splits'
 import { getFoodEntries } from '@/lib/data/food'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getDisplayName, getToday, requireUser } from '@/lib/data/session'
@@ -58,6 +59,7 @@ export default async function DashboardPage() {
   )
   const totalCompletedSets = history.reduce((sum, day) => sum + day.completedSets, 0)
   const training = workoutDate !== today || (workout?.completedSets ?? 0) > 0
+  const nothingPlanned = isEmptyWeek(weeklyPlan) && !history.some((day) => day.date >= workoutDate && day.split !== REST_DAY)
 
   const setsByDate = new Map(history.map((day) => [day.date, day.completedSets]))
   const week: ChartDay[] = DAYS_OF_WEEK.map((name, i) => {
@@ -94,6 +96,8 @@ export default async function DashboardPage() {
         )}
       </header>
 
+      {nothingPlanned && <PlanYourWeek />}
+
       {showCheckIn && (
         <WeeklyCheckIn
           lastWeight={settings.body.weight ?? weightLog.at(-1)?.weight ?? null}
@@ -115,46 +119,50 @@ export default async function DashboardPage() {
         </dl>
       </Card>
 
-      <SectionTitle subtitle={DAYS_OF_WEEK[dayOfWeek(workoutDate)]}>Today</SectionTitle>
-      <Card className="relative mb-8 overflow-hidden">
-        <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
+      {!nothingPlanned && (
+        <>
+          <SectionTitle subtitle={DAYS_OF_WEEK[dayOfWeek(workoutDate)]}>Today</SectionTitle>
+          <Card className="relative mb-8 overflow-hidden">
+            <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
 
-        {split === REST_DAY ? (
-          <div className="relative space-y-4">
-            <div>
-              <h3 className="flex items-center gap-2 font-display text-2xl font-bold">
-                <Coffee size={22} className="text-primary" /> Rest day
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                Muscles grow while you recover. Get enough sleep, stay hydrated and eat balanced meals.
-              </p>
-            </div>
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Link href="/schedule" className={`${buttonStyles.secondary} text-xs`}>
-                <Calendar size={14} /> Change schedule
-              </Link>
-              <Link href="/tracker" className={`${buttonStyles.soft} text-xs`}>
-                Train anyway <ArrowRight size={14} />
-              </Link>
-            </div>
-          </div>
-        ) : (
-          <div className="relative">
-            <WorkoutStatus day={workout} />
-            <h3 className="mt-3 font-display text-2xl font-bold">
-              {getSplitOption(split).emoji} {getSplitOption(split).name}
-            </h3>
-            <p className="mt-1 text-sm text-muted">
-              {plural(exercises.length, 'exercise')}. {workoutSummary(workout)}
-            </p>
+            {split === REST_DAY ? (
+              <div className="relative space-y-4">
+                <div>
+                  <h3 className="flex items-center gap-2 font-display text-2xl font-bold">
+                    <Coffee size={22} className="text-primary" /> Rest day
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    Muscles grow while you recover. Get enough sleep, stay hydrated and eat balanced meals.
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Link href="/schedule" className={`${buttonStyles.secondary} text-xs`}>
+                    <Calendar size={14} /> Change schedule
+                  </Link>
+                  <Link href="/tracker" className={`${buttonStyles.soft} text-xs`}>
+                    Train anyway <ArrowRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="relative">
+                <WorkoutStatus day={workout} />
+                <h3 className="mt-3 font-display text-2xl font-bold">
+                  {getSplitOption(split).emoji} {getSplitOption(split).name}
+                </h3>
+                <p className="mt-1 text-sm text-muted">
+                  {plural(exercises.length, 'exercise')}. {workoutSummary(workout)}
+                </p>
 
-            <Link href="/tracker" className={`${buttonStyles.primary} mt-5`}>
-              <Dumbbell size={18} />
-              {workout?.finished ? 'View workout' : workout?.totalSets ? 'Continue workout' : 'Start workout'}
-            </Link>
-          </div>
-        )}
-      </Card>
+                <Link href="/tracker" className={`${buttonStyles.primary} mt-5`}>
+                  <Dumbbell size={18} />
+                  {workout?.finished ? 'View workout' : workout?.totalSets ? 'Continue workout' : 'Start workout'}
+                </Link>
+              </div>
+            )}
+          </Card>
+        </>
+      )}
 
       <SectionTitle subtitle="What you've eaten today">Food</SectionTitle>
       <FoodToday totals={sumNutrition(foodToday)} goal={settings.nutritionGoals.calories} />
@@ -176,10 +184,31 @@ export default async function DashboardPage() {
       <SectionTitle subtitle="Set up your training">Shortcuts</SectionTitle>
       <nav className="grid grid-cols-3 gap-3" aria-label="Shortcuts">
         <QuickLink href="/schedule" icon={<Calendar size={18} />} title="Schedule" subtitle="Your training days" />
-        <QuickLink href="/plan" icon={<ClipboardList size={18} />} title="Plan" subtitle="Routine per split" />
+        <QuickLink href="/plan" icon={<ClipboardList size={18} />} title="Plan" subtitle="Splits and routines" />
         <QuickLink href="/exercises" icon={<BookOpen size={18} />} title="Library" subtitle={plural(EXERCISES.length, 'exercise')} />
       </nav>
     </Page>
+  )
+}
+
+/** Takes the place of today's workout while there's nothing planned, as on a new account. */
+function PlanYourWeek() {
+  return (
+    <Card className="relative mb-8 overflow-hidden">
+      <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
+      <div className="relative">
+        <h2 className="font-display text-2xl font-bold">Plan your week</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">
+          Pick a ready-made split, from 3 to 6 days a week, and your workouts fill in by themselves.
+        </p>
+        <Link href="/plan/splits" className={`${buttonStyles.primary} mt-5`}>
+          <LayoutGrid size={18} /> Pick a split
+        </Link>
+        <Link href="/tracker" className={`${buttonStyles.secondary} mt-2 text-sm`}>
+          Just train today <ArrowRight size={16} />
+        </Link>
+      </div>
+    </Card>
   )
 }
 
