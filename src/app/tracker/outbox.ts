@@ -228,7 +228,8 @@ export function applyChanges(sets: WorkoutSet[], changes: TrackerChange[]): Work
           {
             id: change.setId,
             exercise_id: change.exerciseId,
-            exercise_name: getExercise(change.exerciseId)?.name ?? '',
+            // The tracker looks up the user's own exercises by their id.
+            exercise_name: getExercise(change.exerciseId, [])?.name ?? '',
             set_number: Math.max(0, ...numbers) + 1,
             is_completed: false,
             ...change.values,

@@ -22,8 +22,18 @@ export interface Exercise {
   id: string
   name: string
   muscle_group: MuscleGroup
+  /** How it's done; empty when someone left it out of their own exercise. */
   description: string
 }
+
+/** An exercise the user added themselves (see custom-exercises.ts). */
+export interface CustomExercise extends Exercise {
+  /** Out of the user's list; past workouts still show it. */
+  deleted: boolean
+}
+
+/** What the user fills in for an exercise of their own. */
+export type ExerciseDetails = Pick<Exercise, 'name' | 'muscle_group' | 'description'>
 
 /** Split ids, as stored in the database. */
 export type SplitType =

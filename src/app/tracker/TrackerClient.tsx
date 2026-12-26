@@ -7,18 +7,19 @@ import { ExerciseBrowser } from '@/components/ExerciseBrowser'
 import { Alert, EmptyState } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
+import { useCustomExercises } from '@/components/use-custom-exercises'
 import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { formatWeight, plural } from '@/lib/format'
 import { WHOLE_WORKOUT } from '@/lib/notes'
 import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, setsToFill } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
-import type { Exercise, PlannedExercise, PreviousNote, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutNotes, WorkoutSet } from '@/lib/types'
+import type { CustomExercise, Exercise, PlannedExercise, PreviousNote, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutNotes, WorkoutSet } from '@/lib/types'
 import { fromKg, roundWeight, toKg } from '@/lib/units'
 import { useSetPersistence } from './hooks'
 import { EarlierNote, NoteBox } from './NoteBox'
 import { applyChanges, applyNoteChanges, type TrackerChange } from './outbox'
 import { startRest, stopRest } from './rest-timer'
-import { addExerciseToWorkout, finishWorkout, syncWithPlan } from './server'
+import { addExerciseToWorkout, createExercise, finishWorkout, syncWithPlan } from './server'
 
 const UNSENT_MESSAGE = 'Can’t reach the server. Your sets and notes are saved on this phone; try again in a moment, or once you’re back online.'
 /** How long the note about a new personal best stays up. */
@@ -48,6 +49,7 @@ function restoreSet(sets: WorkoutSet[], set: WorkoutSet): WorkoutSet[] {
 export function TrackerClient({
   day,
   plannedExercises,
+  customExercises,
   notes,
   restTimer,
   personalBests,
@@ -55,6 +57,8 @@ export function TrackerClient({
 }: {
   day: WorkoutDay
   plannedExercises: PlannedExercise[]
+  /** The exercises the user added themselves. */
+  customExercises: CustomExercise[]
   /** The journal; null when it couldn't be loaded, which hides it so a saved note isn't overwritten. */
   notes: WorkoutNotes | null
   /** From Settings: whether ticking off a set starts the rest countdown, and its length. */
@@ -79,6 +83,7 @@ export function TrackerClient({
     setNoteTexts((prev) => applyNoteChanges(prev, unsent))
   }, [])
   const persistence = useSetPersistence(day.id, setError, showUnsent)
+  const { custom, remember } = useCustomExercises(customExercises)
   // Raised as sets are ticked off, so each record is celebrated once.
   const bests = useRef(personalBests)
   const [record, setRecord] = useState<NewRecord | null>(null)
@@ -127,7 +132,7 @@ export function TrackerClient({
       {
         id: setId,
         exercise_id: exerciseId,
-        exercise_name: getExercise(exerciseId)?.name ?? '',
+        exercise_name: getExercise(exerciseId, custom)?.name ?? '',
         set_number: last.set_number + 1,
         is_completed: false,
         ...values,
@@ -178,7 +183,7 @@ export function TrackerClient({
     clearTimeout(recordTimer.current)
     setRecord({
       setId: set.id,
-      exerciseName: getExercise(set.exercise_id)?.name ?? set.exercise_name,
+      exerciseName: getExercise(set.exercise_id, custom)?.name ?? set.exercise_name,
       weight: set.actual_weight,
       previous,
     })
@@ -204,6 +209,7 @@ export function TrackerClient({
   }
 
   function addExercise(exercise: Exercise) {
+    remember(exercise)
     setPickerOpen(false)
     addSetTo(exercise.id)
   }
@@ -311,7 +317,7 @@ export function TrackerClient({
           <ExerciseCard
             key={exerciseId}
             index={index}
-            exerciseId={exerciseId}
+            exercise={getExercise(exerciseId, custom)}
             sets={setsByExercise.get(exerciseId)!}
             plannedSets={plannedExercises.find((e) => e.id === exerciseId)?.sets ?? DEFAULT_SETS_PER_EXERCISE}
             isAdding={isAdding && addingId === exerciseId}
@@ -330,7 +336,7 @@ export function TrackerClient({
 
       {isAdding && addingId && !setsByExercise.has(addingId) && (
         <div className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-border py-5 text-xs font-bold text-muted">
-          <Loader2 size={16} className="animate-spin text-primary" /> Adding {getExercise(addingId)?.name}…
+          <Loader2 size={16} className="animate-spin text-primary" /> Adding {getExercise(addingId, custom)?.name}…
         </div>
       )}
 
@@ -381,9 +387,11 @@ export function TrackerClient({
       >
         <ExerciseBrowser
           scrollable
+          custom={custom}
           recommended={split.targetMuscleGroups}
           isAdded={(id) => setsByExercise.has(id)}
           onAdd={addExercise}
+          create={createExercise}
         />
       </Modal>
 
@@ -409,7 +417,7 @@ export function TrackerClient({
 
 function ExerciseCard({
   index,
-  exerciseId,
+  exercise,
   sets,
   plannedSets,
   isAdding,
@@ -424,7 +432,7 @@ function ExerciseCard({
   onSaveNote,
 }: {
   index: number
-  exerciseId: string
+  exercise: Exercise | undefined
   sets: WorkoutSet[]
   /** Sets added at once when the exercise has none yet. */
   plannedSets: number
@@ -440,7 +448,6 @@ function ExerciseCard({
   note: string | null
   onSaveNote: (note: string) => Promise<string | null>
 }) {
-  const exercise = getExercise(exerciseId)
   const name = exercise?.name ?? sets[0]?.exercise_name ?? 'Exercise'
   const ordered = [...sets].sort((a, b) => a.set_number - b.set_number)
   const doneCount = ordered.filter((s) => s.is_completed).length

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { workoutChanges } from './routines'
-import type { WorkoutSet } from './types'
+import { resolveItems, workoutChanges } from './routines'
+import type { CustomExercise, WorkoutSet } from './types'
 
 let nextId = 0
 
@@ -18,6 +18,18 @@ function logged(exerciseId: string, count: number, done = 0): WorkoutSet[] {
 }
 
 const item = (exerciseId: string, sets = 3) => ({ exerciseId, sets })
+
+describe('resolveItems', () => {
+  it('looks up the exercises of the app and of the user, also deleted ones, and skips unknown ones', () => {
+    const own = (id: string, deleted: boolean): CustomExercise => ({ id, name: id, muscle_group: 'glutes', description: '', deleted })
+    const items = [item('swing', 5), item('ex-001'), item('gone'), item('clean')]
+    expect(resolveItems(items, [own('clean', true), own('swing', false)])).toMatchObject([
+      { name: 'swing', sets: 5 },
+      { name: 'Barbell Bench Press', sets: 3 },
+      { name: 'clean', sets: 3 },
+    ])
+  })
+})
 
 describe('workoutChanges', () => {
   it('adds the exercises that are new in the routine', () => {

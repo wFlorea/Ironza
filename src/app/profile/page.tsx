@@ -82,7 +82,7 @@ export default async function ProfilePage() {
           href="/exercises"
           icon={<BookOpen size={18} />}
           title="Exercise library"
-          description={`${plural(EXERCISES.length, 'exercise')} with technique tips`}
+          description={`${plural(EXERCISES.length, 'exercise')} with technique tips, and your own`}
         />
         {reviewer && (
           <MenuLink

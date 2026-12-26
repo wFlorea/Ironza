@@ -9,6 +9,7 @@ import { plural } from '@/lib/format'
 import { resolveRoutine } from '@/lib/routines'
 import { REST_DAY, getSplitOption } from '@/lib/splits'
 import { isEmptyWeek } from '@/lib/week-splits'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getWorkoutNotes } from '@/lib/data/notes'
 import { getExerciseHistory } from '@/lib/data/progress'
@@ -26,10 +27,11 @@ const planLink = (
 
 export default async function TrackerPage() {
   const today = await getToday()
-  const [day, weeklyPlan, templates, settings, history] = await Promise.all([
+  const [day, weeklyPlan, templates, customExercises, settings, history] = await Promise.all([
     getCurrentWorkout(today),
     getWeeklyPlan(),
     getRoutineTemplates(),
+    getCustomExercises(),
     getUserSettings(),
     getExerciseHistory(),
   ])
@@ -38,7 +40,7 @@ export default async function TrackerPage() {
   const date = day?.date ?? today
   const split = day?.split ?? weeklyPlan[dayOfWeek(date)]
   const option = getSplitOption(split)
-  const exercises = resolveRoutine(split, templates)
+  const exercises = resolveRoutine(split, templates, customExercises)
   const dateLabel = formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })
 
   if (day && day.sets.length > 0) {
@@ -54,6 +56,7 @@ export default async function TrackerPage() {
           key={day.id}
           day={day}
           plannedExercises={exercises}
+          customExercises={customExercises}
           notes={notes}
           restTimer={settings.restTimer}
           weightUnit={settings.weightUnit}

@@ -29,6 +29,9 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
   `rest-timer.ts` = the rest countdown, which goes on outside the tracker (`src/components/RestTimerBar.tsx` shows it on every page);
   `server.ts` = the tracker's server calls: import these, not `actions.ts`, in tracker components; they switch to the `api/tracker` route when the page is older than the server
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
+- `src/app/exercises/actions.ts` = the exercises people add themselves (`custom_exercises`); `src/lib/custom-exercises.ts` = their limits and checks; `src/components/ExerciseForm.tsx` = the form.
+  Routines, sets, notes and pins hold ids of both kinds: look one up with `getExercise(id, custom)`, where `custom` comes from `getCustomExercises()`, or with `findExercise(id)` in a server action.
+  Deleting one only sets `deleted_at`, because past workouts still show it: leave those out of lists to pick from
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket; Open Food Facts data never goes into our own list, because its licence would then cover the list too)
 - `src/app/food/MealScan.tsx` = meal photo screens (Pro): consent, photo and note, correcting the found foods; posts to `api/food/scan`

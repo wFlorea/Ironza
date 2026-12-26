@@ -8,15 +8,17 @@ import { Alert, EmptyState, cardStyles } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
+import { useCustomExercises } from '@/components/use-custom-exercises'
 import { attempt } from '@/lib/attempt'
 import { formatDate } from '@/lib/date'
 import { MUSCLE_GROUP_EMOJIS, getExercise } from '@/lib/exercises-data'
 import { formatWeight } from '@/lib/format'
-import type { ExerciseHistory, WeightUnit } from '@/lib/types'
+import type { CustomExercise, Exercise, ExerciseHistory, WeightUnit } from '@/lib/types'
 import { setTracked } from './actions'
 
 interface RowProps {
   exerciseId: string
+  exercise: Exercise | undefined
   entry: ExerciseHistory | undefined
   tracked: boolean
   onToggle: () => void
@@ -26,10 +28,13 @@ interface RowProps {
 export function ProgressClient({
   history,
   trackedIds,
+  customExercises,
   unit,
 }: {
   history: ExerciseHistory[]
   trackedIds: string[]
+  /** The exercises the user added themselves. */
+  customExercises: CustomExercise[]
   unit: WeightUnit
 }) {
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -37,6 +42,7 @@ export function ProgressClient({
   // The lift tracked last, so its card floats into the grid.
   const [newlyTracked, setNewlyTracked] = useState<string | null>(null)
   const [, startTransition] = useTransition()
+  const { custom, remember } = useCustomExercises(customExercises)
   const [optimisticTracked, setOptimisticTracked] = useOptimistic(
     trackedIds,
     (state, { exerciseId, tracked }: { exerciseId: string; tracked: boolean }) => {
@@ -60,6 +66,7 @@ export function ProgressClient({
 
   const rowProps = (exerciseId: string): RowProps => ({
     exerciseId,
+    exercise: getExercise(exerciseId, custom),
     entry: historyById.get(exerciseId),
     tracked: isTracked(exerciseId),
     onToggle: () => toggle(exerciseId, !isTracked(exerciseId)),
@@ -113,14 +120,21 @@ export function ProgressClient({
       </section>
 
       <Modal open={pickerOpen} onClose={() => setPickerOpen(false)} title="Track an exercise">
-        <ExerciseBrowser scrollable isAdded={isTracked} onAdd={(exercise) => toggle(exercise.id, true)} />
+        <ExerciseBrowser
+          scrollable
+          custom={custom}
+          isAdded={isTracked}
+          onAdd={(exercise) => {
+            remember(exercise)
+            toggle(exercise.id, true)
+          }}
+        />
       </Modal>
     </div>
   )
 }
 
-function exerciseInfo(exerciseId: string, entry: ExerciseHistory | undefined) {
-  const exercise = getExercise(exerciseId)
+function exerciseInfo({ exercise, entry }: Pick<RowProps, 'exercise' | 'entry'>) {
   return {
     name: exercise?.name ?? entry?.name ?? 'Exercise',
     emoji: exercise ? MUSCLE_GROUP_EMOJIS[exercise.muscle_group] : '🏋️',
@@ -131,8 +145,8 @@ function exerciseInfo(exerciseId: string, entry: ExerciseHistory | undefined) {
 }
 
 /** Tracked lifts get a card each, with the best weight as the headline. */
-function TrackedCard({ exerciseId, entry, tracked, onToggle, unit, isNew }: RowProps & { isNew: boolean }) {
-  const { name, emoji, lastDone } = exerciseInfo(exerciseId, entry)
+function TrackedCard({ exerciseId, exercise, entry, tracked, onToggle, unit, isNew }: RowProps & { isNew: boolean }) {
+  const { name, emoji, lastDone } = exerciseInfo({ exercise, entry })
 
   return (
     <li className={`relative ${isNew ? 'animate-float-in' : ''}`}>
@@ -157,8 +171,8 @@ function TrackedCard({ exerciseId, entry, tracked, onToggle, unit, isNew }: RowP
   )
 }
 
-function ExerciseRow({ exerciseId, entry, tracked, onToggle, unit }: RowProps) {
-  const { name, emoji, lastDone } = exerciseInfo(exerciseId, entry)
+function ExerciseRow({ exerciseId, exercise, entry, tracked, onToggle, unit }: RowProps) {
+  const { name, emoji, lastDone } = exerciseInfo({ exercise, entry })
 
   return (
     <li className="flex items-center pr-2">

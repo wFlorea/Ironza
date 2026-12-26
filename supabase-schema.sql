@@ -12,8 +12,26 @@ CREATE TABLE weekly_plans (
   UNIQUE (user_id, day_of_week)
 );
 
--- Exercises the user wants for each split (ordered exercise ids from src/lib/exercises-data.ts)
--- and the sets planned for each ({"ex-001": 3, ...}; missing ids use the default of 3).
+-- Exercises people add themselves, next to the app's own list in src/lib/exercises-data.ts. Routines, sets, notes and
+-- pinned exercises refer to both kinds by id.
+CREATE TABLE custom_exercises (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
+  name TEXT NOT NULL CHECK (char_length(name) BETWEEN 1 AND 50),
+  muscle_group TEXT NOT NULL CHECK (muscle_group IN ('chest', 'back', 'shoulders', 'biceps', 'triceps', 'forearms',
+                                                     'core', 'glutes', 'quads', 'hamstrings', 'calves', 'cardio')),
+  -- How it's done; empty when they left it out.
+  description TEXT NOT NULL DEFAULT '' CHECK (char_length(description) <= 300),
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+  -- Set once they delete it. The row stays, because their past workouts still need its name and muscle group.
+  deleted_at TIMESTAMP WITH TIME ZONE
+);
+
+CREATE INDEX custom_exercises_user_id_idx ON custom_exercises (user_id);
+CREATE UNIQUE INDEX custom_exercises_name_idx ON custom_exercises (user_id, lower(name)) WHERE deleted_at IS NULL;
+
+-- Exercises the user wants for each split (ordered exercise ids) and the sets planned for each
+-- ({"ex-001": 3, ...}; missing ids use the default of 3).
 -- A split without a row uses the app's default routine.
 CREATE TABLE routine_templates (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
@@ -57,7 +75,7 @@ CREATE INDEX workout_sets_exercise_id_idx ON workout_sets (exercise_id);
 -- Journal: notes written in the tracker, one per exercise per workout, plus one for the workout as a whole.
 CREATE TABLE workout_notes (
   workout_log_id UUID REFERENCES workout_logs ON DELETE CASCADE NOT NULL,
-  -- An exercise id from src/lib/exercises-data.ts, or '' for the note about the whole workout.
+  -- An exercise id, or '' for the note about the whole workout.
   exercise_id TEXT NOT NULL CHECK (char_length(exercise_id) <= 40),
   note TEXT NOT NULL CHECK (char_length(note) BETWEEN 1 AND 500),
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
@@ -197,6 +215,7 @@ CREATE TABLE product_submissions (
 );
 
 ALTER TABLE weekly_plans ENABLE ROW LEVEL SECURITY;
+ALTER TABLE custom_exercises ENABLE ROW LEVEL SECURITY;
 ALTER TABLE routine_templates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workout_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE workout_sets ENABLE ROW LEVEL SECURITY;
@@ -211,6 +230,10 @@ ALTER TABLE shared_products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product_submissions ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Users can manage their own weekly plans" ON weekly_plans
+  FOR ALL TO authenticated
+  USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
+
+CREATE POLICY "Users can manage their own exercises" ON custom_exercises
   FOR ALL TO authenticated
   USING ((SELECT auth.uid()) = user_id) WITH CHECK ((SELECT auth.uid()) = user_id);
 
@@ -267,6 +290,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE
 
 REVOKE ALL ON workout_notes FROM anon;
 GRANT SELECT, INSERT, UPDATE, DELETE ON workout_notes TO authenticated;
+
+REVOKE ALL ON custom_exercises FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON custom_exercises TO authenticated;
 
 CREATE POLICY "Signed-in users can read shared products" ON shared_products
   FOR SELECT TO authenticated
@@ -473,6 +499,7 @@ BEGIN
       -- table, longest row in bytes, rows from the start, more for each day since signing up
       ('user_settings', 2000, NULL, NULL),
       ('weekly_plans', 300, NULL, NULL),
+      ('custom_exercises', 2000, 500, 0),
       ('routine_templates', 4000, NULL, NULL),
       ('workout_logs', 300, 60, 2),
       ('workout_sets', 500, 1000, 60),

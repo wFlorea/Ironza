@@ -7,6 +7,14 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.14 (2026-12-26)
+
+- **Your own exercises:** if one is missing, add it yourself, in the exercise library or right where you pick exercises in
+  Plan, Workout and Progress. Give it a name, the muscle it trains most and, if you like, how it's done. It then works like
+  the others in your routines, workouts, personal bests and progress charts. Only you can see it.
+- **Changing them:** edit or delete your own exercises in the exercise library. Deleting one takes it out of your routines, but
+  the workouts you've done keep it. If you add it again later, its history comes back.
+
 ## v1.12 (2026-12-26)
 
 - **Splits:** a new menu under Plan with five ready-made weeks: PPLUL, Full Body, Upper/Lower, PPLPPL and the Bro Split.

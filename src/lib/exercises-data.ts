@@ -1,4 +1,4 @@
-import type { Exercise, MuscleGroup } from './types'
+import type { CustomExercise, Exercise, MuscleGroup } from './types'
 
 /** Upper body to lower body, then cardio: the order filters and full lists use. */
 export const MUSCLE_GROUPS: MuscleGroup[] = [
@@ -859,8 +859,13 @@ export const EXERCISES: Exercise[] = [
 
 const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.id, e]))
 
-export function getExercise(id: string): Exercise | undefined {
-  return EXERCISE_BY_ID.get(id)
+/** The exercise with this id: one from the list above, or one of the user's own (`custom`), also when they deleted it. */
+export function getExercise(id: string, custom: CustomExercise[]): Exercise | undefined {
+  return EXERCISE_BY_ID.get(id) ?? custom.find((e) => e.id === id)
+}
+
+export function isMuscleGroup(value: unknown): value is MuscleGroup {
+  return MUSCLE_GROUPS.includes(value as MuscleGroup)
 }
 
 /** The words of a text in lowercase, without hyphens, brackets or apostrophes: "T-Bar Row" is t, bar, row. */
@@ -881,10 +886,11 @@ function distanceOf(typed: string, exercise: Exercise): number {
 }
 
 /**
- * Exercises that match the filter and every word of the query, the closest to their name first (see `distanceOf`), then
- * grouped by muscle group in `groupOrder` (groups missing from it go last, in their usual order).
+ * The `exercises` that match the filter and every word of the query, the closest to their name first (see `distanceOf`),
+ * then grouped by muscle group in `groupOrder` (groups missing from it go last, in their usual order).
  */
 export function searchExercises(
+  exercises: Exercise[],
   query: string,
   filter: (e: Exercise) => boolean = () => true,
   groupOrder: MuscleGroup[] = MUSCLE_GROUPS
@@ -894,7 +900,8 @@ export function searchExercises(
     const index = groupOrder.indexOf(e.muscle_group)
     return index === -1 ? groupOrder.length + MUSCLE_GROUPS.indexOf(e.muscle_group) : index
   }
-  return EXERCISES.filter(filter)
+  return exercises
+    .filter(filter)
     .map((exercise) => ({ exercise, distance: Math.max(0, ...typed.map((word) => distanceOf(word, exercise))) }))
     .filter(({ distance }) => distance < Infinity)
     .sort((a, b) => a.distance - b.distance || rank(a.exercise) - rank(b.exercise))

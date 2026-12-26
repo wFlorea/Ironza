@@ -7,9 +7,10 @@ import { Page, PageHeader } from '@/components/ui/Page'
 import { PlateMark } from '@/components/ui/PlateMark'
 import { buttonStyles } from '@/components/ui/styles'
 import { formatDate } from '@/lib/date'
-import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
+import { MUSCLE_GROUP_LABELS } from '@/lib/exercises-data'
 import { formatWeight } from '@/lib/format'
 import { ONE_REP_MAX_REPS } from '@/lib/sets'
+import { findExercise } from '@/lib/data/exercises'
 import { getWorkoutBests } from '@/lib/data/progress'
 import { getUserSettings } from '@/lib/data/settings'
 
@@ -18,7 +19,7 @@ const longDate = (date: string) => formatDate(date, { day: 'numeric', month: 'lo
 
 export default async function ExerciseProgressPage({ params }: { params: Promise<{ exerciseId: string }> }) {
   const { exerciseId } = await params
-  const exercise = getExercise(exerciseId)
+  const exercise = await findExercise(exerciseId)
   if (!exercise) notFound()
 
   const [bests, { weightUnit: unit }] = await Promise.all([getWorkoutBests(exerciseId), getUserSettings()])

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISES, searchExercises } from './exercises-data'
+import type { Exercise } from './types'
 
-const names = (query: string) => searchExercises(query).map((e) => e.name)
+const names = (query: string) => searchExercises(EXERCISES, query).map((e) => e.name)
 
 describe('searchExercises', () => {
   it('lists everything without a query, by muscle group', () => {
-    const all = searchExercises('')
+    const all = searchExercises(EXERCISES, '')
     expect(all).toHaveLength(EXERCISES.length)
     expect(all[0].muscle_group).toBe('chest')
     expect(all.at(-1)?.muscle_group).toBe('cardio')
@@ -40,10 +41,16 @@ describe('searchExercises', () => {
 
   it('puts the groups in `groupOrder` first, and the others in their usual order', () => {
     const groups = (query: string) => [
-      ...new Set(searchExercises(query, () => true, ['chest', 'shoulders', 'triceps']).map((e) => e.muscle_group)),
+      ...new Set(searchExercises(EXERCISES, query, () => true, ['chest', 'shoulders', 'triceps']).map((e) => e.muscle_group)),
     ]
     expect(groups('press').slice(0, 3)).toEqual(['chest', 'shoulders', 'triceps'])
     expect(groups('curl')[0]).toBe('biceps')
+  })
+
+  it('searches the exercises it is given, which can include the user’s own', () => {
+    const swing: Exercise = { id: 'own', name: 'Kettlebell Swing', muscle_group: 'glutes', description: '' }
+    expect(searchExercises([swing, ...EXERCISES], 'kettlebell swing')).toEqual([swing])
+    expect(names('kettlebell swing')).toEqual([])
   })
 
   it('finds nothing when a word is nowhere', () => {

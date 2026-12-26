@@ -1,7 +1,7 @@
 import { getExercise } from './exercises-data'
 import { DEFAULT_SETS_PER_EXERCISE } from './sets'
 import { REST_DAY } from './splits'
-import type { PlannedExercise, RoutineItem, RoutineTemplates, SplitType, WorkoutSet, WorkoutSplit } from './types'
+import type { CustomExercise, PlannedExercise, RoutineItem, RoutineTemplates, SplitType, WorkoutSet, WorkoutSplit } from './types'
 
 /** Exercises used for a split until the user customises it in Plan. */
 export const DEFAULT_ROUTINES: Record<WorkoutSplit, string[]> = {
@@ -23,15 +23,16 @@ export function getRoutine(split: SplitType, templates: RoutineTemplates): Routi
   return templates[split] ?? DEFAULT_ROUTINES[split].map((exerciseId) => ({ exerciseId, sets: DEFAULT_SETS_PER_EXERCISE }))
 }
 
-export function resolveItems(items: RoutineItem[]): PlannedExercise[] {
+/** The exercises of `items`, looked up in the app's list and the user's own (`custom`). */
+export function resolveItems(items: RoutineItem[], custom: CustomExercise[]): PlannedExercise[] {
   return items.flatMap(({ exerciseId, sets }) => {
-    const exercise = getExercise(exerciseId)
+    const exercise = getExercise(exerciseId, custom)
     return exercise ? [{ ...exercise, sets }] : []
   })
 }
 
-export function resolveRoutine(split: SplitType, templates: RoutineTemplates): PlannedExercise[] {
-  return resolveItems(getRoutine(split, templates))
+export function resolveRoutine(split: SplitType, templates: RoutineTemplates, custom: CustomExercise[]): PlannedExercise[] {
+  return resolveItems(getRoutine(split, templates), custom)
 }
 
 /**

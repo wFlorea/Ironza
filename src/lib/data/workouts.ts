@@ -7,6 +7,7 @@ import { DEFAULT_REPS } from '@/lib/sets'
 import { REST_DAY, isSplitType } from '@/lib/splits'
 import type { DaySummary, IsoDate, PlannedExercise, RoutineItem, SetValues, WorkoutDay, WorkoutSet } from '@/lib/types'
 import { allRows } from './all-rows'
+import { getCustomExercises } from './exercises'
 import { getSession } from './session'
 
 export const SET_COLUMNS = 'id, exercise_id, exercise_name, set_number, actual_reps, actual_weight, is_completed'
@@ -159,7 +160,7 @@ export async function followRoutine(day: WorkoutDay, before: RoutineItem[], afte
   if (add.length > 0) {
     const { error } = await supabase
       .from('workout_sets')
-      .insert(await seedSets(day.id, resolveItems(add), day.date, day.sets))
+      .insert(await seedSets(day.id, resolveItems(add, await getCustomExercises()), day.date, day.sets))
     if (error) return console.error('[followRoutine]', error.message)
   }
   if (removeSetIds.length > 0) {
