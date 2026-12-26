@@ -11,6 +11,7 @@ vi.mock('./actions', () => ({
   saveNote: vi.fn(),
   finishWorkout: vi.fn(),
 }))
+vi.mock('@/app/exercises/actions', () => ({ createExercise: vi.fn() }))
 vi.mock('next/navigation', () => ({
   unstable_isUnrecognizedActionError: (error: unknown) => error instanceof Error && error.name === 'Unrecognized',
 }))

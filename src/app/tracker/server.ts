@@ -3,9 +3,10 @@
 // reloading instead would lose the rest timer in the middle of a workout.
 
 import { unstable_isUnrecognizedActionError as isUnrecognizedActionError } from 'next/navigation'
+import { createExercise as createExerciseAction } from '@/app/exercises/actions'
 import * as actions from './actions'
 
-type ActionName = keyof typeof actions
+type ActionName = keyof typeof actions | 'createExercise'
 
 let outdated = false
 
@@ -40,3 +41,4 @@ export const removeSet = lasting('removeSet', actions.removeSet)
 export const syncWithPlan = lasting('syncWithPlan', actions.syncWithPlan)
 export const saveNote = lasting('saveNote', actions.saveNote)
 export const finishWorkout = lasting('finishWorkout', actions.finishWorkout)
+export const createExercise = lasting('createExercise', createExerciseAction)

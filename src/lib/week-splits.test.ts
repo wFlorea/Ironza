@@ -65,7 +65,7 @@ describe('musclesInWeek', () => {
 // Here because a split is only ready to use when all of its workouts are.
 describe('workout types', () => {
   it.each(WORKOUT_SPLIT_OPTIONS)('$name starts with exercises for its own muscles', ({ id, targetMuscleGroups }) => {
-    const exercises = resolveRoutine(id, {})
+    const exercises = resolveRoutine(id, {}, [])
     expect(exercises).toHaveLength(DEFAULT_ROUTINES[id].length)
     expect(exercises.filter((exercise) => !targetMuscleGroups.includes(exercise.muscle_group))).toEqual([])
   })

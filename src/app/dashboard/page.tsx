@@ -16,6 +16,7 @@ import { resolveRoutine } from '@/lib/routines'
 import { REST_DAY, getSplitOption } from '@/lib/splits'
 import { MAX_RESTORES_PER_MONTH, computeStreakStats } from '@/lib/streak'
 import { isEmptyWeek } from '@/lib/week-splits'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getFoodEntries } from '@/lib/data/food'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getDisplayName, getToday, requireUser } from '@/lib/data/session'
@@ -34,11 +35,12 @@ interface ChartDay {
 }
 
 export default async function DashboardPage() {
-  const [user, today, weeklyPlan, templates, history, current, foodToday, settings, weightLog] = await Promise.all([
+  const [user, today, weeklyPlan, templates, customExercises, history, current, foodToday, settings, weightLog] = await Promise.all([
     requireUser(),
     getToday(),
     getWeeklyPlan(),
     getRoutineTemplates(),
+    getCustomExercises(),
     getWorkoutHistory(),
     getToday().then(getCurrentWorkout),
     getToday().then(getFoodEntries),
@@ -52,7 +54,8 @@ export default async function DashboardPage() {
   const workoutDate = current?.date ?? today
   const workout = history.find((day) => day.date === workoutDate)
   const split = workout?.split ?? weeklyPlan[dayOfWeek(workoutDate)]
-  const exercises = resolveRoutine(split, templates)
+  const exercises = resolveRoutine(split, templates, customExercises)
+  const exerciseCount = EXERCISES.length + customExercises.filter((e) => !e.deleted).length
   const { streak, skippedDays, restoresLeftThisMonth, missedYesterday } = computeStreakStats(
     history,
     weeklyPlan,
@@ -191,7 +194,7 @@ export default async function DashboardPage() {
       <nav className="grid grid-cols-3 gap-3" aria-label="Shortcuts">
         <QuickLink href="/schedule" icon={<Calendar size={18} />} title="Schedule" subtitle="Your training days" />
         <QuickLink href="/plan" icon={<ClipboardList size={18} />} title="Plan" subtitle="Splits and routines" />
-        <QuickLink href="/exercises" icon={<BookOpen size={18} />} title="Library" subtitle={plural(EXERCISES.length, 'exercise')} />
+        <QuickLink href="/exercises" icon={<BookOpen size={18} />} title="Library" subtitle={plural(exerciseCount, 'exercise')} />
       </nav>
     </Page>
   )

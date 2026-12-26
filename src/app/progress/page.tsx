@@ -4,6 +4,7 @@ import { Page, PageHeader } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { addDays } from '@/lib/date'
 import { getExercise } from '@/lib/exercises-data'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getExerciseHistory, getSetsPerMuscleGroup } from '@/lib/data/progress'
 import { getToday } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
@@ -11,8 +12,9 @@ import { MuscleVolume, VOLUME_DAYS } from './MuscleVolume'
 import { ProgressClient } from './ProgressClient'
 
 export default async function ProgressPage() {
-  const [history, settings, muscleSets] = await Promise.all([
+  const [history, customExercises, settings, muscleSets] = await Promise.all([
     getExerciseHistory(),
+    getCustomExercises(),
     getUserSettings(),
     getToday().then((today) => getSetsPerMuscleGroup(addDays(today, 1 - VOLUME_DAYS))),
   ])
@@ -29,7 +31,10 @@ export default async function ProgressPage() {
         }
       />
       {history.length > 0 && <MuscleVolume groups={muscleSets} />}
-      <ProgressClient history={history} trackedIds={settings.trackedExerciseIds.filter((id) => getExercise(id))}
+      <ProgressClient
+        history={history}
+        trackedIds={settings.trackedExerciseIds.filter((id) => getExercise(id, customExercises))}
+        customExercises={customExercises}
         unit={settings.weightUnit}
       />
     </Page>

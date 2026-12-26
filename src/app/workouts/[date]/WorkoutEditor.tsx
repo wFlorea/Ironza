@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal'
 import { SplitPicture, headerPicture } from '@/components/ui/MusclePicture'
 import { PageHeader } from '@/components/ui/Page'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
+import { useCustomExercises } from '@/components/use-custom-exercises'
 import { attempt } from '@/lib/attempt'
 import { getExercise } from '@/lib/exercises-data'
 import { plural } from '@/lib/format'
@@ -18,7 +19,7 @@ import { workoutEdits } from '@/lib/past-workouts'
 import { getRoutine } from '@/lib/routines'
 import { DEFAULT_SETS_PER_EXERCISE, readSetValue, renumber, setsToFill } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
-import type { ActionResult, IsoDate, RoutineTemplates, SetValues, WeightUnit, WorkoutDraft, WorkoutSet } from '@/lib/types'
+import type { ActionResult, CustomExercise, IsoDate, RoutineTemplates, SetValues, WeightUnit, WorkoutDraft, WorkoutSet } from '@/lib/types'
 import { deleteWorkout, draftSets, saveWorkout } from './actions'
 
 /** Changes a workout from a day that's over. Nothing is kept until it's saved. */
@@ -28,6 +29,7 @@ export function WorkoutEditor({
   saved,
   initial,
   templates,
+  customExercises,
   unit,
   onClose,
 }: {
@@ -38,6 +40,8 @@ export function WorkoutEditor({
   /** What to start from. */
   initial: WorkoutDraft
   templates: RoutineTemplates
+  /** The exercises the user added themselves. */
+  customExercises: CustomExercise[]
   unit: WeightUnit
   /** `done` says what was saved, if anything. */
   onClose: (done?: string) => void
@@ -55,6 +59,7 @@ export function WorkoutEditor({
   const [adding, setAdding] = useState<string | null>(null)
   const [isAdding, startAdding] = useTransition()
   const [isSaving, startSaving] = useTransition()
+  const { custom, remember } = useCustomExercises(customExercises)
   // The sets that take over the value being typed (see TrackerClient).
   const fillIds = useRef<string[]>([])
 
@@ -175,7 +180,7 @@ export function WorkoutEditor({
           <ExerciseCard
             key={exerciseId}
             index={index}
-            exerciseId={exerciseId}
+            exercise={getExercise(exerciseId, custom)}
             sets={sets.filter((s) => s.exercise_id === exerciseId)}
             plannedSets={plannedSets(exerciseId)}
             isAdding={isAdding && adding === exerciseId}
@@ -187,7 +192,7 @@ export function WorkoutEditor({
             onRemove={() => removeExercise(exerciseId)}
             unit={unit}
           >
-            {noteField(exerciseId, getExercise(exerciseId)?.name ?? 'this exercise')}
+            {noteField(exerciseId, getExercise(exerciseId, custom)?.name ?? 'this exercise')}
           </ExerciseCard>
         ))}
 
@@ -249,9 +254,13 @@ export function WorkoutEditor({
       >
         <ExerciseBrowser
           scrollable
+          custom={custom}
           recommended={option.targetMuscleGroups}
           isAdded={(id) => shownIds.includes(id)}
-          onAdd={(exercise) => addExercise(exercise.id)}
+          onAdd={(exercise) => {
+            remember(exercise)
+            addExercise(exercise.id)
+          }}
         />
       </Modal>
 

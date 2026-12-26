@@ -17,7 +17,7 @@ import { formatWeight, plural } from '@/lib/format'
 import { WHOLE_WORKOUT } from '@/lib/notes'
 import { getRoutine } from '@/lib/routines'
 import { getSplitOption, isWorkoutSplit } from '@/lib/splits'
-import type { IsoDate, PastWorkout, RoutineTemplates, SplitType, WeightUnit, WorkoutDraft, WorkoutSet, WorkoutSplit } from '@/lib/types'
+import type { CustomExercise, IsoDate, PastWorkout, RoutineTemplates, SplitType, WeightUnit, WorkoutDraft, WorkoutSet, WorkoutSplit } from '@/lib/types'
 import { fromKg } from '@/lib/units'
 import { draftSets } from './actions'
 import { WorkoutEditor } from './WorkoutEditor'
@@ -27,6 +27,7 @@ export function WorkoutDayClient({
   workout,
   plannedSplit,
   templates,
+  customExercises,
   unit,
   backTo,
 }: {
@@ -35,6 +36,8 @@ export function WorkoutDayClient({
   workout: PastWorkout | null
   plannedSplit: SplitType
   templates: RoutineTemplates
+  /** The exercises the user added themselves. */
+  customExercises: CustomExercise[]
   unit: WeightUnit
   backTo: { href: string; label: string }
 }) {
@@ -65,6 +68,7 @@ export function WorkoutDayClient({
         saved={saved}
         initial={draft}
         templates={templates}
+        customExercises={customExercises}
         unit={unit}
         onClose={(done) => show(null, done)}
       />
@@ -98,7 +102,7 @@ export function WorkoutDayClient({
             <button type="button" onClick={() => show(saved)} disabled={unsent > 0} className={`${buttonStyles.secondary} w-full text-sm`}>
               <Pencil size={16} className="text-primary" /> Edit workout
             </button>
-            <WorkoutLog workout={saved} unit={unit} />
+            <WorkoutLog workout={saved} customExercises={customExercises} unit={unit} />
           </>
         ) : (
           <AddWorkout
@@ -148,14 +152,14 @@ function WorkoutTotals({ sets, unit }: { sets: WorkoutSet[]; unit: WeightUnit })
 }
 
 /** The workout as it was logged, exercise by exercise. */
-function WorkoutLog({ workout, unit }: { workout: WorkoutDraft; unit: WeightUnit }) {
+function WorkoutLog({ workout, customExercises, unit }: { workout: WorkoutDraft; customExercises: CustomExercise[]; unit: WeightUnit }) {
   const { [WHOLE_WORKOUT]: workoutNote, ...notes } = workout.notes
   const exerciseIds = [...new Set([...workout.sets.map((s) => s.exercise_id), ...Object.keys(notes)])]
   return (
     <>
       {exerciseIds.map((exerciseId) => {
         const sets = workout.sets.filter((s) => s.exercise_id === exerciseId)
-        const name = getExercise(exerciseId)?.name ?? sets[0]?.exercise_name ?? 'Exercise'
+        const name = getExercise(exerciseId, customExercises)?.name ?? sets[0]?.exercise_name ?? 'Exercise'
         return (
           <section key={exerciseId} aria-label={name} className={`${cardStyles} space-y-3 p-4`}>
             <h2 className="font-bold text-white">{name}</h2>

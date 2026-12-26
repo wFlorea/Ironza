@@ -17,7 +17,7 @@ function per100gOf({ calories, protein, carbs, fat }: ProductRow): Nutrition {
   return { calories, protein, carbs, fat }
 }
 
-/** Whether this is the account that reviews products (the `ADMIN_EMAIL` env var). */
+/** Whether this is the account that checks the products and exercises people send in (the `ADMIN_EMAIL` env var). */
 export function isAdmin(user: AuthUser): boolean {
   const admin = process.env.ADMIN_EMAIL?.trim().toLowerCase()
   return Boolean(admin) && user.email?.toLowerCase() === admin

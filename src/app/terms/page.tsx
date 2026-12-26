@@ -57,14 +57,18 @@ export default function TermsPage() {
         </p>
       </LegalSection>
 
-      <LegalSection title="Products you send in">
+      <LegalSection title="Products and exercises you send in">
         <LegalList>
           <li>Send only real products, accurate values, and photos you took yourself, with no people in them.</li>
+          <li>Suggest only real exercises, described in your own words.</li>
           <li>
             You allow us, free of charge and for as long as the app runs, to add the product&apos;s name, barcode and
-            nutrition values to the list every user can search.
+            nutrition values, or the exercise&apos;s name, muscle group and description, to the lists every user can
+            search. We can correct them first.
           </li>
-          <li>Your photos are only used to check the product. A product can be refused without giving a reason.</li>
+          <li>
+            Your photos are only used to check the product. A product or an exercise can be refused without giving a reason.
+          </li>
         </LegalList>
       </LegalSection>
 

@@ -1,23 +1,32 @@
 'use client'
 
 import { useState } from 'react'
-import { Check, Plus, Search, Sparkles, X } from 'lucide-react'
-import { EXERCISES, MUSCLE_GROUPS, MUSCLE_GROUP_LABELS, searchExercises } from '@/lib/exercises-data'
-import type { Exercise, MuscleGroup } from '@/lib/types'
-import { inputStyles, pillStyles } from './ui/styles'
+import { Check, Pencil, PenLine, Plus, Search, Sparkles, X } from 'lucide-react'
+import type { createExercise } from '@/app/exercises/actions'
+import { isOwn, isSameName } from '@/lib/custom-exercises'
+import { EXERCISES, MUSCLE_GROUPS, MUSCLE_GROUP_LABELS, isMuscleGroup, searchExercises } from '@/lib/exercises-data'
+import type { CustomExercise, Exercise, MuscleGroup } from '@/lib/types'
+import { ExerciseForm } from './ExerciseForm'
+import { Modal } from './ui/Modal'
+import { buttonStyles, inputStyles, pillStyles } from './ui/styles'
 
-type Filter = 'recommended' | 'all' | MuscleGroup
+type Filter = 'recommended' | 'all' | 'own' | MuscleGroup
 
 /**
- * Searchable, filterable exercise list. Used by the library page (read-only)
- * and by the Plan and Workout pickers (with `onAdd`).
+ * Searchable, filterable exercise list, where people can also add their own. Used by the library page, which is where
+ * those are edited, and by the pickers in Plan, Workout, Progress and past workouts (with `onAdd`, which a new exercise
+ * goes to as well).
  */
 export function ExerciseBrowser({
+  custom,
   recommended,
   isAdded,
   onAdd,
+  create,
   scrollable = false,
 }: {
+  /** The exercises from outside the app's own list: the user's, and the accepted ones everyone has. */
+  custom: CustomExercise[]
   /**
    * Muscle groups of the current split, most relevant first; adds a "Recommended" filter,
    * selected by default, that lists their exercises in this order. A search in it goes through
@@ -26,20 +35,75 @@ export function ExerciseBrowser({
   recommended?: MuscleGroup[]
   isAdded?: (exerciseId: string) => boolean
   onAdd?: (exercise: Exercise) => void
+  /** Saves a new exercise instead of the usual action. */
+  create?: typeof createExercise
   /** Scroll the list inside its container (for modals). */
   scrollable?: boolean
 }) {
+  const own = custom.filter(isOwn)
+  const findOwnById = (id: string) => own.find((e) => e.id === id)
+  // The user's own come first in their muscle group.
+  const exercises: Exercise[] = [...own, ...EXERCISES, ...custom.filter((e) => e.shared)]
+
   const hasRecommended = recommended !== undefined && recommended.length > 0
+  const firstFilter: Filter = hasRecommended ? 'recommended' : 'all'
   const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<Filter>(hasRecommended ? 'recommended' : 'all')
+  const [chosenFilter, setFilter] = useState<Filter>(firstFilter)
+  // "Yours" is gone after deleting the last one.
+  const filter = chosenFilter === 'own' && own.length === 0 ? firstFilter : chosenFilter
   // The exercise added last, so its tick pops in.
   const [justAdded, setJustAdded] = useState<string | null>(null)
 
-  const searching = query.trim() !== ''
-  const matchesFilter = (e: Exercise) =>
-    filter === 'all' ||
-    (filter === 'recommended' ? searching || recommended!.includes(e.muscle_group) : e.muscle_group === filter)
-  const results = searchExercises(query, matchesFilter, filter === 'recommended' ? recommended : MUSCLE_GROUPS)
+  const [formOpen, setFormOpen] = useState(false)
+  /** What the form is about; stays while the form closes. Without an exercise, it adds a new one. */
+  const [form, setForm] = useState<{ key: number; exercise?: CustomExercise }>({ key: 0 })
+
+  const text = query.trim()
+  function matchesFilter(e: Exercise) {
+    if (filter === 'all') return true
+    if (filter === 'own') return findOwnById(e.id) !== undefined
+    if (filter === 'recommended') return text !== '' || recommended!.includes(e.muscle_group)
+    return e.muscle_group === filter
+  }
+  const results = searchExercises(exercises, query, matchesFilter, filter === 'recommended' ? recommended : MUSCLE_GROUPS)
+  const isListed = exercises.some((e) => isSameName(e.name, text))
+
+  function openForm(exercise?: CustomExercise) {
+    setForm(({ key }) => ({ key: key + 1, exercise }))
+    setFormOpen(true)
+  }
+
+  /** Back to the list, which shows a new exercise the way a search for it does. */
+  function closeForm(added: CustomExercise | null) {
+    setFormOpen(false)
+    if (!added) return
+    setQuery(added.name)
+    setFilter(firstFilter)
+    setJustAdded(added.id)
+    onAdd?.(added)
+  }
+
+  const formView = (
+    <ExerciseForm
+      key={form.key}
+      exercise={form.exercise}
+      // "tire flip" becomes "Tire Flip", like the names in the list.
+      initialName={text.replace(/(^|\s)\S/g, (start) => start.toUpperCase())}
+      initialGroup={isMuscleGroup(filter) ? filter : null}
+      create={create}
+      onBack={scrollable ? () => setFormOpen(false) : undefined}
+      onSaved={closeForm}
+    />
+  )
+  // In a sheet, the form takes the place of the list.
+  if (scrollable && formOpen) return formView
+
+  const addYourOwn = !isListed && (
+    <button type="button" onClick={() => openForm()} className={`${buttonStyles.secondary} w-full text-sm`}>
+      <PenLine size={16} className="shrink-0" />
+      <span className="truncate">{text ? `Add “${text}” yourself` : 'Add your own exercise'}</span>
+    </button>
+  )
 
   return (
     <div className={scrollable ? 'flex min-h-0 flex-1 flex-col' : ''}>
@@ -74,8 +138,13 @@ export function ExerciseBrowser({
           </button>
         )}
         <button type="button" onClick={() => setFilter('all')} className={pillStyles(filter === 'all')} aria-pressed={filter === 'all'}>
-          All ({EXERCISES.length})
+          All ({exercises.length})
         </button>
+        {own.length > 0 && (
+          <button type="button" onClick={() => setFilter('own')} className={pillStyles(filter === 'own')} aria-pressed={filter === 'own'}>
+            Yours ({own.length})
+          </button>
+        )}
         {MUSCLE_GROUPS.map((group) => (
           <button key={group} type="button" onClick={() => setFilter(group)} className={pillStyles(filter === group)} aria-pressed={filter === group}>
             {MUSCLE_GROUP_LABELS[group]}
@@ -83,12 +152,15 @@ export function ExerciseBrowser({
         ))}
       </div>
 
+      {!onAdd && <div className="py-2">{addYourOwn}</div>}
+
       <ul className={`space-y-2 py-2 ${scrollable ? 'flex-1 overflow-y-auto pr-1' : ''}`}>
         {results.length === 0 ? (
           <li className="py-10 text-center text-xs text-muted">No exercises match your search.</li>
         ) : (
           results.map((exercise) => {
             const added = isAdded?.(exercise.id) ?? false
+            const mine = findOwnById(exercise.id)
             return (
               <li
                 key={exercise.id}
@@ -98,13 +170,29 @@ export function ExerciseBrowser({
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h3 className="text-sm font-bold text-white">{exercise.name}</h3>
+                    <h3 className="min-w-0 text-sm font-bold text-white">{exercise.name}</h3>
                     <span className="rounded bg-surface px-2 py-0.5 text-[10px] text-foreground/60">
                       {MUSCLE_GROUP_LABELS[exercise.muscle_group]}
                     </span>
+                    {mine && (
+                      <span className="rounded-full bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">
+                        Yours
+                      </span>
+                    )}
+                    {mine?.suggestion === 'waiting' && !onAdd && <span className="text-[10px] text-muted">Suggested</span>}
                   </div>
-                  <p className={`mt-1 text-xs text-muted ${onAdd ? 'line-clamp-1' : ''}`}>{exercise.description}</p>
+                  {exercise.description && (
+                    <p className={`mt-1 text-xs text-muted ${onAdd ? 'line-clamp-1' : 'whitespace-pre-wrap'}`}>
+                      {exercise.description}
+                    </p>
+                  )}
                 </div>
+
+                {mine && !onAdd && (
+                  <button type="button" onClick={() => openForm(mine)} aria-label={`Edit ${exercise.name}`} className={buttonStyles.icon}>
+                    <Pencil size={16} />
+                  </button>
+                )}
 
                 {onAdd && (
                   <button
@@ -132,7 +220,18 @@ export function ExerciseBrowser({
             )
           })
         )}
+        {onAdd && addYourOwn && <li>{addYourOwn}</li>}
       </ul>
+
+      {!scrollable && (
+        <Modal
+          open={formOpen}
+          onClose={() => setFormOpen(false)}
+          title={form.exercise ? 'Edit exercise' : 'Add your own exercise'}
+        >
+          {formView}
+        </Modal>
+      )}
     </div>
   )
 }
