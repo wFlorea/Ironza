@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cardStyles } from '@/components/ui/Card'
-import { SplitPicture } from '@/components/ui/MusclePicture'
+import { MuscleKey, SplitPicture } from '@/components/ui/MusclePicture'
 import { Page, PageHeader } from '@/components/ui/Page'
 import { Stars } from '@/components/ui/Stars'
 import { buttonStyles } from '@/components/ui/styles'
@@ -30,9 +30,10 @@ export default async function SplitsPage() {
           </Link>
         }
       />
-      <p className="mb-4 text-xs text-muted">
+      <p className="mb-2 text-xs text-muted">
         New to the gym? Start with Full Body. The stars are our own rating, for people who already train.
       </p>
+      <MuscleKey className="mb-4" />
 
       <ul className="space-y-3">
         {WEEK_SPLITS.map((split) => (

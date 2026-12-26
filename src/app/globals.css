@@ -17,6 +17,8 @@
   --color-primary-solid: #F2C14E;
   --color-primary-hover: #DFAE3A;
   --color-on-primary: #2b2b2e;
+  /* The darker gold in the muscle pictures: the muscles that help. What a workout trains most is in `primary`. */
+  --color-primary-deep: #AF8036;
 
   /* These four (and `primary`) are the shades for charcoal; on the purple page they are lighter, see `body` below. */
   --color-muted: #B9B2C1;

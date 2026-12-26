@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
       },
       {
         // The muscle pictures: a phone keeps them for a day, and after that shows them while it looks for newer ones.
+        // When they change, raise `PICTURES_VERSION` in `MusclePicture.tsx`, so everyone gets the new ones straight away.
         source: '/muscles/:picture',
         headers: [
           {

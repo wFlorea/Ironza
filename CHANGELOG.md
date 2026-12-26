@@ -7,6 +7,12 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.17.1 (2026-12-26)
+
+- **Two shades of gold:** the pictures now show what a workout trains most in bright gold, and what helps in a darker one.
+  Push Day has a bright chest with darker shoulders and triceps, so it no longer looks almost the same as Chest Day. The
+  key to the colours is under Plan and in the splits menu.
+
 ## v1.17 (2026-12-26)
 
 - **Your own exercises:** if one is missing, add it yourself, in the exercise library or right where you pick exercises: in
