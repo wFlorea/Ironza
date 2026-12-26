@@ -107,6 +107,12 @@ export interface UserSettings {
   healthConsent: boolean
 }
 
+/** A ready-made profile picture; its file in `public/profile-pictures/` is named after the id. */
+export interface ProfilePicture {
+  id: string
+  name: string
+}
+
 /** How weights are shown and typed; they're always kept in kg. */
 export type WeightUnit = 'kg' | 'lb'
 

@@ -71,6 +71,7 @@ as a PWA and works like a native app.
   the dashboard and Profile chart it against your goal weight.
 
 ### See your progress
+- **Profile picture:** pick one of 16 pictures made for Ironza, from a lion with a medal to a flexing kettlebell.
 - **Dashboard:** a greeting, your current streak, a chart of the sets you've done this week, today's workout,
   today's calories, and your BMI and goal.
 - **Streaks:** every day you train adds to your streak. Rest days don't break it, and each month you get
@@ -174,7 +175,7 @@ src/
 │   ├── exercises/       # Exercise library
 │   ├── progress/        # Per-exercise progress charts
 │   ├── food/            # Food log, food search and daily calorie and macro goals
-│   ├── profile/         # Stats, weigh-ins, gym-history calendar, sign out
+│   ├── profile/         # Profile picture, stats, weigh-ins, gym-history calendar, sign out
 │   ├── settings/        # Rest timer, units, reminder, password, data export, removing body data, account deletion
 │   ├── privacy/, terms/, licences/ # Privacy Policy, Terms of Service and open-source licences
 │   └── api/             # Data export and the crons (the weekly reminder, and deleting old unused data every day)

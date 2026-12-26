@@ -7,6 +7,14 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.18 (2026-12-26)
+
+- **Profile pictures:** the first letter of your name is gone from your profile. Pick one of 16 pictures instead, all made for
+  Ironza: a lion with a medal, a bulldog with a gold chain, a koala on a rest day, even a kettlebell that shows off its arms.
+  Tap the picture on your Profile page to change it, as often as you like.
+- **Everyone starts with one:** until you pick your own, your account gets one of them. It also shows next to your name on the
+  dashboard, and a tap there opens your profile.
+
 ## v1.17.2 (2026-12-26)
 
 - **Leg Day** has a picture from the front, with both legs next to each other. From the side, one leg hid the other.

@@ -206,6 +206,9 @@ password emails a link; the new-password page only takes a password within 30 mi
     - Privacy and Terms pages: food, body and photos count as health data, so sharing them needs its own clear
       consent; the lawyer should read this part too
   - Probably in two steps: profiles, friends and privacy first; the feed and photos after.
+- [x] **Profile pictures** (v1.18): 16 ready-made ones instead of the first letter of the name.
+  - [ ] Maybe later: upload your own photo. It needs photo storage and, once friends can see it, a way to report one. It fits
+        best with the friends feature above.
 - [x] **Journal** (v1.8): write down thoughts and reminders, e.g. what
       went wrong when you fail a PR.
   - A note on an exercise, written in the tracker, shows again the next time you do that exercise, until you write a

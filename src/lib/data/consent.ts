@@ -3,17 +3,13 @@ import { HEALTH_CONSENT_KEY, hasHealthConsent, type ConsentKey } from '@/lib/leg
 import type { AuthUser } from '@/utils/supabase/auth-user'
 import type { createClient } from '@/utils/supabase/server'
 import { dbFail, fail } from './action-result'
+import { updateAccount } from './session'
 
 type Supabase = Awaited<ReturnType<typeof createClient>>
 
 /** Saves when the user gave a consent, or clears it (`null`); answers with any error. */
-export async function setConsent(supabase: Supabase, key: ConsentKey, consentedAt: string | null) {
-  const { error } = await supabase.auth.updateUser({ data: { [key]: consentedAt } })
-  if (error) return error
-  // The signed-in user is read from the session token, so swap it for one that has the change in it.
-  const { error: refreshError } = await supabase.auth.refreshSession()
-  if (refreshError) console.error('setConsent:', refreshError.message)
-  return null
+export function setConsent(supabase: Supabase, key: ConsentKey, consentedAt: string | null) {
+  return updateAccount(supabase, { [key]: consentedAt })
 }
 
 /**

@@ -6,12 +6,14 @@ import { Meter } from '@/components/ui/Meter'
 import { SplitPicture } from '@/components/ui/MusclePicture'
 import { Page, SectionTitle } from '@/components/ui/Page'
 import { PlateMark } from '@/components/ui/PlateMark'
+import { ProfilePicture } from '@/components/ui/ProfilePicture'
 import { buttonStyles } from '@/components/ui/styles'
 import { WEIGHT_CHART_AFTER } from '@/lib/body'
 import { DAYS_OF_WEEK, addDays, dayOfWeek, formatDate, mondayOf } from '@/lib/date'
 import { EXERCISES } from '@/lib/exercises-data'
 import { formatGrams, formatKcal, plural } from '@/lib/format'
 import { MACROS, sumNutrition } from '@/lib/nutrition'
+import { getProfilePicture } from '@/lib/profile-pictures'
 import { resolveRoutine } from '@/lib/routines'
 import { REST_DAY, getSplitOption } from '@/lib/splits'
 import { MAX_RESTORES_PER_MONTH, computeStreakStats } from '@/lib/streak'
@@ -87,10 +89,15 @@ export default async function DashboardPage() {
       )}
 
       <header className="mb-6 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-sm text-muted">Welcome,</p>
-          <h1 className="truncate font-display text-[2rem] font-bold leading-tight">{getDisplayName(user)}</h1>
-          <p className="mt-0.5 text-xs text-muted">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+        <div className="flex min-w-0 items-center gap-3.5">
+          <Link href="/profile" aria-label="Your profile" className="press shrink-0 rounded-full">
+            <ProfilePicture picture={getProfilePicture(user)} eager className="h-16 w-16" />
+          </Link>
+          <div className="min-w-0">
+            <p className="text-sm text-muted">Welcome,</p>
+            <h1 className="truncate font-display text-[2rem] font-bold leading-tight">{getDisplayName(user)}</h1>
+            <p className="mt-0.5 text-xs text-muted">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          </div>
         </div>
         {streak > 0 && (
           <div className="mt-1 flex shrink-0 items-center gap-1.5 rounded-full border border-primary/40 bg-surface px-3 py-1.5 text-sm font-bold text-primary">
