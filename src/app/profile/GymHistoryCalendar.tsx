@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type ReactNode } from 'react'
+import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cardStyles } from '@/components/ui/Card'
 import { addDays, addMonths, dayOfWeek, daysInMonth, firstOfMonth, formatDate, monthOf } from '@/lib/date'
@@ -9,7 +10,7 @@ import type { IsoDate } from '@/lib/types'
 
 const WEEKDAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
-/** Read-only month view: days with at least one completed set are highlighted. */
+/** Month view: days with at least one completed set are highlighted, and each day opens its workout. */
 export function GymHistoryCalendar({ today, gymDates }: { today: IsoDate; gymDates: IsoDate[] }) {
   const [monthOffset, setMonthOffset] = useState(0)
   const attended = new Set(gymDates)
@@ -19,14 +20,15 @@ export function GymHistoryCalendar({ today, gymDates }: { today: IsoDate; gymDat
   const dates = Array.from({ length: daysInMonth(monthStart) }, (_, i) => addDays(monthStart, i))
   const monthCount = dates.filter((date) => attended.has(date)).length
   const isCurrentMonth = monthStart === firstOfMonth(today)
-  const firstLoggedMonth = gymDates.length > 0 ? monthOf([...gymDates].sort()[0]) : monthOf(today)
+  // Always back to last month at least, for a workout from before the first one here.
+  const firstMonth = [...gymDates, addMonths(today, -1)].map(monthOf).sort()[0]
 
   return (
     <div className={`${cardStyles} p-4`}>
       <div className="mb-4 flex items-center justify-between">
         <MonthButton
           label="Previous month"
-          disabled={monthOf(monthStart) <= firstLoggedMonth}
+          disabled={monthOf(monthStart) <= firstMonth}
           onClick={() => setMonthOffset((m) => m - 1)}
         >
           <ChevronLeft size={18} />
@@ -52,21 +54,30 @@ export function GymHistoryCalendar({ today, gymDates }: { today: IsoDate; gymDat
         ))}
 
         {dates.map((date) => {
+          const cell = 'flex aspect-square items-center justify-center rounded-full text-xs font-semibold'
+          if (date > today) {
+            return (
+              <span key={date} className={`${cell} text-white/40`}>
+                {Number(date.slice(8))}
+              </span>
+            )
+          }
           const wentToGym = attended.has(date)
           return (
-            <span
+            <Link
               key={date}
-              aria-label={`${formatDate(date, { day: 'numeric', month: 'long' })}${wentToGym ? ', trained' : ''}`}
-              className={`flex aspect-square items-center justify-center rounded-full text-xs font-semibold ${
+              href={date === today ? '/tracker' : `/workouts/${date}`}
+              // A month of pages is a lot to load ahead for the one that may be opened.
+              prefetch={false}
+              aria-label={`${formatDate(date, { day: 'numeric', month: 'long' })}, ${wentToGym ? 'trained' : 'no workout'}`}
+              className={`press ${cell} [--press-scale:0.85] ${
                 wentToGym
-                  ? 'bg-primary-solid text-on-primary shadow-[0_0_12px_-3px_var(--color-primary)]'
-                  : date > today
-                    ? 'text-white/40'
-                    : 'bg-white/5 text-foreground/60'
+                  ? 'bg-primary-solid text-on-primary shadow-[0_0_12px_-3px_var(--color-primary)] hover:bg-primary-hover'
+                  : 'bg-white/5 text-foreground/60 hover:bg-white/15 hover:text-white'
               } ${date === today ? 'ring-2 ring-white/70' : ''}`}
             >
               {Number(date.slice(8))}
-            </span>
+            </Link>
           )
         })}
       </div>

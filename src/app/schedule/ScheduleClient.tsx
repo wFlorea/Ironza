@@ -1,7 +1,8 @@
 'use client'
 
 import { useOptimistic, useState, useTransition, type ReactNode } from 'react'
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, Lock, RotateCcw } from 'lucide-react'
+import Link from 'next/link'
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Loader2, RotateCcw } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
 import { attempt } from '@/lib/attempt'
 import { DAYS_OF_WEEK, addDays, formatDate } from '@/lib/date'
@@ -134,7 +135,7 @@ export function ScheduleClient({
                   detail={formatDate(date, { day: 'numeric', month: 'short' })}
                   description={describe(split)}
                   isToday={date === today}
-                  isPast={isPast}
+                  workoutHref={isPast ? `/workouts/${date}` : undefined}
                   isCustom={isCustom}
                   isOpen={openKey === date}
                   isSaving={isPending && savingKey === date}
@@ -221,7 +222,7 @@ function DayRow({
   detail,
   description,
   isToday = false,
-  isPast = false,
+  workoutHref,
   isCustom = false,
   isOpen,
   isSaving,
@@ -233,7 +234,8 @@ function DayRow({
   detail?: string
   description: string
   isToday?: boolean
-  isPast?: boolean
+  /** For a day that's over: it can't be planned any more, and opens its workout instead. */
+  workoutHref?: string
   isCustom?: boolean
   isOpen: boolean
   isSaving: boolean
@@ -241,6 +243,36 @@ function DayRow({
   children: ReactNode
 }) {
   const isRest = split === REST_DAY
+  const isPast = workoutHref !== undefined
+  const rowStyles = 'flex w-full items-center justify-between gap-3 p-4 text-left'
+  const summary = (
+    <div className="flex min-w-0 items-center gap-3.5">
+      <div
+        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
+          isRest ? 'bg-surface-hover/60' : 'bg-primary/20'
+        } ${isPast ? 'opacity-50' : ''}`}
+        aria-hidden
+      >
+        {getSplitOption(split).emoji}
+      </div>
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={`text-base font-extrabold ${isPast ? 'text-foreground/70' : 'text-white'}`}>{title}</span>
+          {detail && <span className="text-xs font-semibold text-muted">{detail}</span>}
+          {isToday && (
+            <span className="rounded-full bg-primary-solid px-2 py-0.5 text-[10px] font-black uppercase text-on-primary">Today</span>
+          )}
+          {isCustom && (
+            <span className="rounded-full border border-foreground/25 px-2 py-0.5 text-[10px] font-bold uppercase text-foreground/80">
+              Custom
+            </span>
+          )}
+        </div>
+        <span className="text-xs text-muted">{description}</span>
+      </div>
+    </div>
+  )
+
   return (
     <li
       className={`overflow-hidden rounded-2xl border transition-all ${
@@ -253,47 +285,21 @@ function DayRow({
               : 'border-primary/30 bg-surface'
       }`}
     >
-      <button
-        type="button"
-        disabled={isPast}
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="flex w-full items-center justify-between gap-3 p-4 text-left disabled:cursor-not-allowed"
-      >
-        <div className="flex min-w-0 items-center gap-3.5">
-          <div
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${
-              isRest ? 'bg-surface-hover/60' : 'bg-primary/20'
-            } ${isPast ? 'opacity-50' : ''}`}
-            aria-hidden
-          >
-            {getSplitOption(split).emoji}
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className={`text-base font-extrabold ${isPast ? 'text-foreground/70' : 'text-white'}`}>{title}</span>
-              {detail && <span className="text-xs font-semibold text-muted">{detail}</span>}
-              {isToday && (
-                <span className="rounded-full bg-primary-solid px-2 py-0.5 text-[10px] font-black uppercase text-on-primary">Today</span>
-              )}
-              {isCustom && (
-                <span className="rounded-full border border-foreground/25 px-2 py-0.5 text-[10px] font-bold uppercase text-foreground/80">
-                  Custom
-                </span>
-              )}
-            </div>
-            <span className="text-xs text-muted">{description}</span>
-          </div>
-        </div>
-
-        {isPast ? (
-          <Lock size={16} className="shrink-0 text-muted" aria-label="Past day" />
-        ) : isSaving ? (
-          <Loader2 size={18} className="shrink-0 animate-spin text-primary" aria-label="Saving" />
-        ) : (
-          <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-        )}
-      </button>
+      {isPast ? (
+        <Link href={workoutHref} prefetch={false} className={rowStyles}>
+          {summary}
+          <ChevronRight size={18} className="shrink-0 text-muted" />
+        </Link>
+      ) : (
+        <button type="button" onClick={onToggle} aria-expanded={isOpen} className={rowStyles}>
+          {summary}
+          {isSaving ? (
+            <Loader2 size={18} className="shrink-0 animate-spin text-primary" aria-label="Saving" />
+          ) : (
+            <ChevronDown size={18} className={`shrink-0 text-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+          )}
+        </button>
+      )}
 
       {isOpen && <div className="px-3 pb-3">{children}</div>}
     </li>

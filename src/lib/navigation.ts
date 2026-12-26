@@ -4,6 +4,7 @@ const TAB_ALIASES: Record<string, string> = {
   '/progress': '/profile',
   '/settings': '/profile',
   '/password': '/profile',
+  '/workouts': '/profile',
 }
 
 export function tabPath(pathname: string): string {

@@ -3,8 +3,7 @@
 // works again, even if the app was closed in between. Every change can safely be sent twice.
 
 import { getExercise } from '@/lib/exercises-data'
-import type { ActionResult, SetValues, WorkoutSet } from '@/lib/types'
-import type { SetPatch } from './actions'
+import type { ActionResult, SetPatch, SetValues, WorkoutSet } from '@/lib/types'
 import { addSet, removeSet, saveNote, updateSet } from './server'
 
 export type SetChange =

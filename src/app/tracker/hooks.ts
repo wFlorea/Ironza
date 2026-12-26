@@ -1,8 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
-import type { ActionResult, SetValues, WorkoutSet } from '@/lib/types'
-import type { SetPatch } from './actions'
+import type { ActionResult, SetPatch, SetValues, WorkoutSet } from '@/lib/types'
 import {
   enqueue,
   isOffline,
