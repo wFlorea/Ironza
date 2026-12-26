@@ -7,6 +7,7 @@ import { Page, SectionTitle } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { mondayOf, monthOf } from '@/lib/date'
 import { plural } from '@/lib/format'
+import { getProfilePicture } from '@/lib/profile-pictures'
 import { countExerciseSuggestions } from '@/lib/data/exercises'
 import { countWaitingProducts, isAdmin } from '@/lib/data/products'
 import { getDisplayName, getToday, requireUser } from '@/lib/data/session'
@@ -15,6 +16,7 @@ import { getWeightLog } from '@/lib/data/weight'
 import { getWorkoutHistory } from '@/lib/data/workouts'
 import { APP_VERSION } from '@/lib/version'
 import { GymHistoryCalendar } from './GymHistoryCalendar'
+import { PicturePicker } from './PicturePicker'
 import { SignOutForm } from './SignOutForm'
 import { WeightHistory } from './WeightHistory'
 
@@ -31,7 +33,6 @@ export default async function ProfilePage() {
   const [waitingProducts, waitingExercises] = reviewer
     ? await Promise.all([countWaitingProducts(), countExerciseSuggestions()])
     : [0, 0]
-  const name = getDisplayName(user)
   const gymDates = history.filter((day) => day.completedSets > 0).map((day) => day.date)
   const thisMonth = gymDates.filter((date) => monthOf(date) === monthOf(today)).length
   const totalSets = history.reduce((sum, day) => sum + day.completedSets, 0)
@@ -42,10 +43,8 @@ export default async function ProfilePage() {
         <Link href="/settings" aria-label="Settings" className={`${buttonStyles.icon} absolute right-0 top-0`}>
           <Settings size={18} />
         </Link>
-        <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary-solid font-display text-[2rem] font-bold text-on-primary shadow-[0_0_40px_-8px_var(--color-primary)] ring-4 ring-primary/25">
-          {name.charAt(0).toUpperCase()}
-        </div>
-        <h1 className="mt-4 max-w-full truncate font-display text-[1.75rem] font-bold leading-tight">{name}</h1>
+        <PicturePicker picture={getProfilePicture(user)} />
+        <h1 className="mt-4 max-w-full truncate font-display text-[1.75rem] font-bold leading-tight">{getDisplayName(user)}</h1>
         {user.email && <p className="max-w-full truncate text-sm text-muted">{user.email}</p>}
       </header>
 

@@ -27,8 +27,8 @@ export default function PrivacyPage() {
       <LegalSection title="What the app keeps">
         <LegalList>
           <li>
-            <strong>Account:</strong> your name or nickname, your email and your password (stored only as a hash), and when
-            you accepted the Terms.
+            <strong>Account:</strong> your name or nickname, the profile picture you pick, your email and your password
+            (stored only as a hash), and when you accepted the Terms.
           </li>
           <li>
             <strong>Training:</strong> your schedule, routines, workouts, sets, pinned exercises, the exercises

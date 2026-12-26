@@ -20,6 +20,16 @@ export async function getSession() {
   return { user, supabase }
 }
 
+/** Saves something in the account itself, next to the name (`null` clears it); answers with any error. */
+export async function updateAccount(supabase: Awaited<ReturnType<typeof createClient>>, data: Record<string, string | null>) {
+  const { error } = await supabase.auth.updateUser({ data })
+  if (error) return error
+  // The signed-in user is read from the session token, so swap it for one that has the change in it.
+  const { error: refreshError } = await supabase.auth.refreshSession()
+  if (refreshError) console.error('updateAccount:', refreshError.message)
+  return null
+}
+
 /** The user's time zone (UTC until the browser reports it). */
 export async function getTimeZone(): Promise<string> {
   const timeZone = (await cookies()).get(TIMEZONE_COOKIE)?.value

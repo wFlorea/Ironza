@@ -1,6 +1,7 @@
 import { allRows } from '@/lib/data/all-rows'
 import { getSession, getToday } from '@/lib/data/session'
 import { HEALTH_CONSENT_KEY, PHOTO_CONSENT_KEY } from '@/lib/legal'
+import { PROFILE_PICTURE_KEY } from '@/lib/profile-pictures'
 
 /** Everything the app keeps about the signed-in user, as a JSON file to download (Settings → Export my data). */
 export async function GET() {
@@ -37,6 +38,7 @@ export async function GET() {
       id: user.id,
       email: user.email ?? null,
       name: user.user_metadata?.name ?? null,
+      profilePicture: user.user_metadata?.[PROFILE_PICTURE_KEY] ?? null,
       termsAcceptedAt: user.user_metadata?.terms_accepted_at ?? null,
       termsVersion: user.user_metadata?.terms_version ?? null,
       healthConsentAt: user.user_metadata?.[HEALTH_CONSENT_KEY] ?? null,
