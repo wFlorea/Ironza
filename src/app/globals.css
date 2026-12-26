@@ -225,6 +225,11 @@ body:has([data-rest-timer]) {
   --rest-timer-space: 5rem;
 }
 
+/* While a past workout is being edited, its Cancel and Save take the place of the bottom navigation. */
+body:has([data-edit-bar]) nav[aria-label='Main'] {
+  display: none;
+}
+
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {

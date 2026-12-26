@@ -7,6 +7,16 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.13 (2026-12-26)
+
+- **Past workouts:** tap a day in your gym history to see its workout, and correct the weights, reps, sets, exercises,
+  notes or type, or delete it. Personal bests, charts and your streak follow, so 800 kg typed instead of 80 no longer
+  stays your best.
+- **Forgot to log it?** Add a workout to any earlier day. It opens with your routine and what you lifted the time before.
+- **Ways in:** the date under a personal best, the past days in Schedule and "You skipped yesterday" open that day too.
+- **Workout tab:** sets from yesterday that get sent in the morning, once there's signal again, no longer hide today's workout
+  for a few hours.
+
 ## v1.12 (2026-12-26)
 
 - **Splits:** a new menu under Plan with five ready-made weeks: PPLUL, Full Body, Upper/Lower, PPLPPL and the Bro Split.

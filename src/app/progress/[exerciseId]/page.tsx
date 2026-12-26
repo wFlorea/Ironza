@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ChevronLeft, TrendingUp } from 'lucide-react'
+import { ChevronLeft, ChevronRight, TrendingUp } from 'lucide-react'
 import { Card, EmptyState, StatItem } from '@/components/ui/Card'
 import { LineChart } from '@/components/ui/LineChart'
 import { Page, PageHeader } from '@/components/ui/Page'
@@ -51,6 +51,7 @@ export default async function ExerciseProgressPage({ params }: { params: Promise
   const strongest = oneRepMaxes.length > 0 ? Math.max(...oneRepMaxes) : null
   // With one workout there is nothing to compare or draw a line through.
   const hasTrend = bests.length > 1
+  const workoutPath = (date: string) => `/workouts/${date}?from=${exercise.id}`
   const summary = `${exercise.name}, heaviest set per workout: ${formatWeight(first.maxWeight, unit)} on ${longDate(first.date)}, ${formatWeight(latest.maxWeight, unit)} on ${longDate(latest.date)}.`
 
   return (
@@ -64,7 +65,9 @@ export default async function ExerciseProgressPage({ params }: { params: Promise
           <p className="mt-1 font-display text-[2.75rem] font-bold leading-none">
             {best.maxWeight > 0 ? formatWeight(best.maxWeight, unit) : 'Bodyweight'}
           </p>
-          <p className="mt-2 text-xs text-muted">Set on {longDate(best.date)}</p>
+          <Link href={workoutPath(best.date)} className="mt-2 inline-flex items-center gap-1 text-xs text-muted hover:text-white">
+            Set on <span className="underline underline-offset-2">{longDate(best.date)}</span> <ChevronRight size={13} />
+          </Link>
         </div>
         {(hasTrend || strongest !== null) && (
           <dl
@@ -117,7 +120,11 @@ export default async function ExerciseProgressPage({ params }: { params: Promise
                 <tbody className="tabular-nums">
                   {[...bests].reverse().map((b) => (
                     <tr key={b.date} className="border-t border-white/5">
-                      <td className="py-1.5 text-foreground/80">{longDate(b.date)}</td>
+                      <td className="py-1.5 text-foreground/80">
+                        <Link href={workoutPath(b.date)} prefetch={false} className="underline underline-offset-2 hover:text-white">
+                          {longDate(b.date)}
+                        </Link>
+                      </td>
                       <td className="py-1.5 text-right font-bold text-white">{formatWeight(b.maxWeight, unit)}</td>
                       <td className="py-1.5 text-right text-muted">{b.oneRepMax === null ? '–' : formatWeight(b.oneRepMax, unit)}</td>
                     </tr>

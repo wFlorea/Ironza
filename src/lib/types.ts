@@ -165,6 +165,9 @@ export interface WorkoutSet {
 
 export type SetValues = Pick<WorkoutSet, 'actual_reps' | 'actual_weight'>
 
+/** A change to a set. */
+export type SetPatch = Partial<Pick<WorkoutSet, 'actual_reps' | 'actual_weight' | 'is_completed'>>
+
 export interface WorkoutDay {
   id: string
   date: IsoDate
@@ -187,6 +190,27 @@ export interface WorkoutNotes {
   previous: Record<string, PreviousNote>
 }
 
+/** A workout as it's typed in or corrected after its day. */
+export interface WorkoutDraft {
+  split: SplitType
+  sets: WorkoutSet[]
+  /** By exercise id, like the ones in `WorkoutNotes`. */
+  notes: Record<string, string>
+}
+
+/** A workout from a day that's over. */
+export type PastWorkout = WorkoutDraft & Pick<WorkoutDay, 'id' | 'date'>
+
+/** What changed in a workout from a day that's over. */
+export interface WorkoutEdits {
+  split: SplitType
+  /** The new sets and the changed ones. */
+  sets: WorkoutSet[]
+  deletedSetIds: string[]
+  /** The notes that changed, by exercise id; an empty one is removed. */
+  notes: Record<string, string>
+}
+
 /** One day of history, as needed by streaks and stats. */
 export interface DaySummary {
   date: IsoDate
@@ -197,6 +221,8 @@ export interface DaySummary {
   /** Exercises whose sets are all ticked off. */
   completedExercises: number
   finished: boolean
+  /** Whether it was only written down after the day was over (see `isAddedLater`). */
+  addedLater: boolean
 }
 
 /** An exercise the user has completed at least one set of. */
