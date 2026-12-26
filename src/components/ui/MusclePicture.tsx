@@ -7,7 +7,7 @@ import type { MuscleGroup, SplitType } from '@/lib/types'
 const tileStyles = 'block shrink-0 overflow-hidden bg-surface bg-gradient-to-b from-background/60 to-background/25'
 
 /** Goes up when the pictures change, because phones keep the ones they have for a day or longer (see `next.config.ts`). */
-const PICTURES_VERSION = 7
+const PICTURES_VERSION = 8
 
 /** The ring keeps the darker gold apart from the purple page. */
 const dotStyles = 'h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-surface'
