@@ -1,12 +1,12 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { getExercise } from '@/lib/exercises-data'
 import { MAX_NOTE_LENGTH, WHOLE_WORKOUT } from '@/lib/notes'
 import { resolveRoutine } from '@/lib/routines'
 import { DEFAULT_REPS, MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE, checkSetPatch, isValidSetCount } from '@/lib/sets'
 import { isSplitType, isWorkoutSplit } from '@/lib/splits'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
+import { findExercise, getCustomExercises } from '@/lib/data/exercises'
 import { getRoutineTemplates } from '@/lib/data/plans'
 import { getSession, getToday } from '@/lib/data/session'
 import { SET_COLUMNS, seedSets, sortSets, toWorkoutSet } from '@/lib/data/workouts'
@@ -27,10 +27,11 @@ function revalidateWorkout({ tracker = false } = {}) {
 export async function startWorkout(split: WorkoutSplit): Promise<ActionResult> {
   if (!isWorkoutSplit(split)) return fail('Unknown workout type.')
 
-  const [{ user, supabase }, today, templates] = await Promise.all([
+  const [{ user, supabase }, today, templates, custom] = await Promise.all([
     getSession(),
     getToday(),
     getRoutineTemplates(),
+    getCustomExercises(),
   ])
 
   const { data: log, error } = await supabase
@@ -42,7 +43,7 @@ export async function startWorkout(split: WorkoutSplit): Promise<ActionResult> {
 
   const setCount: number = log.workout_sets?.[0]?.count ?? 0
   if (setCount === 0) {
-    const sets = await seedSets(log.id, resolveRoutine(split, templates), today)
+    const sets = await seedSets(log.id, resolveRoutine(split, templates, custom), today)
     if (sets.length > 0) {
       const { error: seedError } = await supabase.from('workout_sets').insert(sets)
       if (seedError) return dbFail('startWorkout', seedError, 'Could not add the exercises. Please try again.')
@@ -65,7 +66,7 @@ export async function addSet(
   exerciseId: string,
   values: SetValues
 ): Promise<ActionResult<WorkoutSet>> {
-  const exercise = getExercise(exerciseId)
+  const exercise = await findExercise(exerciseId)
   if (typeof logId !== 'string' || !exercise) return fail('Unknown exercise.')
   if (typeof setId !== 'string' || !UUID.test(setId)) return fail('Invalid set.')
   const clean = checkSetPatch({
@@ -117,7 +118,7 @@ export async function addExerciseToWorkout(
   exerciseId: string,
   setCount: number
 ): Promise<ActionResult<WorkoutSet[]>> {
-  const exercise = getExercise(exerciseId)
+  const exercise = await findExercise(exerciseId)
   if (typeof logId !== 'string' || !exercise) return fail('Unknown exercise.')
   if (!isValidSetCount(setCount)) return fail(`Pick ${MIN_SETS_PER_EXERCISE} to ${MAX_SETS_PER_EXERCISE} sets.`)
 
@@ -199,7 +200,7 @@ async function renumberSets(
  * Returns the session's sets afterwards.
  */
 export async function syncWithPlan(logId: string): Promise<ActionResult<WorkoutSet[]>> {
-  const [{ user, supabase }, templates] = await Promise.all([getSession(), getRoutineTemplates()])
+  const [{ user, supabase }, templates, custom] = await Promise.all([getSession(), getRoutineTemplates(), getCustomExercises()])
 
   const { data: log, error } = await supabase
     .from('workout_logs')
@@ -211,7 +212,7 @@ export async function syncWithPlan(logId: string): Promise<ActionResult<WorkoutS
   if (!log || !isSplitType(log.split)) return fail('This workout no longer exists. Reload the page.')
 
   const sets: WorkoutSet[] = (log.workout_sets ?? []).map(toWorkoutSet)
-  const planned = resolveRoutine(log.split, templates)
+  const planned = resolveRoutine(log.split, templates, custom)
   const plannedIds = new Set(planned.map((e) => e.id))
   const completedIds = new Set(sets.filter((s) => s.is_completed).map((s) => s.exercise_id))
 
@@ -247,9 +248,7 @@ export async function syncWithPlan(logId: string): Promise<ActionResult<WorkoutS
 /** Saves the note on an exercise, or on the whole workout (`WHOLE_WORKOUT`). An empty note is removed. */
 export async function saveNote(logId: string, exerciseId: string, note: string): Promise<ActionResult> {
   if (typeof logId !== 'string' || !UUID.test(logId)) return fail('Unknown workout.')
-  if (exerciseId !== WHOLE_WORKOUT && (typeof exerciseId !== 'string' || !getExercise(exerciseId))) {
-    return fail('Unknown exercise.')
-  }
+  if (exerciseId !== WHOLE_WORKOUT && !(await findExercise(exerciseId))) return fail('Unknown exercise.')
   if (typeof note !== 'string') return fail('Invalid note.')
   const text = note.trim()
   if (text.length > MAX_NOTE_LENGTH) return fail(`Keep the note under ${MAX_NOTE_LENGTH} characters.`)

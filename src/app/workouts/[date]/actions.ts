@@ -7,9 +7,10 @@ import { checkWorkoutEdits, isPastDay } from '@/lib/past-workouts'
 import { resolveItems } from '@/lib/routines'
 import { isValidSetCount } from '@/lib/sets'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getSession, getToday } from '@/lib/data/session'
 import { seedSets, toWorkoutSet } from '@/lib/data/workouts'
-import type { ActionResult, IsoDate, RoutineItem, WorkoutEdits, WorkoutSet } from '@/lib/types'
+import type { ActionResult, CustomExercise, IsoDate, RoutineItem, WorkoutEdits, WorkoutSet } from '@/lib/types'
 
 /** More exercises than any routine has. */
 const MAX_NEW_EXERCISES = 50
@@ -25,7 +26,7 @@ export async function draftSets(date: IsoDate, items: RoutineItem[]): Promise<Ac
   if (!Array.isArray(items) || items.length > MAX_NEW_EXERCISES || !items.every((item) => isValidSetCount(item?.sets))) {
     return fail('Unknown exercises.')
   }
-  const rows = await seedSets('', resolveItems(items), date)
+  const rows = await seedSets('', resolveItems(items, await getCustomExercises()), date)
   return ok(rows.map((row) => toWorkoutSet({ ...row, id: crypto.randomUUID(), is_completed: true })))
 }
 
@@ -35,7 +36,7 @@ export async function saveWorkout(date: IsoDate, edits: WorkoutEdits): Promise<A
   const clean = checkWorkoutEdits(edits)
   if (typeof clean === 'string') return fail(clean)
 
-  const { user, supabase } = await getSession()
+  const [{ user, supabase }, custom] = await Promise.all([getSession(), getCustomExercises()])
   const { data: saved, error: readError } = await supabase
     .from('workout_logs')
     .select('id, split, workout_sets(id, exercise_id, exercise_name)')
@@ -47,7 +48,7 @@ export async function saveWorkout(date: IsoDate, edits: WorkoutEdits): Promise<A
   const savedSets = new Map(saved?.workout_sets.map((set) => [set.id, set]))
   const sets = []
   for (const { id, exercise_id, set_number, actual_reps, actual_weight, is_completed } of clean.sets) {
-    const exercise = savedSets.get(id) ?? toSetExercise(exercise_id)
+    const exercise = savedSets.get(id) ?? toSetExercise(exercise_id, custom)
     if (!exercise) return fail('Unknown exercise.')
     sets.push({ ...exercise, id, set_number, actual_reps, actual_weight, is_completed })
   }
@@ -94,8 +95,8 @@ export async function saveWorkout(date: IsoDate, edits: WorkoutEdits): Promise<A
   return ok()
 }
 
-function toSetExercise(exerciseId: string) {
-  const exercise = getExercise(exerciseId)
+function toSetExercise(exerciseId: string, custom: CustomExercise[]) {
+  const exercise = getExercise(exerciseId, custom)
   return exercise && { exercise_id: exercise.id, exercise_name: exercise.name }
 }
 

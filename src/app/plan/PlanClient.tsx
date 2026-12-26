@@ -7,12 +7,13 @@ import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { SplitPicture } from '@/components/ui/MusclePicture'
 import { DragHandle, SortableItem, SortableList } from '@/components/ui/Sortable'
+import { useCustomExercises } from '@/components/use-custom-exercises'
 import { attempt } from '@/lib/attempt'
 import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { plural } from '@/lib/format'
 import { DEFAULT_SETS_PER_EXERCISE, MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
-import type { ActionResult, Exercise, RoutineItem, WorkoutSplit } from '@/lib/types'
+import type { ActionResult, CustomExercise, Exercise, RoutineItem, WorkoutSplit } from '@/lib/types'
 import { resetRoutine, saveRoutine, saveSplitOrder } from './actions'
 
 type Routines = Record<WorkoutSplit, RoutineItem[]>
@@ -21,11 +22,14 @@ export function PlanClient({
   splits,
   routines,
   customSplits,
+  customExercises,
 }: {
   /** Workout splits in the user's order. */
   splits: WorkoutSplit[]
   routines: Routines
   customSplits: WorkoutSplit[]
+  /** The exercises the user added themselves. */
+  customExercises: CustomExercise[]
 }) {
   const [expanded, setExpanded] = useState<WorkoutSplit | null>(null)
   const [pickerSplit, setPickerSplit] = useState<WorkoutSplit | null>(null)
@@ -33,6 +37,7 @@ export function PlanClient({
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
   const [order, setOrder] = useState(splits)
+  const { custom, remember } = useCustomExercises(customExercises)
 
   const [optimisticRoutines, setOptimisticRoutine] = useOptimistic(
     routines,
@@ -54,6 +59,7 @@ export function PlanClient({
   }
 
   function addExercise(split: WorkoutSplit, exercise: Exercise) {
+    remember(exercise)
     const items = optimisticRoutines[split]
     if (!items.some((item) => item.exerciseId === exercise.id)) {
       saveItems(split, [...items, { exerciseId: exercise.id, sets: DEFAULT_SETS_PER_EXERCISE }])
@@ -106,7 +112,7 @@ export function PlanClient({
           {order.map((split) => {
             const option = getSplitOption(split)
             const items = optimisticRoutines[split].flatMap((item) => {
-              const exercise = getExercise(item.exerciseId)
+              const exercise = getExercise(item.exerciseId, custom)
               return exercise ? [{ exercise, sets: item.sets }] : []
             })
             const isExpanded = expanded === split
@@ -172,7 +178,7 @@ export function PlanClient({
                       <ol className="space-y-2" aria-label={`${option.name} exercises`}>
                         <SortableList
                           ids={items.map(({ exercise }) => exercise.id)}
-                          itemName={(id) => getExercise(id)?.name ?? id}
+                          itemName={(id) => getExercise(id, custom)?.name ?? id}
                           onReorder={(ids) => reorderExercises(split, ids)}
                         >
                           {items.map(({ exercise, sets }, index) => (
@@ -246,6 +252,7 @@ export function PlanClient({
         {pickerSplit && pickerOption && (
           <ExerciseBrowser
             scrollable
+            custom={custom}
             recommended={pickerOption.targetMuscleGroups}
             isAdded={(id) => optimisticRoutines[pickerSplit].some((item) => item.exerciseId === id)}
             onAdd={(exercise) => addExercise(pickerSplit, exercise)}

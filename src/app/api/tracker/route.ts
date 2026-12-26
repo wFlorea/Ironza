@@ -1,3 +1,4 @@
+import { createExercise } from '@/app/exercises/actions'
 import {
   addExerciseToWorkout,
   addSet,
@@ -21,6 +22,7 @@ const ACTIONS = new Map<unknown, (...args: never[]) => Promise<ActionResult<unkn
     syncWithPlan,
     saveNote,
     finishWorkout,
+    createExercise,
   })
 )
 

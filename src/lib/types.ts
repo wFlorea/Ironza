@@ -22,7 +22,26 @@ export interface Exercise {
   id: string
   name: string
   muscle_group: MuscleGroup
+  /** How it's done; empty when someone left it out of their own exercise. */
   description: string
+}
+
+/** An exercise that someone added: one of the user's own, or one that was accepted for everyone (see custom-exercises.ts). */
+export interface CustomExercise extends Exercise {
+  /** In everyone's list, after someone suggested it. Nobody can change it. */
+  shared: boolean
+  /** One of the user's own that they suggested for everyone: not checked yet, or turned down. */
+  suggestion: 'waiting' | 'declined' | null
+  /** Out of the user's list; past workouts still show it. */
+  deleted: boolean
+}
+
+/** What the user fills in for an exercise of their own. */
+export type ExerciseDetails = Pick<Exercise, 'name' | 'muscle_group' | 'description'>
+
+/** An exercise someone suggested for everyone, waiting to be checked. */
+export interface ExerciseSuggestion extends Exercise {
+  suggestedAt: string
 }
 
 /** Split ids, as stored in the database. */

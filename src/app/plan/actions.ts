@@ -6,6 +6,7 @@ import { getRoutine } from '@/lib/routines'
 import { MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE, isValidSetCount } from '@/lib/sets'
 import { WORKOUT_SPLIT_OPTIONS, isWorkoutSplit } from '@/lib/splits'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getRoutineTemplates } from '@/lib/data/plans'
 import { getSession, getToday } from '@/lib/data/session'
 import { followRoutine, getCurrentWorkout } from '@/lib/data/workouts'
@@ -42,16 +43,19 @@ async function prepareWorkoutUpdate(split: WorkoutSplit): Promise<(after: Routin
 /** Replaces a split's routine: its exercises in order, each with its number of sets. */
 export async function saveRoutine(split: WorkoutSplit, items: RoutineItem[]): Promise<ActionResult> {
   if (!isWorkoutSplit(split)) return fail('Unknown workout type.')
-  if (!Array.isArray(items) || !items.every((item) => typeof item?.exerciseId === 'string' && getExercise(item.exerciseId))) {
-    return fail('Unknown exercise.')
-  }
+  if (!Array.isArray(items) || !items.every((item) => typeof item?.exerciseId === 'string')) return fail('Unknown exercise.')
   if (!items.every((item) => isValidSetCount(item.sets))) {
     return fail(`Each exercise needs ${MIN_SETS_PER_EXERCISE} to ${MAX_SETS_PER_EXERCISE} sets.`)
   }
   const unique = [...new Map(items.map((item) => [item.exerciseId, item.sets])).entries()]
   if (unique.length > MAX_ROUTINE_EXERCISES) return fail(`A routine can have at most ${MAX_ROUTINE_EXERCISES} exercises.`)
 
-  const [{ user, supabase }, updateWorkout] = await Promise.all([getSession(), prepareWorkoutUpdate(split)])
+  const [{ user, supabase }, custom, updateWorkout] = await Promise.all([
+    getSession(),
+    getCustomExercises(),
+    prepareWorkoutUpdate(split),
+  ])
+  if (!unique.every(([id]) => getExercise(id, custom))) return fail('Unknown exercise.')
   const { error } = await supabase.from('routine_templates').upsert(
     {
       user_id: user.id,

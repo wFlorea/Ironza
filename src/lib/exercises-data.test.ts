@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { EXERCISES, searchExercises } from './exercises-data'
+import type { Exercise } from './types'
 
-const names = (query: string) => searchExercises(query).map((e) => e.name)
+const names = (query: string) => searchExercises(EXERCISES, query).map((e) => e.name)
+
+describe('EXERCISES', () => {
+  it('has every id and every name only once', () => {
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length)
+    expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length)
+  })
+})
 
 describe('searchExercises', () => {
   it('lists everything without a query, by muscle group', () => {
-    const all = searchExercises('')
+    const all = searchExercises(EXERCISES, '')
     expect(all).toHaveLength(EXERCISES.length)
     expect(all[0].muscle_group).toBe('chest')
     expect(all.at(-1)?.muscle_group).toBe('cardio')
@@ -23,6 +31,9 @@ describe('searchExercises', () => {
     ['biceps curl', 'Barbell Bicep Curl'],
     ['tricep pushdown', 'Triceps Rope Pushdown'],
     ['  Bench PRESS ', 'Barbell Bench Press'],
+    ['muscle up', 'Muscle-ups'],
+    ['hex bar deadlift', 'Trap Bar Deadlift'],
+    ['air squat', 'Bodyweight Squat'],
   ])('finds "%s"', (query, name) => {
     expect(names(query)[0]).toBe(name)
   })
@@ -40,10 +51,16 @@ describe('searchExercises', () => {
 
   it('puts the groups in `groupOrder` first, and the others in their usual order', () => {
     const groups = (query: string) => [
-      ...new Set(searchExercises(query, () => true, ['chest', 'shoulders', 'triceps']).map((e) => e.muscle_group)),
+      ...new Set(searchExercises(EXERCISES, query, () => true, ['chest', 'shoulders', 'triceps']).map((e) => e.muscle_group)),
     ]
     expect(groups('press').slice(0, 3)).toEqual(['chest', 'shoulders', 'triceps'])
     expect(groups('curl')[0]).toBe('biceps')
+  })
+
+  it('searches the exercises it is given, which can include the user’s own', () => {
+    const flip: Exercise = { id: 'own', name: 'Tire Flip', muscle_group: 'glutes', description: '' }
+    expect(searchExercises([flip, ...EXERCISES], 'tire flip')).toEqual([flip])
+    expect(names('tire flip')).toEqual([])
   })
 
   it('finds nothing when a word is nowhere', () => {

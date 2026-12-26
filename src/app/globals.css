@@ -251,6 +251,8 @@ body {
 
   background-color: var(--color-background);
   color: var(--color-foreground);
+  /* A name someone typed can be one long word. */
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }

@@ -5,13 +5,19 @@ import { Page, PageHeader, SectionTitle } from '@/components/ui/Page'
 import { getRoutine, isCustomRoutine } from '@/lib/routines'
 import { WORKOUT_SPLIT_OPTIONS, orderWorkoutSplits } from '@/lib/splits'
 import { findWeekSplit } from '@/lib/week-splits'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getUserSettings } from '@/lib/data/settings'
 import type { RoutineItem, WorkoutSplit } from '@/lib/types'
 import { PlanClient } from './PlanClient'
 
 export default async function PlanPage() {
-  const [templates, settings, weeklyPlan] = await Promise.all([getRoutineTemplates(), getUserSettings(), getWeeklyPlan()])
+  const [templates, customExercises, settings, weeklyPlan] = await Promise.all([
+    getRoutineTemplates(),
+    getCustomExercises(),
+    getUserSettings(),
+    getWeeklyPlan(),
+  ])
   const split = findWeekSplit(weeklyPlan)
 
   const routines = Object.fromEntries(
@@ -31,7 +37,12 @@ export default async function PlanPage() {
         />
       </div>
       <SectionTitle subtitle="The exercises for each workout">Routines</SectionTitle>
-      <PlanClient splits={orderWorkoutSplits(settings.splitOrder)} routines={routines} customSplits={customSplits} />
+      <PlanClient
+        splits={orderWorkoutSplits(settings.splitOrder)}
+        routines={routines}
+        customSplits={customSplits}
+        customExercises={customExercises}
+      />
     </Page>
   )
 }

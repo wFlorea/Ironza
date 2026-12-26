@@ -31,8 +31,8 @@ export default function PrivacyPage() {
             you accepted the Terms.
           </li>
           <li>
-            <strong>Training:</strong> your schedule, routines, workouts, sets, pinned exercises and the notes you
-            write in the tracker.
+            <strong>Training:</strong> your schedule, routines, workouts, sets, pinned exercises, the exercises
+            you add yourself and the notes you write in the tracker.
           </li>
           <li>
             <strong>Food:</strong> what you log, saved meals, water, and your goal weight, the date you want to reach it by, and your calorie and
@@ -45,6 +45,10 @@ export default function PrivacyPage() {
           <li>
             <strong>Products you send in:</strong> the barcode, name, nutrition values and two photos of the pack. The
             photos are re-saved on your phone first, which removes location and camera details.
+          </li>
+          <li>
+            <strong>Exercises you suggest for everyone:</strong> the name, muscle group and description you gave the
+            exercise, and when you suggested it. We check it without looking at who sent it.
           </li>
           <li>
             <strong>Pro and meal photos:</strong> whether you have Pro, when you scanned a photo, and whether the stronger AI
@@ -84,8 +88,8 @@ export default function PrivacyPage() {
             <strong>Push reminders:</strong> your consent, Art. 6(1)(a).
           </li>
           <li>
-            <strong>Checking products you send in, and keeping the service secure:</strong> our legitimate interest in an
-            accurate food list and a safe service, Art. 6(1)(f).
+            <strong>Checking products and exercises you send in, and keeping the service secure:</strong> our legitimate
+            interest in accurate lists and a safe service, Art. 6(1)(f).
           </li>
         </LegalList>
         <p>
@@ -141,7 +145,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             Approved products stay in the shared list after that. They hold only the barcode, name and nutrition values,
-            with nothing that links them to you.
+            with nothing that links them to you. Accepted exercises stay in everyone&apos;s list the same way, with only
+            their name, muscle group and description.
           </li>
           <li>
             The times of your photo scans are deleted in a daily cleanup, once they&apos;re more than {MEAL_SCAN_DAYS} days old, or{' '}

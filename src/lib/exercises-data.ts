@@ -1,4 +1,4 @@
-import type { Exercise, MuscleGroup } from './types'
+import type { CustomExercise, Exercise, MuscleGroup } from './types'
 
 /** Upper body to lower body, then cardio: the order filters and full lists use. */
 export const MUSCLE_GROUPS: MuscleGroup[] = [
@@ -240,6 +240,36 @@ export const EXERCISES: Exercise[] = [
     muscle_group: 'back',
     description: 'Deadlift from pins around knee height; heavy work for the upper back and lockout.',
   },
+  {
+    id: 'ex-133',
+    name: 'Trap Bar Deadlift',
+    muscle_group: 'back',
+    description: 'Deadlift standing inside a hexagonal bar; more legs and easier on the lower back.',
+  },
+  {
+    id: 'ex-134',
+    name: 'Power Clean',
+    muscle_group: 'back',
+    description: 'Pull the bar from the floor and catch it on your shoulders in a shallow squat; explosive full-body power.',
+  },
+  {
+    id: 'ex-135',
+    name: 'Clean and Jerk',
+    muscle_group: 'back',
+    description: 'Bring the bar from the floor to your shoulders, then drive it overhead; one of the two Olympic lifts.',
+  },
+  {
+    id: 'ex-136',
+    name: 'Snatch',
+    muscle_group: 'back',
+    description: 'From the floor to overhead in one fast move with a wide grip; the more technical Olympic lift.',
+  },
+  {
+    id: 'ex-137',
+    name: 'Muscle-ups',
+    muscle_group: 'back',
+    description: 'Pull up and press out above the bar or rings in one move; get strong at pull-ups and dips first.',
+  },
 
   // Legs
   {
@@ -375,6 +405,24 @@ export const EXERCISES: Exercise[] = [
     description: 'Step onto a box or bench with dumbbells in hand; single-leg work for the quads and glutes.',
   },
   {
+    id: 'ex-138',
+    name: 'Bodyweight Squat',
+    muscle_group: 'quads',
+    description: 'An air squat, without any weight; good for learning the move, warming up or high reps at home.',
+  },
+  {
+    id: 'ex-139',
+    name: 'Thruster',
+    muscle_group: 'quads',
+    description: 'Front squat straight into an overhead press; legs, shoulders and lungs in one move.',
+  },
+  {
+    id: 'ex-140',
+    name: 'Box Jump',
+    muscle_group: 'quads',
+    description: 'Jump onto a box, stand up tall and step back down; explosive leg power.',
+  },
+  {
     id: 'ex-091',
     name: 'Stiff-Leg Deadlift',
     muscle_group: 'hamstrings',
@@ -439,6 +487,12 @@ export const EXERCISES: Exercise[] = [
     name: 'Hip Adduction Machine',
     muscle_group: 'glutes',
     description: 'Squeeze the pads together to train the inner thighs (adductors).',
+  },
+  {
+    id: 'ex-141',
+    name: 'Kettlebell Swing',
+    muscle_group: 'glutes',
+    description: 'Snap your hips forward to swing the kettlebell to chest height; glutes, hamstrings and conditioning.',
   },
   {
     id: 'ex-102',
@@ -549,6 +603,12 @@ export const EXERCISES: Exercise[] = [
     name: 'Landmine Press',
     muscle_group: 'shoulders',
     description: 'Press one end of a barbell up and forward; shoulder-friendly pressing.',
+  },
+  {
+    id: 'ex-142',
+    name: 'Push Press',
+    muscle_group: 'shoulders',
+    description: 'Overhead press with a short dip and drive from the legs; lets you press more weight.',
   },
 
   // Biceps and triceps
@@ -666,6 +726,12 @@ export const EXERCISES: Exercise[] = [
     muscle_group: 'triceps',
     description: 'One-handed pushdown with a D-handle; fixes left-right imbalances.',
   },
+  {
+    id: 'ex-143',
+    name: 'Diamond Push-ups',
+    muscle_group: 'triceps',
+    description: 'Close-grip push-ups with your hands together under your chest; puts the work on the triceps.',
+  },
 
   // Forearms
   {
@@ -772,6 +838,12 @@ export const EXERCISES: Exercise[] = [
     muscle_group: 'core',
     description: 'Rotate a cable diagonally across your body; obliques and rotational power.',
   },
+  {
+    id: 'ex-144',
+    name: 'Sit-ups',
+    muscle_group: 'core',
+    description: 'Come all the way up from the floor with your knees bent; abs and hip flexors.',
+  },
 
   // Cardio
   {
@@ -840,12 +912,23 @@ export const EXERCISES: Exercise[] = [
     muscle_group: 'cardio',
     description: 'Full-body, joint-friendly cardio in the pool.',
   },
+  {
+    id: 'ex-145',
+    name: 'Outdoor Running',
+    muscle_group: 'cardio',
+    description: 'Running outside at your own pace, from easy jogs to intervals.',
+  },
 ]
 
 const EXERCISE_BY_ID = new Map(EXERCISES.map((e) => [e.id, e]))
 
-export function getExercise(id: string): Exercise | undefined {
-  return EXERCISE_BY_ID.get(id)
+/** The exercise with this id: one from the list above, or one of the user's own (`custom`), also when they deleted it. */
+export function getExercise(id: string, custom: CustomExercise[]): Exercise | undefined {
+  return EXERCISE_BY_ID.get(id) ?? custom.find((e) => e.id === id)
+}
+
+export function isMuscleGroup(value: unknown): value is MuscleGroup {
+  return MUSCLE_GROUPS.includes(value as MuscleGroup)
 }
 
 /** The words of a text in lowercase, without hyphens, brackets or apostrophes: "T-Bar Row" is t, bar, row. */
@@ -866,10 +949,11 @@ function distanceOf(typed: string, exercise: Exercise): number {
 }
 
 /**
- * Exercises that match the filter and every word of the query, the closest to their name first (see `distanceOf`), then
- * grouped by muscle group in `groupOrder` (groups missing from it go last, in their usual order).
+ * The `exercises` that match the filter and every word of the query, the closest to their name first (see `distanceOf`),
+ * then grouped by muscle group in `groupOrder` (groups missing from it go last, in their usual order).
  */
 export function searchExercises(
+  exercises: Exercise[],
   query: string,
   filter: (e: Exercise) => boolean = () => true,
   groupOrder: MuscleGroup[] = MUSCLE_GROUPS
@@ -879,7 +963,8 @@ export function searchExercises(
     const index = groupOrder.indexOf(e.muscle_group)
     return index === -1 ? groupOrder.length + MUSCLE_GROUPS.indexOf(e.muscle_group) : index
   }
-  return EXERCISES.filter(filter)
+  return exercises
+    .filter(filter)
     .map((exercise) => ({ exercise, distance: Math.max(0, ...typed.map((word) => distanceOf(word, exercise))) }))
     .filter(({ distance }) => distance < Infinity)
     .sort((a, b) => a.distance - b.distance || rank(a.exercise) - rank(b.exercise))

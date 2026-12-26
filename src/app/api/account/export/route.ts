@@ -5,9 +5,10 @@ import { HEALTH_CONSENT_KEY, PHOTO_CONSENT_KEY } from '@/lib/legal'
 /** Everything the app keeps about the signed-in user, as a JSON file to download (Settings → Export my data). */
 export async function GET() {
   const [{ user, supabase }, today] = await Promise.all([getSession(), getToday()])
-  const [settings, weeklyPlans, routines, workouts, food, savedMeals, water, weighIns, productSubmissions, pushDevices, pro, mealScans] = await Promise.all([
+  const [settings, weeklyPlans, customExercises, routines, workouts, food, savedMeals, water, weighIns, productSubmissions, pushDevices, pro, mealScans] = await Promise.all([
     supabase.from('user_settings').select('*').eq('user_id', user.id).maybeSingle(),
     supabase.from('weekly_plans').select('*').eq('user_id', user.id),
+    supabase.from('custom_exercises').select('*').eq('user_id', user.id).order('created_at'),
     supabase.from('routine_templates').select('*').eq('user_id', user.id),
     allRows((from, to) =>
       supabase.from('workout_logs').select('*, workout_sets(*), workout_notes(*)').eq('user_id', user.id).order('date').range(from, to)
@@ -22,7 +23,7 @@ export async function GET() {
     supabase.from('pro_members').select('created_at').eq('user_id', user.id).maybeSingle(),
     supabase.from('meal_scans').select('created_at, strong_model').eq('user_id', user.id).order('created_at'),
   ])
-  const error = [settings, weeklyPlans, routines, workouts, food, savedMeals, water, weighIns, productSubmissions, pushDevices, pro, mealScans].find(
+  const error = [settings, weeklyPlans, customExercises, routines, workouts, food, savedMeals, water, weighIns, productSubmissions, pushDevices, pro, mealScans].find(
     (result) => result.error,
   )?.error
   if (error) {
@@ -44,6 +45,7 @@ export async function GET() {
     },
     settings: settings.data,
     weeklyPlans: weeklyPlans.data,
+    customExercises: customExercises.data,
     routines: routines.data,
     workouts: workouts.data,
     food: food.data,

@@ -1,8 +1,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { getExercise } from '@/lib/exercises-data'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
+import { findExercise } from '@/lib/data/exercises'
 import { getSession } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
 import type { ActionResult } from '@/lib/types'
@@ -11,7 +11,7 @@ const MAX_TRACKED_EXERCISES = 30
 
 /** Pins an exercise to the top of the Progress page, or unpins it. */
 export async function setTracked(exerciseId: string, tracked: boolean): Promise<ActionResult> {
-  if (typeof exerciseId !== 'string' || !getExercise(exerciseId)) return fail('Unknown exercise.')
+  if (!(await findExercise(exerciseId))) return fail('Unknown exercise.')
   if (typeof tracked !== 'boolean') return fail('Invalid value.')
 
   const [{ user, supabase }, settings] = await Promise.all([getSession(), getUserSettings()])

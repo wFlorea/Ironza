@@ -3,6 +3,7 @@ import { Page } from '@/components/ui/Page'
 import { dayOfWeek } from '@/lib/date'
 import { getExercise } from '@/lib/exercises-data'
 import { isPastDay } from '@/lib/past-workouts'
+import { getCustomExercises } from '@/lib/data/exercises'
 import { getRoutineTemplates, getWeeklyPlan } from '@/lib/data/plans'
 import { getToday } from '@/lib/data/session'
 import { getUserSettings } from '@/lib/data/settings'
@@ -24,13 +25,14 @@ export default async function WorkoutDayPage({
   if (date === today) redirect('/tracker')
   if (!isPastDay(date, today)) notFound()
 
-  const [workout, weeklyPlan, templates, { weightUnit }] = await Promise.all([
+  const [workout, weeklyPlan, templates, customExercises, { weightUnit }] = await Promise.all([
     getPastWorkout(date),
     getWeeklyPlan(),
     getRoutineTemplates(),
+    getCustomExercises(),
     getUserSettings(),
   ])
-  const exercise = typeof from === 'string' ? getExercise(from) : undefined
+  const exercise = typeof from === 'string' ? getExercise(from, customExercises) : undefined
 
   return (
     <Page>
@@ -40,6 +42,7 @@ export default async function WorkoutDayPage({
         workout={workout}
         plannedSplit={workout?.split ?? weeklyPlan[dayOfWeek(date)]}
         templates={templates}
+        customExercises={customExercises}
         unit={weightUnit}
         backTo={exercise ? { href: `/progress/${exercise.id}`, label: 'Progress' } : { href: '/profile', label: 'Profile' }}
       />
