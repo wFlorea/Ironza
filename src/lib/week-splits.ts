@@ -59,6 +59,18 @@ export const WEEK_SPLITS: WeekSplit[] = (
       cons: ['Only a few sets for each muscle in a workout'],
     },
     {
+      id: 'arnold',
+      name: 'Arnold Split',
+      summary: 'Chest and back, shoulders and arms, legs, then all three again',
+      stars: 3,
+      week: ['Chest & Back', 'Shoulders & Arms', 'Legs', 'Chest & Back', 'Shoulders & Arms', 'Legs', REST_DAY],
+      about:
+        'An old-school bodybuilding split. Chest and back share a day, shoulders and arms get one of their own, and then come legs. You go through all three twice a week.',
+      bestIf: 'you’ve trained for years and want bigger shoulders and arms',
+      pros: ['Every muscle twice a week', 'Shoulders and arms get a day to themselves'],
+      cons: ['Six long workouts and only one day off', 'Shoulders and arms are still tired from chest and back the day before'],
+    },
+    {
       id: 'bro',
       name: 'Bro Split',
       summary: 'One muscle group a day',

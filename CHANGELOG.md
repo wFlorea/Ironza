@@ -7,7 +7,7 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
-## v1.14 (2026-12-26)
+## v1.15 (2026-12-26)
 
 - **Your own exercises:** if one is missing, add it yourself, in the exercise library or right where you pick exercises: in
   Plan, Workout, Progress and past workouts. Give it a name, the muscle it trains most and, if you like, how it's done. It
@@ -16,6 +16,11 @@ bottom of the Profile page.
   the workouts you've done keep it. If you add it again later, its history comes back.
 - **13 more in Ironza's own list:** kettlebell swing, power clean, clean and jerk, snatch, muscle-ups, trap bar deadlift,
   thruster, push press, box jump, bodyweight squat, sit-ups, diamond push-ups and outdoor running. That makes 145.
+
+## v1.14 (2026-12-26)
+
+- **Arnold Split:** the sixth split in the menu under Plan: chest and back, shoulders and arms, then legs, all twice a week.
+- **Two new workout types:** Chest & Back, and Shoulders & Arms. The Arnold Split uses them, and you can put them on any day.
 
 ## v1.13 (2026-12-26)
 
