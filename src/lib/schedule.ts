@@ -45,3 +45,8 @@ export function pastDates(day: number, first: IsoDate, today: IsoDate): IsoDate[
 export function splitForDate(date: IsoDate, datePlans: DatePlans, weeklyPlan: WeeklyPlan): SplitType {
   return datePlans[date] ?? weeklyPlan[dayOfWeek(date)]
 }
+
+/** An id for each workout of a week that can have the same one twice, so they can be told apart while they're dragged. */
+export function workoutIds(splits: SplitType[]): string[] {
+  return splits.map((split, i) => `${split} ${splits.slice(0, i).filter((other) => other === split).length + 1}`)
+}

@@ -7,6 +7,16 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.15 (2026-12-26)
+
+- **Move the days of your split:** drag a workout up or down to another day, on the page of your split or in Schedule. You
+  no longer have to pick the split again to change its order, and Plan now opens your split straight away.
+- **No more two pull days by accident:** the workouts of a ready-made split can only be moved, not turned into another one.
+  For something else on a day, tap "Pick the workouts yourself" under the week.
+- **One week or every week:** under Dates you move workouts in just the week you see, and can put it back with one tap. That
+  week keeps its order when you change your repeating week later.
+- **A week of your own** can be dragged too, and you still pick what each day is.
+
 ## v1.14 (2026-12-26)
 
 - **Arnold Split:** the sixth split in the menu under Plan: chest and back, shoulders and arms, then legs, all twice a week.

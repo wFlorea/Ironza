@@ -23,6 +23,9 @@ const DragHandleContext = createContext<DragHandleBinding | null>(null)
 
 const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 
+/** Dropped items are already where they belong. Sliding them there again shows as a jump when two of them are alike. */
+const noSlideAfterDrop = () => false
+
 /**
  * A vertical list whose items are dragged up and down by their handle (mouse, touch or keyboard).
  * `onReorder` gets the ids in their new order once an item is dropped somewhere else.
@@ -30,12 +33,15 @@ const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 })
 export function SortableList<T extends string>({
   ids,
   itemName,
+  placeName = (index) => `position ${index + 1} of ${ids.length}`,
   onReorder,
   children,
 }: {
   ids: T[]
   /** Name read out to screen readers while an item is moved. */
   itemName: (id: T) => string
+  /** What a place in the list is called there, when the places have names of their own. */
+  placeName?: (index: number) => string
   onReorder: (ids: T[]) => void
   children: ReactNode
 }) {
@@ -45,7 +51,7 @@ export function SortableList<T extends string>({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
   const name = (itemId: UniqueIdentifier) => itemName(itemId as T)
-  const position = (itemId: UniqueIdentifier) => `position ${ids.indexOf(itemId as T) + 1} of ${ids.length}`
+  const position = (itemId: UniqueIdentifier) => placeName(ids.indexOf(itemId as T))
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return
@@ -76,16 +82,39 @@ export function SortableList<T extends string>({
 }
 
 /** A list item of a `SortableList`, moved by the `DragHandle` inside it. */
-export function SortableItem({ id, className = '', children }: { id: string; className?: string; children: ReactNode }) {
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id })
-  return (
-    <li
+export function SortableItem({
+  id,
+  place,
+  className = '',
+  children,
+}: {
+  id: string
+  /** Shown in front of the item and belongs to the place in the list, like a weekday: it stays there while items move. */
+  place?: ReactNode
+  className?: string
+  children: ReactNode
+}) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    animateLayoutChanges: noSlideAfterDrop,
+  })
+  const Moving = place ? 'div' : 'li'
+  const item = (
+    <Moving
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={`${className} ${isDragging ? 'relative z-10 shadow-2xl shadow-black/60 ring-1 ring-primary' : ''}`}
     >
       <DragHandleContext value={{ attributes, listeners, attach: setActivatorNodeRef }}>{children}</DragHandleContext>
+    </Moving>
+  )
+  return place ? (
+    <li className="flex">
+      {place}
+      {item}
     </li>
+  ) : (
+    item
   )
 }
 

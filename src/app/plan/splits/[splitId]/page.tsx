@@ -10,11 +10,11 @@ import { buttonStyles } from '@/components/ui/styles'
 import { DAYS_OF_WEEK, addDays, dayOfWeek } from '@/lib/date'
 import { plural } from '@/lib/format'
 import { planningWindow } from '@/lib/schedule'
-import { REST_DAY, getSplitOption } from '@/lib/splits'
 import { findWeekSplit, getWeekSplit, musclesInWeek, trainingDays } from '@/lib/week-splits'
 import { getDatePlans, getWeeklyPlan } from '@/lib/data/plans'
 import { getToday } from '@/lib/data/session'
 import type { WeeklyPlan } from '@/lib/types'
+import { SplitDays } from './SplitDays'
 import { UseSplit } from './UseSplit'
 
 type Params = Promise<{ splitId: string }>
@@ -65,11 +65,11 @@ export default async function SplitPage({ params }: { params: Params }) {
         </div>
       </Card>
 
-      <section className="mb-8">
-        <SectionTitle subtitle="What you train on each day">The week</SectionTitle>
-        <Card>
-          <WeekList week={week} />
-        </Card>
+      <section id="week" className="mb-8 scroll-mt-4">
+        <SectionTitle subtitle={isCurrent ? 'Drag a workout to move it to another day' : 'What you train on each day'}>
+          {isCurrent ? 'Your week' : 'The week'}
+        </SectionTitle>
+        <SplitDays week={week} isCurrent={isCurrent} />
       </section>
 
       <section className="mb-8">
@@ -100,32 +100,6 @@ export default async function SplitPage({ params }: { params: Params }) {
         </Card>
       </section>
     </Page>
-  )
-}
-
-function WeekList({ week }: { week: WeeklyPlan }) {
-  return (
-    <ol className="space-y-3">
-      {week.map((split, day) => {
-        const option = getSplitOption(split)
-        const isRest = split === REST_DAY
-        return (
-          <li key={day} className={`flex items-center gap-3 ${isRest ? 'text-muted' : ''}`}>
-            <span className="w-9 shrink-0 text-xs font-bold text-muted">{DAYS_OF_WEEK[day].slice(0, 3)}</span>
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${isRest ? 'bg-sunken/60' : 'bg-primary/15'}`}
-              aria-hidden
-            >
-              {option.emoji}
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-bold">{isRest ? 'Rest' : option.name}</span>
-              {!isRest && <span className="block text-xs text-muted">{option.description}</span>}
-            </span>
-          </li>
-        )
-      })}
-    </ol>
   )
 }
 
