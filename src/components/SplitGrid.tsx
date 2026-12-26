@@ -1,6 +1,7 @@
 import { Check, Loader2 } from 'lucide-react'
 import { WORKOUT_SPLIT_OPTIONS } from '@/lib/splits'
 import type { SplitType, WorkoutSplit } from '@/lib/types'
+import { SplitPicture } from './ui/MusclePicture'
 
 /** The workout types, to pick one. */
 export function SplitGrid({
@@ -26,13 +27,11 @@ export function SplitGrid({
           onClick={() => onPick(option.id)}
           disabled={opening !== null}
           aria-pressed={selected && option.id === selected}
-          className={`flex items-center gap-2 rounded-xl border bg-sunken p-3 text-left text-xs font-bold text-foreground/90 transition-colors hover:border-primary disabled:opacity-60 ${
+          className={`flex items-center gap-2.5 rounded-xl border bg-sunken p-1.5 pr-3 text-left text-xs font-bold text-foreground/90 transition-colors hover:border-primary disabled:opacity-60 max-[359px]:gap-2 max-[359px]:pr-1 ${
             option.id === selected ? 'border-primary' : 'border-border'
           }`}
         >
-          <span className="text-lg" aria-hidden>
-            {option.emoji}
-          </span>
+          <SplitPicture split={option.id} className="h-12 w-12 rounded-lg max-[359px]:h-9 max-[359px]:w-9" />
           <span className="flex-1">{option.name}</span>
           {option.id === opening && <Loader2 size={14} className="animate-spin text-primary" />}
           {option.id === selected && <Check size={14} className="text-primary" />}

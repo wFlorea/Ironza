@@ -7,6 +7,13 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.16 (2026-12-26)
+
+- **See what you train:** the shield, the gorilla and the other icons are gone. Every workout now has a picture of the same
+  figure with the muscles it trains in gold: chest, shoulders and triceps for Push Day, the back and biceps for Pull Day.
+  You see them on the dashboard, in Schedule, under Plan and Splits, in the Workout tab and in past workouts.
+- **Exercises** have one too: your personal bests under Progress show the muscle that each exercise trains.
+
 ## v1.15 (2026-12-26)
 
 - **Move the days of your split:** drag a workout up or down to another day, on the page of your split or in Schedule. You

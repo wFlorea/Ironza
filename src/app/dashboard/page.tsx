@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, Calendar, ChevronRight, ClipboardList, Coffee, Du
 import type { ReactNode } from 'react'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
 import { Meter } from '@/components/ui/Meter'
+import { SplitPicture } from '@/components/ui/MusclePicture'
 import { Page, SectionTitle } from '@/components/ui/Page'
 import { PlateMark } from '@/components/ui/PlateMark'
 import { buttonStyles } from '@/components/ui/styles'
@@ -123,7 +124,14 @@ export default async function DashboardPage() {
         <>
           <SectionTitle subtitle={DAYS_OF_WEEK[dayOfWeek(workoutDate)]}>Today</SectionTitle>
           <Card className="relative mb-8 overflow-hidden">
-            <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
+            {split === REST_DAY ? (
+              <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
+            ) : (
+              <SplitPicture
+                split={split}
+                className="pointer-events-none absolute right-0 top-0 h-40 w-40 [mask-image:radial-gradient(circle_at_70%_35%,black_45%,transparent_72%)]"
+              />
+            )}
 
             {split === REST_DAY ? (
               <div className="relative space-y-4">
@@ -147,10 +155,8 @@ export default async function DashboardPage() {
             ) : (
               <div className="relative">
                 <WorkoutStatus day={workout} />
-                <h3 className="mt-3 font-display text-2xl font-bold">
-                  {getSplitOption(split).emoji} {getSplitOption(split).name}
-                </h3>
-                <p className="mt-1 text-sm text-muted">
+                <h3 className="mt-3 pr-32 font-display text-2xl font-bold">{getSplitOption(split).name}</h3>
+                <p className="mt-1 pr-32 text-sm text-muted">
                   {plural(exercises.length, 'exercise')}. {workoutSummary(workout)}
                 </p>
 

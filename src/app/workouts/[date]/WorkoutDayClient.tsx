@@ -2,11 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, useTransition } from 'react'
 import Link from 'next/link'
-import { CalendarPlus, Check, ChevronLeft, Loader2, NotebookPen, Pencil } from 'lucide-react'
+import { CalendarPlus, Check, ChevronLeft, Loader2, NotebookPen, Pencil, Plus } from 'lucide-react'
 import { refreshPage } from '@/app/actions'
 import { pendingChanges, sendChanges, subscribe } from '@/app/tracker/outbox'
 import { SplitGrid } from '@/components/SplitGrid'
 import { Alert, Card, StatItem, cardStyles } from '@/components/ui/Card'
+import { SplitPicture, headerPicture } from '@/components/ui/MusclePicture'
 import { PageHeader } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { attempt } from '@/lib/attempt'
@@ -70,13 +71,13 @@ export function WorkoutDayClient({
     )
   }
 
-  const { emoji, name } = getSplitOption(saved.split)
   const hasSets = saved.sets.length > 0
   return (
     <>
       <PageHeader
         eyebrow={dateLabel}
-        title={hasSets ? `${emoji} ${name}` : 'No workout'}
+        title={hasSets ? getSplitOption(saved.split).name : 'No workout'}
+        picture={hasSets && <SplitPicture split={saved.split} className={headerPicture} />}
         action={
           <Link href={backTo.href} className={buttonStyles.chip}>
             <ChevronLeft size={13} /> {backTo.label}
@@ -238,7 +239,7 @@ function AddWorkout({
       {error && <Alert>{error}</Alert>}
       {isWorkoutSplit(plannedSplit) && (
         <button type="button" onClick={() => pick(plannedSplit)} disabled={isPending} className={`${buttonStyles.primary} w-full`}>
-          {opening === plannedSplit ? <Loader2 size={18} className="animate-spin" /> : <span aria-hidden>{getSplitOption(plannedSplit).emoji}</span>}
+          {opening === plannedSplit ? <Loader2 size={18} className="animate-spin" /> : <Plus size={18} />}
           Add {getSplitOption(plannedSplit).name}
         </button>
       )}

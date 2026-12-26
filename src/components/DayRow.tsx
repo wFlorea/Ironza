@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import Link from 'next/link'
 import { ChevronDown, ChevronRight } from 'lucide-react'
+import { SplitPicture } from '@/components/ui/MusclePicture'
 import { DragHandle, SortableItem, SortableList } from '@/components/ui/Sortable'
 import { DAYS_OF_WEEK, formatDate } from '@/lib/date'
 import { workoutIds } from '@/lib/schedule'
@@ -107,14 +108,7 @@ export function DayRow({
 
   const summary = (
     <>
-      <span
-        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl ${
-          isRest ? 'bg-surface-hover/60' : 'bg-primary/20'
-        } ${isPast ? 'opacity-50' : ''}`}
-        aria-hidden
-      >
-        {option.emoji}
-      </span>
+      <SplitPicture split={split} className={`h-12 w-12 rounded-xl ${isPast ? 'opacity-50' : ''}`} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className={`text-sm font-extrabold ${isPast || isRest ? 'text-foreground/70' : 'text-white'}`}>
