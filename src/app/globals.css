@@ -24,6 +24,9 @@
   --color-success: #22c55e;
   --color-success-solid: #22c55e;
 
+  /* The red in the muscle pictures: what a workout trains most. The muscles that help are in `primary`. */
+  --color-trained: #DC3A37;
+
   --color-border: #45454b;
   /* The edge of something you can use, like an input: must stand out from what's behind it. */
   --color-control: #8c8593;

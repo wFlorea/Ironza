@@ -7,6 +7,12 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.16.1 (2026-12-26)
+
+- **Red and yellow muscles:** the pictures now show what a workout trains most in red, and what helps in yellow. Push Day
+  has a red chest with yellow shoulders and triceps, so it no longer looks almost the same as Chest Day. The key to the
+  colours is under Plan and in the splits menu.
+
 ## v1.16 (2026-12-26)
 
 - **See what you train:** the shield, the gorilla and the other icons are gone. Every workout now has a picture of the same

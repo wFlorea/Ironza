@@ -1,6 +1,7 @@
 import { LayoutGrid } from 'lucide-react'
 import { cardStyles } from '@/components/ui/Card'
 import { MenuLink } from '@/components/ui/MenuLink'
+import { MuscleKey } from '@/components/ui/MusclePicture'
 import { Page, PageHeader, SectionTitle } from '@/components/ui/Page'
 import { getRoutine, isCustomRoutine } from '@/lib/routines'
 import { WORKOUT_SPLIT_OPTIONS, orderWorkoutSplits } from '@/lib/splits'
@@ -31,6 +32,7 @@ export default async function PlanPage() {
         />
       </div>
       <SectionTitle subtitle="The exercises for each workout">Routines</SectionTitle>
+      <MuscleKey className="mb-3" />
       <PlanClient splits={orderWorkoutSplits(settings.splitOrder)} routines={routines} customSplits={customSplits} />
     </Page>
   )
