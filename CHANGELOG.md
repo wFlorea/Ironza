@@ -9,8 +9,7 @@ bottom of the Profile page.
 
 ## v1.18.3 (2026-12-27)
 
-- **Leg Day** has a new picture: the whole figure in a barbell squat, with the legs in gold. On Home it stands on the button.
-- The inner thighs are in the darker gold there, because they help in a squat.
+- **Leg Day** shows both legs from the front again, now with the inner thighs where they belong.
 
 ## v1.18.2 (2026-12-27)
 
