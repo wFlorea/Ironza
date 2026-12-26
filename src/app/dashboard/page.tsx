@@ -3,7 +3,7 @@ import { ArrowRight, BookOpen, Calendar, ChevronRight, ClipboardList, Coffee, Du
 import type { ReactNode } from 'react'
 import { Card, StatItem, cardStyles } from '@/components/ui/Card'
 import { Meter } from '@/components/ui/Meter'
-import { SplitPicture } from '@/components/ui/MusclePicture'
+import { CornerPicture } from '@/components/ui/MusclePicture'
 import { Page, SectionTitle } from '@/components/ui/Page'
 import { PlateMark } from '@/components/ui/PlateMark'
 import { ProfilePicture } from '@/components/ui/ProfilePicture'
@@ -137,10 +137,7 @@ export default async function DashboardPage() {
             {split === REST_DAY ? (
               <PlateMark size={180} className="pointer-events-none absolute -right-14 -top-12 text-white/[0.05]" />
             ) : (
-              <SplitPicture
-                split={split}
-                className="pointer-events-none absolute right-0 top-0 h-40 w-40 [mask-image:radial-gradient(circle_at_70%_35%,black_45%,transparent_72%)]"
-              />
+              <CornerPicture split={split} />
             )}
 
             {split === REST_DAY ? (
