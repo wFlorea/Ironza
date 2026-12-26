@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, Calendar, ClipboardList, Coffee, Dumbbell, LayoutGrid } from 'lucide-react'
 import { Card, EmptyState } from '@/components/ui/Card'
+import { SplitPicture, headerPicture } from '@/components/ui/MusclePicture'
 import { Page, PageHeader } from '@/components/ui/Page'
 import { buttonStyles } from '@/components/ui/styles'
 import { dayOfWeek, formatDate } from '@/lib/date'
@@ -49,7 +50,7 @@ export default async function TrackerPage() {
     })
     return (
       <Page>
-        <PageHeader eyebrow={dateLabel} title={`${option.emoji} ${option.name}`} action={planLink} />
+        <PageHeader eyebrow={dateLabel} title={option.name} picture={<SplitPicture split={split} className={headerPicture} />} action={planLink} />
         <TrackerClient
           key={day.id}
           day={day}
@@ -115,7 +116,7 @@ export default async function TrackerPage() {
 
   return (
     <Page>
-      <PageHeader eyebrow={dateLabel} title={`${option.emoji} ${option.name}`} action={planLink} />
+      <PageHeader eyebrow={dateLabel} title={option.name} picture={<SplitPicture split={split} className={headerPicture} />} action={planLink} />
       {exercises.length === 0 ? (
         <EmptyState
           icon={<Dumbbell size={32} />}

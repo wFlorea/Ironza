@@ -34,6 +34,16 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // The muscle pictures: a phone keeps them for a day, and after that shows them while it looks for newer ones.
+        source: '/muscles/:picture',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=2592000',
+          },
+        ],
+      },
+      {
         // The service worker: browsers should always pick up a new version.
         source: '/sw.js',
         headers: [

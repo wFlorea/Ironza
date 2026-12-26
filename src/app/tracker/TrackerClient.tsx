@@ -371,11 +371,7 @@ export function TrackerClient({
         open={pickerOpen}
         onClose={() => setPickerOpen(false)}
         title="Add exercise"
-        eyebrow={
-          <>
-            <span aria-hidden>{split.emoji}</span> Today’s {split.name}
-          </>
-        }
+        eyebrow={`Today’s ${split.name}`}
       >
         <ExerciseBrowser
           scrollable
