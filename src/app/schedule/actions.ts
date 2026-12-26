@@ -100,7 +100,7 @@ async function keepPastDays(week: WeeklyPlan, days: number[]) {
 async function changeWeek(changes: { day: number; split: SplitType }[]): Promise<ActionResult> {
   const [{ user, supabase }, week] = await Promise.all([getSession(), getWeeklyPlan()])
   const changedDays = changes.filter(({ day, split }) => split !== week[day]).map(({ day }) => day)
-  const pastError = await keepPastDays(week, changedDays)
+  const pastError = changedDays.length === 0 ? null : await keepPastDays(week, changedDays)
   if (pastError) return dbFail('changeWeek', pastError, 'Could not save the weekly plan. Please try again.')
   const { error } = await supabase.from('weekly_plans').upsert(
     changes.map(({ day, split }) => ({ user_id: user.id, day_of_week: day, split })),
