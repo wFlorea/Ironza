@@ -36,8 +36,6 @@ export type SplitType =
   | 'Chest'
   | 'Back'
   | 'Shoulders'
-  | 'Chest & Back'
-  | 'Shoulders & Arms'
   | 'Cardio & Core'
   | 'Full Body'
   | 'Rest Day'

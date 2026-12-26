@@ -14,8 +14,6 @@ export const DEFAULT_ROUTINES: Record<WorkoutSplit, string[]> = {
   Chest: ['ex-001', 'ex-002', 'ex-008', 'ex-006', 'ex-010'],
   Back: ['ex-011', 'ex-013', 'ex-012', 'ex-015', 'ex-016'],
   Shoulders: ['ex-033', 'ex-034', 'ex-035', 'ex-037', 'ex-038'],
-  'Chest & Back': ['ex-001', 'ex-013', 'ex-002', 'ex-012', 'ex-006', 'ex-015'],
-  'Shoulders & Arms': ['ex-034', 'ex-035', 'ex-038', 'ex-041', 'ex-048', 'ex-043', 'ex-046'],
   'Cardio & Core': ['ex-057', 'ex-054', 'ex-051', 'ex-052', 'ex-053'],
   'Full Body': ['ex-021', 'ex-001', 'ex-013', 'ex-033', 'ex-023', 'ex-051'],
 }
