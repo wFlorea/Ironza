@@ -7,10 +7,9 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
-## v1.18.2 (2026-12-26)
+## v1.18.2 (2026-12-27)
 
-- **Leg Day** has a new picture: the whole figure in a barbell squat, with the legs in gold. On Home it stands on the button.
-- The inner thighs are in the darker gold there, because they help in a squat.
+- The inner thighs no longer hang down between the legs in the pictures of **Leg Day**, **Lower Body**, hamstrings and glutes.
 
 ## v1.18.1 (2026-12-26)
 
