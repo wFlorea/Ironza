@@ -1,14 +1,15 @@
 import 'server-only'
 import { cache } from 'react'
 import { addDays } from '@/lib/date'
-import { resolveItems, workoutChanges } from '@/lib/routines'
-import { isStillGoing } from '@/lib/schedule'
+import { getRoutine, resolveItems, workoutChanges } from '@/lib/routines'
+import { isAddedLater, isStillGoing } from '@/lib/schedule'
 import { DEFAULT_REPS } from '@/lib/sets'
 import { REST_DAY, isSplitType } from '@/lib/splits'
-import type { DaySummary, IsoDate, PlannedExercise, RoutineItem, SetValues, WorkoutDay, WorkoutSet } from '@/lib/types'
+import type { DaySummary, IsoDate, PastWorkout, PlannedExercise, RoutineItem, SetValues, WorkoutDay, WorkoutSet } from '@/lib/types'
 import { allRows } from './all-rows'
 import { getCustomExercises } from './exercises'
-import { getSession } from './session'
+import { getRoutineTemplates } from './plans'
+import { getSession, getTimeZone } from './session'
 
 export const SET_COLUMNS = 'id, exercise_id, exercise_name, set_number, actual_reps, actual_weight, is_completed'
 
@@ -34,20 +35,21 @@ export function toWorkoutSet(row: SetRow): WorkoutSet {
   }
 }
 
-/** Sets in the order they should be shown: by when the exercise was added, then by set number. */
-export function sortSets(sets: WorkoutSet[]): WorkoutSet[] {
-  const firstSeen = new Map<string, number>()
-  sets.forEach((s, i) => {
-    if (!firstSeen.has(s.exercise_id)) firstSeen.set(s.exercise_id, i)
-  })
+/**
+ * Sets in the order they should be shown: the exercises of `routine` first, the others by when they were added, and then
+ * by set number.
+ */
+export function sortSets(sets: WorkoutSet[], routine: RoutineItem[] = []): WorkoutSet[] {
+  const exerciseIds = [...new Set([...routine.map((item) => item.exerciseId), ...sets.map((s) => s.exercise_id)])]
+  const position = new Map(exerciseIds.map((id, i) => [id, i]))
   return [...sets].sort(
-    (a, b) => firstSeen.get(a.exercise_id)! - firstSeen.get(b.exercise_id)! || a.set_number - b.set_number
+    (a, b) => position.get(a.exercise_id)! - position.get(b.exercise_id)! || a.set_number - b.set_number
   )
 }
 
 /** Today's workout; just after midnight that can still be yesterday's (see `isStillGoing`), until today's has started. */
 export const getCurrentWorkout = cache(async (today: IsoDate): Promise<WorkoutDay | null> => {
-  const { user, supabase } = await getSession()
+  const [{ user, supabase }, timeZone] = await Promise.all([getSession(), getTimeZone()])
   const { data, error } = await supabase
     .from('workout_logs')
     .select(`id, date, split, finished_at, workout_sets(${SET_COLUMNS}, created_at)`)
@@ -61,7 +63,7 @@ export const getCurrentWorkout = cache(async (today: IsoDate): Promise<WorkoutDa
   const goesOn =
     !todays?.workout_sets.length &&
     yesterdays &&
-    isStillGoing(yesterdays.finished_at, yesterdays.workout_sets.at(-1)?.created_at, new Date())
+    isStillGoing(yesterdays.finished_at, yesterdays.workout_sets.at(-1)?.created_at, new Date(), timeZone)
   const log = goesOn ? yesterdays : todays
   if (!log) return null
 
@@ -73,6 +75,29 @@ export const getCurrentWorkout = cache(async (today: IsoDate): Promise<WorkoutDa
     sets: sortSets(log.workout_sets.map(toWorkoutSet)),
   }
 })
+
+/** The workout of a day that's over, with its notes; null when nothing was logged or planned for just that day. */
+export async function getPastWorkout(date: IsoDate): Promise<PastWorkout | null> {
+  const [{ user, supabase }, templates] = await Promise.all([getSession(), getRoutineTemplates()])
+  const { data: log, error } = await supabase
+    .from('workout_logs')
+    .select(`id, split, workout_sets(${SET_COLUMNS}), workout_notes(exercise_id, note)`)
+    .eq('user_id', user.id)
+    .eq('date', date)
+    .order('created_at', { referencedTable: 'workout_sets' })
+    .maybeSingle()
+  if (error) throw new Error(`Could not load the workout: ${error.message}`)
+  if (!log) return null
+
+  const split = isSplitType(log.split) ? log.split : REST_DAY
+  return {
+    id: log.id,
+    date,
+    split,
+    sets: sortSets(log.workout_sets.map(toWorkoutSet), getRoutine(split, templates)),
+    notes: Object.fromEntries(log.workout_notes.map((row) => [row.exercise_id, row.note])),
+  }
+}
 
 /** Rows read per lookup; enough for the last few sessions of every exercise in a routine. */
 const LAST_PERFORMANCE_ROWS = 500
@@ -94,7 +119,7 @@ export async function getLastPerformance(exerciseIds: string[], before: IsoDate)
     .lt('workout_logs.date', before)
     .in('exercise_id', exerciseIds)
     .or('is_completed.eq.true,actual_weight.gt.0')
-    .order('created_at', { ascending: false })
+    .order('workout_logs(date)', { ascending: false })
     .limit(LAST_PERFORMANCE_ROWS)
   if (error) throw new Error(`Could not load your previous sets: ${error.message}`)
 
@@ -175,7 +200,7 @@ export const getWorkoutHistory = cache(async (): Promise<DaySummary[]> => {
   const { data, error } = await allRows((from, to) =>
     supabase
       .from('workout_logs')
-      .select('date, split, finished_at, workout_sets(exercise_id, is_completed)')
+      .select('date, split, finished_at, created_at, workout_sets(exercise_id, is_completed)')
       .eq('user_id', user.id)
       .order('date')
       .range(from, to)
@@ -194,6 +219,7 @@ export const getWorkoutHistory = cache(async (): Promise<DaySummary[]> => {
       totalExercises: exerciseIds.size,
       completedExercises: exerciseIds.size - unfinishedIds.size,
       finished: row.finished_at !== null,
+      addedLater: isAddedLater(row.date, row.created_at),
     }
   })
 })

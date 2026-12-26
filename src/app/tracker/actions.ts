@@ -3,14 +3,14 @@
 import { revalidatePath } from 'next/cache'
 import { MAX_NOTE_LENGTH, WHOLE_WORKOUT } from '@/lib/notes'
 import { resolveRoutine } from '@/lib/routines'
-import { DEFAULT_REPS, MAX_REPS, MAX_SETS_PER_EXERCISE, MAX_WEIGHT_KG, MIN_SETS_PER_EXERCISE, isValidSetCount } from '@/lib/sets'
+import { DEFAULT_REPS, MAX_SETS_PER_EXERCISE, MIN_SETS_PER_EXERCISE, checkSetPatch, isValidSetCount } from '@/lib/sets'
 import { isSplitType, isWorkoutSplit } from '@/lib/splits'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
 import { findExercise, getCustomExercises } from '@/lib/data/exercises'
 import { getRoutineTemplates } from '@/lib/data/plans'
 import { getSession, getToday } from '@/lib/data/session'
 import { SET_COLUMNS, seedSets, sortSets, toWorkoutSet } from '@/lib/data/workouts'
-import type { ActionResult, SetValues, WorkoutSet, WorkoutSplit } from '@/lib/types'
+import type { ActionResult, SetPatch, SetValues, WorkoutSet, WorkoutSplit } from '@/lib/types'
 
 /** Postgres' error code for a duplicate key. */
 const UNIQUE_VIOLATION = '23505'
@@ -54,27 +54,6 @@ export async function startWorkout(split: WorkoutSplit): Promise<ActionResult> {
   return ok()
 }
 
-export type SetPatch = Partial<Pick<WorkoutSet, 'actual_reps' | 'actual_weight' | 'is_completed'>>
-
-function validatePatch(patch: SetPatch): SetPatch | string {
-  const clean: SetPatch = {}
-  if (patch.actual_reps !== undefined) {
-    const reps = patch.actual_reps
-    if (!Number.isInteger(reps) || reps < 0 || reps > MAX_REPS) return `Reps must be a whole number from 0 to ${MAX_REPS}.`
-    clean.actual_reps = reps
-  }
-  if (patch.actual_weight !== undefined) {
-    const weight = patch.actual_weight
-    if (!Number.isFinite(weight) || weight < 0 || weight > MAX_WEIGHT_KG) return `Weight must be between 0 and ${MAX_WEIGHT_KG} kg.`
-    clean.actual_weight = Math.round(weight * 100) / 100
-  }
-  if (patch.is_completed !== undefined) {
-    if (typeof patch.is_completed !== 'boolean') return 'Invalid value.'
-    clean.is_completed = patch.is_completed
-  }
-  return Object.keys(clean).length > 0 ? clean : 'Nothing to save.'
-}
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /**
@@ -90,7 +69,7 @@ export async function addSet(
   const exercise = await findExercise(exerciseId)
   if (typeof logId !== 'string' || !exercise) return fail('Unknown exercise.')
   if (typeof setId !== 'string' || !UUID.test(setId)) return fail('Invalid set.')
-  const clean = validatePatch({
+  const clean = checkSetPatch({
     actual_reps: values?.actual_reps ?? DEFAULT_REPS,
     actual_weight: values?.actual_weight ?? 0,
   })
@@ -163,7 +142,7 @@ export async function addExerciseToWorkout(
 }
 
 export async function updateSet(setId: string, patch: SetPatch): Promise<ActionResult> {
-  const clean = validatePatch(patch ?? {})
+  const clean = checkSetPatch(patch ?? {})
   if (typeof clean === 'string') return fail(clean)
 
   const { supabase } = await getSession()

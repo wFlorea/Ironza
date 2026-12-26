@@ -4,9 +4,11 @@ import { revalidatePath } from 'next/cache'
 import { dayOfWeek, isIsoDate } from '@/lib/date'
 import { isSplitType } from '@/lib/splits'
 import { pastDates, planningWindow } from '@/lib/schedule'
+import { planStart } from '@/lib/streak'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
 import { getSession, getToday } from '@/lib/data/session'
 import { getWeeklyPlan } from '@/lib/data/plans'
+import { getWorkoutHistory } from '@/lib/data/workouts'
 import type { ActionResult, IsoDate, SplitType, WeeklyPlan } from '@/lib/types'
 
 function revalidateSchedule() {
@@ -73,27 +75,19 @@ export async function resetScheduleDay(date: IsoDate): Promise<ActionResult<Spli
  * missed workouts look at the plan of each date, so a new week would otherwise rewrite them. Answers with any error.
  */
 async function keepPastDays(week: WeeklyPlan, days: number[]) {
-  const [{ user, supabase }, today] = await Promise.all([getSession(), getToday()])
-  // Nothing counts before the first day that was logged or planned.
-  const { data: first, error } = await supabase
-    .from('workout_logs')
-    .select('date')
-    .eq('user_id', user.id)
-    .order('date')
-    .limit(1)
-    .maybeSingle()
-  if (error) return error
+  const [{ user, supabase }, today, history] = await Promise.all([getSession(), getToday(), getWorkoutHistory()])
+  const first = planStart(history)
   if (!first) return null
   const past = days.flatMap((day) =>
-    pastDates(day, first.date, today).map((date) => ({ user_id: user.id, date, split: week[day] }))
+    pastDates(day, first, today).map((date) => ({ user_id: user.id, date, split: week[day] }))
   )
   if (past.length === 0) return null
 
   // Dates that have a plan of their own keep it.
-  const { error: saveError } = await supabase
+  const { error } = await supabase
     .from('workout_logs')
     .upsert(past, { onConflict: 'user_id,date', ignoreDuplicates: true })
-  return saveError
+  return error
 }
 
 /** Sets the splits weekdays use from today on, whenever a date has no plan of its own. */

@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
+import { useCallback, useEffect, useRef, useState, useTransition, type ReactNode } from 'react'
 import Link from 'next/link'
 import { Check, CloudOff, Dumbbell, Loader2, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react'
 import { ExerciseBrowser } from '@/components/ExerciseBrowser'
@@ -11,10 +11,10 @@ import { useCustomExercises } from '@/components/use-custom-exercises'
 import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
 import { formatWeight, plural } from '@/lib/format'
 import { WHOLE_WORKOUT } from '@/lib/notes'
-import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, setsToFill } from '@/lib/sets'
+import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, readSetValue, renumber, setsToFill } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
 import type { CustomExercise, Exercise, PlannedExercise, PreviousNote, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutNotes, WorkoutSet } from '@/lib/types'
-import { fromKg, roundWeight, toKg } from '@/lib/units'
+import { fromKg, roundWeight } from '@/lib/units'
 import { useSetPersistence } from './hooks'
 import { EarlierNote, NoteBox } from './NoteBox'
 import { applyChanges, applyNoteChanges, type TrackerChange } from './outbox'
@@ -31,12 +31,6 @@ interface NewRecord {
   exerciseName: string
   weight: number
   previous: number
-}
-
-/** Numbers an exercise's sets 1, 2, 3… in the order they are listed. */
-function renumber(sets: WorkoutSet[], exerciseId: string): WorkoutSet[] {
-  let number = 0
-  return sets.map((s) => (s.exercise_id === exerciseId ? { ...s, set_number: ++number } : s))
 }
 
 /** Puts a set whose delete failed back in its old place. */
@@ -153,9 +147,7 @@ export function TrackerClient({
 
   /** Saves what's typed into a set, and copies it to the sets after it that had the same value. */
   function changeValue(set: WorkoutSet, field: keyof SetValues, input: string) {
-    const parsed = field === 'actual_weight' ? Math.round(toKg(parseFloat(input), weightUnit) * 100) / 100 : parseInt(input, 10)
-    const max = field === 'actual_weight' ? MAX_WEIGHT_KG : MAX_REPS
-    const value = Number.isFinite(parsed) ? Math.min(Math.max(parsed, 0), max) : 0
+    const value = readSetValue(field, input, weightUnit)
     const filled = sets.filter((s) => fillIds.current.includes(s.id) && !s.is_completed)
     for (const { id } of [set, ...filled]) {
       patchLocal(id, { [field]: value })
@@ -328,9 +320,15 @@ export function TrackerClient({
             onDelete={deleteSet}
             unit={weightUnit}
             previousNote={notes?.previous[exerciseId]}
-            note={notes ? (noteTexts[exerciseId] ?? '') : null}
-            onSaveNote={(note) => saveNote(exerciseId, note)}
-          />
+          >
+            {notes && (
+              <NoteBox
+                label={getExercise(exerciseId, custom)?.name ?? 'this exercise'}
+                note={noteTexts[exerciseId] ?? ''}
+                onSave={(note) => saveNote(exerciseId, note)}
+              />
+            )}
+          </ExerciseCard>
         ))
       )}
 
@@ -415,7 +413,8 @@ export function TrackerClient({
   )
 }
 
-function ExerciseCard({
+/** An exercise of a workout with its sets to fill in, here and on the page of a past workout. */
+export function ExerciseCard({
   index,
   exercise,
   sets,
@@ -426,10 +425,10 @@ function ExerciseCard({
   onChange,
   onToggle,
   onDelete,
+  onRemove,
   unit,
   previousNote,
-  note,
-  onSaveNote,
+  children,
 }: {
   index: number
   exercise: Exercise | undefined
@@ -442,11 +441,12 @@ function ExerciseCard({
   onChange: (set: WorkoutSet, field: keyof SetValues, input: string) => void
   onToggle: (set: WorkoutSet) => void
   onDelete: (set: WorkoutSet) => void
+  /** Takes the exercise out of the workout, with its sets and note. */
+  onRemove?: () => void
   unit: WeightUnit
   previousNote?: PreviousNote
-  /** This workout's note; null when the notes couldn't be loaded. */
-  note: string | null
-  onSaveNote: (note: string) => Promise<string | null>
+  /** This workout's note, under the sets. */
+  children?: ReactNode
 }) {
   const name = exercise?.name ?? sets[0]?.exercise_name ?? 'Exercise'
   const ordered = [...sets].sort((a, b) => a.set_number - b.set_number)
@@ -470,13 +470,23 @@ function ExerciseCard({
         >
           {allDone ? <Check size={15} strokeWidth={3} className={toggled ? 'animate-pop' : ''} /> : index + 1}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="text-base font-extrabold text-white">{name}</h3>
           <span className="text-[11px] text-muted">
             {exercise && `${MUSCLE_GROUP_LABELS[exercise.muscle_group]} · `}
             {doneCount} / {plural(ordered.length, 'set')} done
           </span>
         </div>
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remove ${name}`}
+            className="press flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted hover:bg-error/15 hover:text-error [--press-scale:0.85]"
+          >
+            <X size={18} />
+          </button>
+        )}
       </header>
 
       <div className="space-y-2.5 p-4">
@@ -518,7 +528,7 @@ function ExerciseCard({
           {ordered.length === 0 ? `Add ${plural(plannedSets, 'set')}` : `Add set ${ordered.length + 1}`}
         </button>
 
-        {note !== null && <NoteBox label={name} note={note} onSave={onSaveNote} />}
+        {children}
       </div>
     </section>
   )

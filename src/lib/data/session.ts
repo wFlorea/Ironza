@@ -20,11 +20,14 @@ export async function getSession() {
   return { user, supabase }
 }
 
-/** Today's date in the user's time zone (falls back to UTC until the browser reports it). */
-export const getToday = cache(async (): Promise<IsoDate> => {
+/** The user's time zone (UTC until the browser reports it). */
+export async function getTimeZone(): Promise<string> {
   const timeZone = (await cookies()).get(TIMEZONE_COOKIE)?.value
-  return todayIn(timeZone && isValidTimeZone(timeZone) ? timeZone : 'UTC')
-})
+  return timeZone && isValidTimeZone(timeZone) ? timeZone : 'UTC'
+}
+
+/** Today's date in the user's time zone. */
+export const getToday = cache(async (): Promise<IsoDate> => todayIn(await getTimeZone()))
 
 export function getDisplayName(user: AuthUser): string {
   const name = user.user_metadata?.name

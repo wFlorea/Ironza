@@ -13,7 +13,8 @@ type Filter = 'recommended' | 'all' | 'own' | MuscleGroup
 
 /**
  * Searchable, filterable exercise list, where people can also add their own. Used by the library page, which is where
- * those are edited, and by the Plan, Workout and Progress pickers (with `onAdd`, which a new exercise goes to as well).
+ * those are edited, and by the pickers in Plan, Workout, Progress and past workouts (with `onAdd`, which a new exercise
+ * goes to as well).
  */
 export function ExerciseBrowser({
   custom,

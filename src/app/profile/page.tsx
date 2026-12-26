@@ -67,7 +67,7 @@ export default async function ProfilePage() {
       </section>
 
       <section className="mb-8">
-        <SectionTitle subtitle="Days you completed at least one set">Gym history</SectionTitle>
+        <SectionTitle subtitle="Tap a day to see its workout, correct it, or add one you forgot">Gym history</SectionTitle>
         <GymHistoryCalendar today={today} gymDates={gymDates} />
       </section>
 

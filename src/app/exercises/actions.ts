@@ -17,14 +17,8 @@ const UNIQUE_VIOLATION = '23505'
 
 const nameTaken = (name: string) => fail(`There’s already an exercise called ${name}.`)
 
-/** Every page that lists or names exercises. */
-function revalidateExercises() {
-  revalidatePath('/exercises')
-  revalidatePath('/plan')
-  revalidatePath('/tracker')
-  revalidatePath('/progress')
-  revalidatePath('/dashboard')
-}
+/** Nearly every page lists, names or counts exercises. */
+const revalidateExercises = () => revalidatePath('/', 'layout')
 
 /** Adds an exercise of the user's own. One they deleted earlier comes back, with everything they logged for it. */
 export async function createExercise(details: ExerciseDetails): Promise<ActionResult<CustomExercise>> {

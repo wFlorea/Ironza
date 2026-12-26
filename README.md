@@ -38,6 +38,8 @@ as a PWA and works like a native app.
 - **Stays in sync with your plan:** if you edit a routine, "Sync with plan" adds or removes exercises and
   sets in today's workout to match it.
 - **Workout summary:** when you finish a workout, you see how many sets you completed and your total volume.
+- **Past workouts:** open any earlier day to see what you did, correct or delete it, or add a workout you forgot to log.
+  Personal bests, charts and your streak follow.
 
 ### Track what you eat
 - **Food search:** search for what you ate, type in how many grams you had, and the calories and macros are
@@ -70,7 +72,8 @@ as a PWA and works like a native app.
   today's calories, and your BMI and goal.
 - **Streaks:** every day you train adds to your streak. Rest days don't break it, and each month you get
   3 automatic "restores" for workouts you miss.
-- **Gym history:** a monthly calendar that marks every day you trained, plus your total workouts and sets.
+- **Gym history:** a monthly calendar that marks every day you trained and opens its workout, plus your total workouts
+  and sets.
 - **Progress charts:** for each exercise, a chart of the heaviest set from every workout, your personal
   best, your estimated one-rep max, and how much you've gained since your first workout. Pin the lifts you care
   about most so they appear at the top.
@@ -164,6 +167,7 @@ src/
 │   ├── schedule/        # Which split you train on each day
 │   ├── plan/            # Routines for each split
 │   ├── tracker/         # Set-by-set workout logging and rest timer
+│   ├── workouts/        # The workout of an earlier day: look back, correct, or add one that was forgotten
 │   ├── exercises/       # Exercise library
 │   ├── progress/        # Per-exercise progress charts
 │   ├── food/            # Food log, food search and daily calorie and macro goals
