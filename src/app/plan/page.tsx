@@ -30,10 +30,10 @@ export default async function PlanPage() {
       <PageHeader title="Plan" subtitle="What you train in a week, and the exercises for each workout." />
       <div className={`${cardStyles} mb-8 overflow-hidden`}>
         <MenuLink
-          href="/plan/splits"
+          href={split ? `/plan/splits/${split.id}` : '/plan/splits'}
           icon={<LayoutGrid size={18} />}
           title={split ? `Your split: ${split.name}` : 'Pick a split'}
-          description={split ? 'See what it trains, or pick another' : 'See what each one trains, then pick'}
+          description={split ? 'Move its days, or see what it trains' : 'See what each one trains, then pick'}
         />
       </div>
       <SectionTitle subtitle="The exercises for each workout">Routines</SectionTitle>

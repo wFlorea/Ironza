@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { isAddedLater, isStillGoing, pastDates } from './schedule'
+import { isAddedLater, isStillGoing, pastDates, workoutIds } from './schedule'
+import { WEEK_SPLITS } from './week-splits'
 
 describe('isStillGoing', () => {
   const now = new Date('2026-12-26T00:30:00Z')
@@ -48,5 +49,15 @@ describe('pastDates', () => {
     expect(pastDates(4, '2026-12-14', '2026-12-25')).toEqual(['2026-12-18'])
     expect(pastDates(4, '2026-12-25', '2026-12-25')).toEqual([])
     expect(pastDates(0, '2026-12-28', '2026-12-25')).toEqual([])
+  })
+})
+
+describe('workoutIds', () => {
+  it('tells the same workout on two days apart', () => {
+    expect(workoutIds(['Push', 'Rest Day', 'Push', 'Rest Day'])).toEqual(['Push 1', 'Rest Day 1', 'Push 2', 'Rest Day 2'])
+  })
+
+  it.each(WEEK_SPLITS)('gives the seven days of $name seven ids', ({ week }) => {
+    expect(new Set(workoutIds(week)).size).toBe(7)
   })
 })

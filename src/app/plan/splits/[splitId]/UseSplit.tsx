@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { CalendarDays, Check, ClipboardList, Loader2 } from 'lucide-react'
+import { Check, ClipboardList, GripVertical, Loader2 } from 'lucide-react'
 import { Alert } from '@/components/ui/Card'
 import { buttonStyles } from '@/components/ui/styles'
 import { attempt } from '@/lib/attempt'
@@ -61,9 +61,9 @@ export function UseSplit({
             )}
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <Link href="/schedule?show=week" className={`${buttonStyles.secondary} text-xs`}>
-              <CalendarDays size={14} /> Move days
-            </Link>
+            <a href="#week" className={`${buttonStyles.secondary} text-xs`}>
+              <GripVertical size={14} /> Move days
+            </a>
             <Link href="/plan" className={`${buttonStyles.secondary} text-xs`}>
               <ClipboardList size={14} /> Edit exercises
             </Link>

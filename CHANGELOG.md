@@ -7,7 +7,7 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
-## v1.15 (2026-12-26)
+## v1.16 (2026-12-26)
 
 - **Your own exercises:** if one is missing, add it yourself, in the exercise library or right where you pick exercises: in
   Plan, Workout, Progress and past workouts. Give it a name, the muscle it trains most and, if you like, how it's done. It
@@ -16,6 +16,16 @@ bottom of the Profile page.
   the workouts you've done keep it. If you add it again later, its history comes back.
 - **13 more in Ironza's own list:** kettlebell swing, power clean, clean and jerk, snatch, muscle-ups, trap bar deadlift,
   thruster, push press, box jump, bodyweight squat, sit-ups, diamond push-ups and outdoor running. That makes 145.
+
+## v1.15 (2026-12-26)
+
+- **Move the days of your split:** drag a workout up or down to another day, on the page of your split or in Schedule. You
+  no longer have to pick the split again to change its order, and Plan now opens your split straight away.
+- **No more two pull days by accident:** the workouts of a ready-made split can only be moved, not turned into another one.
+  For something else on a day, tap "Pick the workouts yourself" under the week.
+- **One week or every week:** under Dates you move workouts in just the week you see, and can put it back with one tap. That
+  week keeps its order when you change your repeating week later.
+- **A week of your own** can be dragged too, and you still pick what each day is.
 
 ## v1.14 (2026-12-26)
 
