@@ -7,6 +7,10 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.18.2 (2026-12-27)
+
+- The inner thighs no longer hang down between the legs in the pictures of **Leg Day**, **Lower Body**, hamstrings and glutes.
+
 ## v1.18.1 (2026-12-26)
 
 - **Leg Day** has its picture from the side back. The one from the front looked odd.
