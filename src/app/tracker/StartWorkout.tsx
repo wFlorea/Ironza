@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import { ArrowRight, Dumbbell, Loader2 } from 'lucide-react'
+import { SplitGrid } from '@/components/SplitGrid'
 import { Alert } from '@/components/ui/Card'
 import { buttonStyles } from '@/components/ui/styles'
-import { WORKOUT_SPLIT_OPTIONS } from '@/lib/splits'
 import type { WorkoutSplit } from '@/lib/types'
 import { isOutdated, startWorkout } from './server'
 
@@ -52,23 +52,7 @@ export function StartWorkoutPicker() {
   return (
     <div className="space-y-3">
       {error && <Alert>{error}</Alert>}
-      <div className="grid grid-cols-2 gap-2">
-        {WORKOUT_SPLIT_OPTIONS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            onClick={() => start(option.id)}
-            disabled={startingSplit !== null}
-            className="flex items-center gap-2 rounded-xl border border-border bg-sunken p-3 text-left text-xs font-bold text-foreground/90 transition-colors hover:border-primary disabled:opacity-60"
-          >
-            <span className="text-lg" aria-hidden>
-              {option.emoji}
-            </span>
-            <span className="flex-1">{option.name}</span>
-            {startingSplit === option.id && <Loader2 size={14} className="animate-spin text-primary" />}
-          </button>
-        ))}
-      </div>
+      <SplitGrid onPick={start} opening={startingSplit} />
     </div>
   )
 }

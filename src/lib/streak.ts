@@ -5,6 +5,8 @@
  * - a planned workout day that was missed uses a streak restore automatically, at most
  *   MAX_RESTORES_PER_MONTH per calendar month; one more miss that month resets the streak
  * - today only counts once you have trained; it is never "missed" while it is still going
+ * - nothing is missed before the first day that was planned or logged in time, so adding a workout from before that only
+ *   adds a gym day
  */
 import { addDays, dayOfWeek, monthOf } from './date'
 import { REST_DAY } from './splits'
@@ -21,17 +23,25 @@ export interface StreakStats {
 
 type DayKind = 'gym' | 'rest' | 'missed'
 
+const firstDateOf = (days: DaySummary[]) =>
+  days.reduce<IsoDate | null>((min, day) => (!min || day.date < min ? day.date : min), null)
+
+/** The first day that was planned or logged in time: from then on the plan counts. */
+export const planStart = (history: DaySummary[]) => firstDateOf(history.filter((day) => !day.addedLater))
+
 export function computeStreakStats(history: DaySummary[], weeklyPlan: WeeklyPlan, today: IsoDate): StreakStats {
   const byDate = new Map(history.map((day) => [day.date, day]))
-  const firstDate = history.reduce<IsoDate | null>((min, day) => (!min || day.date < min ? day.date : min), null)
+  const firstDate = firstDateOf(history)
 
   if (!firstDate || firstDate > today) {
     return { streak: 0, skippedDays: 0, restoresLeftThisMonth: MAX_RESTORES_PER_MONTH, missedYesterday: false }
   }
 
+  const start = planStart(history) ?? today
   const kindOf = (date: IsoDate): DayKind => {
     const day = byDate.get(date)
     if (day && day.completedSets > 0) return 'gym'
+    if (date < start) return 'rest'
     const split = day?.split ?? weeklyPlan[dayOfWeek(date)] ?? REST_DAY
     return split === REST_DAY ? 'rest' : 'missed'
   }

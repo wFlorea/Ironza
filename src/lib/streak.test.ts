@@ -18,6 +18,7 @@ function day(date: IsoDate, trained: boolean, plan: WeeklyPlan, split?: SplitTyp
     totalExercises: 1,
     completedExercises: trained ? 1 : 0,
     finished: trained,
+    addedLater: false,
   }
 }
 
@@ -90,6 +91,26 @@ describe('computeStreakStats', () => {
       skippedDays: 1,
       restoresLeftThisMonth: 2,
       missedYesterday: true,
+    })
+  })
+
+  it('fills a missed day with a workout added later', () => {
+    const forgotten = { ...day('2026-10-27', true, pushPullLegs), addedLater: true }
+    const history = [...trained(pushPullLegs, '2026-10-26', '2026-10-28'), forgotten]
+    expect(computeStreakStats(history, pushPullLegs, '2026-10-30')).toMatchObject({ streak: 3, skippedDays: 0 })
+  })
+
+  it('misses nothing before the first day planned or logged in time', () => {
+    // Started on Monday 26 October, and added a workout from three weeks earlier.
+    const old = { ...day('2026-10-05', true, pushPullLegs), addedLater: true }
+    const history = [old, ...trained(pushPullLegs, '2026-10-26', '2026-10-27', '2026-10-28')]
+    expect(computeStreakStats(history, pushPullLegs, '2026-10-30')).toMatchObject({ streak: 4, skippedDays: 0 })
+    // Only that old workout so far
+    expect(computeStreakStats([old], pushPullLegs, '2026-10-30')).toEqual({
+      streak: 1,
+      skippedDays: 0,
+      restoresLeftThisMonth: 3,
+      missedYesterday: false,
     })
   })
 

@@ -21,7 +21,7 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 
 ## Structure
 - `src/app/<route>/page.tsx` = server component; `*Client.tsx` = interactive UI; `actions.ts` = server actions
-- Routes: dashboard, schedule, plan, plan/splits (menu of ready-made weeks), tracker, food, exercises, progress, profile, settings, password, login, welcome, busy (shown when a session can't be checked), privacy, terms, licences,
+- Routes: dashboard, schedule, plan, plan/splits (menu of ready-made weeks), tracker, workouts/[date] (the workout of a day that's over), food, exercises, progress, profile, settings, password, login, welcome, busy (shown when a session can't be checked), privacy, terms, licences,
   auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
 - `src/lib/attempt.ts` = client components call server actions as `attempt(action())`, so a call that breaks off (no signal) comes back as an error to show; without it the error page replaces the page and what was typed.
   Forms with `useActionState` use `keepingForm(action)` from `src/app/login/keeping-form.ts` instead
@@ -29,6 +29,9 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
   `rest-timer.ts` = the rest countdown, which goes on outside the tracker (`src/components/RestTimerBar.tsx` shows it on every page);
   `server.ts` = the tracker's server calls: import these, not `actions.ts`, in tracker components; they switch to the `api/tracker` route when the page is older than the server
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
+- `src/app/workouts/[date]/` = `WorkoutDayClient.tsx` shows a past workout or offers to add one; `WorkoutEditor.tsx` changes a draft with the tracker's
+  `ExerciseCard`, and saves only what changed in one go (`src/lib/past-workouts.ts`), not through the outbox. A day written down after it was over (`addedLater`)
+  never makes the days around it count as missed
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);
   `AddProductForm.tsx` + `photos.ts` = sends in a product whose barcode wasn't found (photos go straight from the browser to the private `product-photos` bucket; Open Food Facts data never goes into our own list, because its licence would then cover the list too)
 - `src/app/food/MealScan.tsx` = meal photo screens (Pro): consent, photo and note, correcting the found foods; posts to `api/food/scan`
@@ -38,14 +41,14 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
 - `src/app/admin/pro` = gives or removes Pro (`pro_members`, which users can only read); `src/lib/data/pro.ts` = `hasPro()`
 - `src/app/admin/products` = review page for sent-in products, only for the `ADMIN_EMAIL` account; approved ones land in `shared_products` and are found by every user's scan
 - `src/lib/types.ts` = shared types; feature constants and helpers sit next to it:
-  `splits.ts` (the workout types; a new one also needs the checks on `split` in the database), `week-splits.ts` (the ready-made weeks under Plan, like PPLUL, with their texts and stars), `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits, rest timer options, 1RM), `format.ts`, `site.ts` (the live URL), `navigation.ts` (which tab a page belongs to, which way it animates in),
+  `splits.ts` (the workout types; a new one also needs the checks on `split` in the database), `week-splits.ts` (the ready-made weeks under Plan, like PPLUL, with their texts and stars), `routines.ts`, `exercises-data.ts` (static exercise list), `date.ts`, `schedule.ts`, `streak.ts`, `sets.ts` (set limits and checks, rest timer options, 1RM), `past-workouts.ts` (which days can be corrected, what changed in a workout), `format.ts`, `site.ts` (the live URL), `navigation.ts` (which tab a page belongs to, which way it animates in),
   `units.ts` (kg/lb conversion), `notes.ts` (journal: note limit, picking the note from last time), `push.ts` (push endpoints, reminder timing),
   `nutrition.ts` (meals, macros, calorie maths, macro split from calories, weight plans and paces, the pace a goal date asks for), `body.ts` (BMI, body stat limits, sex, activity levels, BMR and daily calories), `foods-data.ts` (built-in common foods per 100 g, from USDA FoodData Central, plus `homemade()` ones worked out from a recipe), `food-pieces.ts` (what one piece of the countable foods weighs, egg sizes), `barcode.ts` (barcode validation), `products.ts` (sent-in product validation), `legal.ts` (operator details, policy dates and version, the body-data consent key), `licences.ts` (the open-source software sent to the browser, with its licence texts; its test says when to update it), `retention.ts` (how long unused data is kept)
 - `src/lib/data/` = server-only data access (session, plans, workouts, food, settings, weight, progress, notes, `open-food-facts.ts` product search and barcode lookup, `products.ts` products added through the app, `consent.ts` body-data consent, kept in the auth `user_metadata`, `all-rows.ts` queries that can pass Supabase's 1,000 rows per answer)
   and `ActionResult` helpers for server actions
 - `src/components/ui/` = shared UI (Page, Card, Alert, Modal, SubmitButton, Switch, MenuLink, LineChart, Meter, Stars, button/input styles, Logo = the app icon shown next to the name, PlateMark = faint plate decoration);
   `WeightForm.tsx` = weigh-in form; `LegalPage.tsx` = layout of the Privacy, Terms and Licences pages and the links to them; `HealthConsent.tsx` = body-data consent box;
-  `ExerciseBrowser.tsx` = searchable exercise list; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready); `NewDay.tsx` = loads the open page again when a new day starts;
+  `ExerciseBrowser.tsx` = searchable exercise list; `SplitGrid.tsx` = the workout types to pick from; `BottomNav.tsx` = bottom navigation (mobile-first); `PageSwitch.tsx` = fades each page into the next (no `loading.tsx` on purpose: the old page stays until the new one is ready); `NewDay.tsx` = loads the open page again when a new day starts;
   `GoalsSheet.tsx` = goals sheet, which asks for missing body details first; `GoalsForm.tsx` = the goals in it, with `PlanSlider.tsx` (cut/maintain/bulk) and `PaceDial.tsx` (circle slider for the pace)
 - `src/proxy.ts` = refreshes the Supabase session and protects routes (Next 16 replacement for middleware); keeps the session and answers "try again" while Supabase is busy or out of reach
 - `supabase/templates/` = the emails Supabase Auth sends; `build.mjs` writes the HTML, which is pasted into Supabase by hand

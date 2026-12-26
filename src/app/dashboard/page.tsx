@@ -73,6 +73,12 @@ export default async function DashboardPage() {
       {missedYesterday && !training && (
         <div className="mb-5 rounded-2xl border border-primary/50 bg-surface p-3.5 text-center font-black text-primary">
           You skipped yesterday — make today count! 💪
+          <Link
+            href={`/workouts/${addDays(today, -1)}`}
+            className="mt-1.5 block text-xs font-semibold text-muted underline underline-offset-2 hover:text-white"
+          >
+            Trained, but forgot to log it? Add it
+          </Link>
         </div>
       )}
 

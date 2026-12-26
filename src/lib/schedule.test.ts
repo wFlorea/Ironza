@@ -1,21 +1,39 @@
 import { describe, expect, it } from 'vitest'
-import { isStillGoing, pastDates } from './schedule'
+import { isAddedLater, isStillGoing, pastDates } from './schedule'
 
 describe('isStillGoing', () => {
   const now = new Date('2026-12-26T00:30:00Z')
 
   it('keeps a workout from before midnight while sets were added lately', () => {
-    expect(isStillGoing(null, '2026-12-25T22:45:00Z', now)).toBe(true)
-    expect(isStillGoing(null, '2026-12-25T18:00:00Z', now)).toBe(false)
+    expect(isStillGoing(null, '2026-12-25T22:45:00Z', now, 'UTC')).toBe(true)
+    expect(isStillGoing(null, '2026-12-25T18:00:00Z', now, 'UTC')).toBe(false)
   })
 
   it('keeps a finished one long enough to read its summary', () => {
-    expect(isStillGoing('2026-12-26T00:10:00Z', '2026-12-25T20:00:00Z', now)).toBe(true)
-    expect(isStillGoing('2026-12-25T23:15:00Z', '2026-12-25T22:45:00Z', now)).toBe(false)
+    expect(isStillGoing('2026-12-26T00:10:00Z', '2026-12-25T20:00:00Z', now, 'UTC')).toBe(true)
+    expect(isStillGoing('2026-12-25T23:15:00Z', '2026-12-25T22:45:00Z', now, 'UTC')).toBe(false)
   })
 
   it('has nothing to keep without sets', () => {
-    expect(isStillGoing(null, undefined, now)).toBe(false)
+    expect(isStillGoing(null, undefined, now, 'UTC')).toBe(false)
+  })
+
+  it('is over in the morning, also when a set is added to it then', () => {
+    // 05:59 and 06:00 in Bucharest
+    expect(isStillGoing(null, '2026-12-26T03:50:00Z', new Date('2026-12-26T03:59:00Z'), 'Europe/Bucharest')).toBe(true)
+    expect(isStillGoing(null, '2026-12-26T03:50:00Z', new Date('2026-12-26T04:00:00Z'), 'Europe/Bucharest')).toBe(false)
+  })
+})
+
+describe('isAddedLater', () => {
+  it('is false for a day planned ahead or logged on the day, wherever that is', () => {
+    expect(isAddedLater('2026-12-25', '2026-12-20T09:00:00Z')).toBe(false)
+    // The last minute of the day, 12 hours behind UTC
+    expect(isAddedLater('2026-12-25', '2026-12-26T11:59:00.123456+00:00')).toBe(false)
+  })
+
+  it('is true once the day is over everywhere', () => {
+    expect(isAddedLater('2026-12-25', '2026-12-26T12:00:00Z')).toBe(true)
   })
 })
 
