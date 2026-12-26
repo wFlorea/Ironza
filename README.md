@@ -14,8 +14,8 @@ as a PWA and works like a native app.
 ## Features
 
 ### Plan your training
-- **Splits:** pick a ready-made week: PPLUL, PPLPPL, Upper/Lower, Full Body or the Bro Split. Each one says what it
-  means, which muscles it trains on which days, and how many stars we give it. One tap fills in your week.
+- **Splits:** pick a ready-made week: PPLUL, PPLPPL, Upper/Lower, Full Body, the Arnold Split or the Bro Split. Each one
+  says what it means, which muscles it trains on which days, and how many stars we give it. One tap fills in your week.
 - **Schedule:** pick a workout for each weekday (Push, Pull, Legs, Upper, Lower, Full Body, Rest Day and more).
   The week repeats on its own, and you can change any single date without touching the rest.
 - **Routines:** build a routine for every workout from the exercise library. Set how many sets each exercise

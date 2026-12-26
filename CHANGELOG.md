@@ -7,6 +7,11 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.14 (2026-12-26)
+
+- **Arnold Split:** the sixth split in the menu under Plan: chest and back, shoulders and arms, then legs, all twice a week.
+- **Two new workout types:** Chest & Back, and Shoulders & Arms. The Arnold Split uses them, and you can put them on any day.
+
 ## v1.13 (2026-12-26)
 
 - **Past workouts:** tap a day in your gym history to see its workout, and correct the weights, reps, sets, exercises,

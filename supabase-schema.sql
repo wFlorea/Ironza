@@ -7,7 +7,8 @@ CREATE TABLE weekly_plans (
   user_id UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
   day_of_week INTEGER NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
   split TEXT NOT NULL CHECK (split IN ('Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Arms', 'Chest',
-                                       'Back', 'Shoulders', 'Cardio & Core', 'Full Body', 'Rest Day')),
+                                       'Back', 'Shoulders', 'Chest & Back', 'Shoulders & Arms', 'Cardio & Core',
+                                       'Full Body', 'Rest Day')),
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
   UNIQUE (user_id, day_of_week)
 );
@@ -19,7 +20,8 @@ CREATE TABLE routine_templates (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   user_id UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
   split TEXT NOT NULL CHECK (split IN ('Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Arms', 'Chest',
-                                       'Back', 'Shoulders', 'Cardio & Core', 'Full Body')),
+                                       'Back', 'Shoulders', 'Chest & Back', 'Shoulders & Arms', 'Cardio & Core',
+                                       'Full Body')),
   exercise_ids TEXT[] NOT NULL DEFAULT '{}',
   exercise_sets JSONB NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(exercise_sets) = 'object'),
   updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
@@ -33,7 +35,8 @@ CREATE TABLE workout_logs (
   user_id UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
   date DATE NOT NULL,
   split TEXT NOT NULL CHECK (split IN ('Push', 'Pull', 'Legs', 'Upper', 'Lower', 'Arms', 'Chest',
-                                       'Back', 'Shoulders', 'Cardio & Core', 'Full Body', 'Rest Day')),
+                                       'Back', 'Shoulders', 'Chest & Back', 'Shoulders & Arms', 'Cardio & Core',
+                                       'Full Body', 'Rest Day')),
   finished_at TIMESTAMP WITH TIME ZONE,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()),
   UNIQUE (user_id, date)

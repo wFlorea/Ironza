@@ -53,6 +53,13 @@ export const SPLIT_OPTIONS: SplitOption[] = [
     targetMuscleGroups: ['back', 'biceps'],
   },
   {
+    id: 'Chest & Back',
+    name: 'Chest & Back',
+    emoji: '🦍',
+    description: 'Chest, lats and mid back',
+    targetMuscleGroups: ['chest', 'back'],
+  },
+  {
     id: 'Arms',
     name: 'Arms Day',
     emoji: '💪',
@@ -65,6 +72,13 @@ export const SPLIT_OPTIONS: SplitOption[] = [
     emoji: '🚀',
     description: 'Front, side and rear delts plus traps',
     targetMuscleGroups: ['shoulders'],
+  },
+  {
+    id: 'Shoulders & Arms',
+    name: 'Shoulders & Arms',
+    emoji: '🥊',
+    description: 'Shoulders, biceps, triceps and forearms',
+    targetMuscleGroups: ['shoulders', 'biceps', 'triceps', 'forearms'],
   },
   {
     id: 'Cardio & Core',
