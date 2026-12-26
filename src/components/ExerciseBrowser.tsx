@@ -20,7 +20,8 @@ export function ExerciseBrowser({
 }: {
   /**
    * Muscle groups of the current split, most relevant first; adds a "Recommended" filter,
-   * selected by default, that lists their exercises in this order.
+   * selected by default, that lists their exercises in this order. A search in it goes through
+   * every exercise, theirs first, so someone can add curls to Push Day.
    */
   recommended?: MuscleGroup[]
   isAdded?: (exerciseId: string) => boolean
@@ -34,8 +35,10 @@ export function ExerciseBrowser({
   // The exercise added last, so its tick pops in.
   const [justAdded, setJustAdded] = useState<string | null>(null)
 
+  const searching = query.trim() !== ''
   const matchesFilter = (e: Exercise) =>
-    filter === 'all' || (filter === 'recommended' ? recommended!.includes(e.muscle_group) : e.muscle_group === filter)
+    filter === 'all' ||
+    (filter === 'recommended' ? searching || recommended!.includes(e.muscle_group) : e.muscle_group === filter)
   const results = searchExercises(query, matchesFilter, filter === 'recommended' ? recommended : MUSCLE_GROUPS)
 
   return (

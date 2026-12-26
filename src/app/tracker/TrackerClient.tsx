@@ -2,21 +2,22 @@
 
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { Check, CloudOff, Dumbbell, Loader2, Plus, RotateCcw, Timer, Trash2, Trophy, X } from 'lucide-react'
+import { Check, CloudOff, Dumbbell, Loader2, Plus, RotateCcw, Trash2, Trophy, X } from 'lucide-react'
 import { ExerciseBrowser } from '@/components/ExerciseBrowser'
 import { Alert, EmptyState } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles } from '@/components/ui/styles'
 import { MUSCLE_GROUP_LABELS, getExercise } from '@/lib/exercises-data'
-import { formatClock, formatWeight, plural } from '@/lib/format'
+import { formatWeight, plural } from '@/lib/format'
 import { WHOLE_WORKOUT } from '@/lib/notes'
 import { DEFAULT_SETS_PER_EXERCISE, MAX_REPS, MAX_WEIGHT_KG, setsToFill } from '@/lib/sets'
 import { getSplitOption } from '@/lib/splits'
 import type { Exercise, PlannedExercise, PreviousNote, RestTimerSettings, SetValues, WeightUnit, WorkoutDay, WorkoutNotes, WorkoutSet } from '@/lib/types'
 import { fromKg, roundWeight, toKg } from '@/lib/units'
-import { useRestTimer, useSetPersistence } from './hooks'
+import { useSetPersistence } from './hooks'
 import { EarlierNote, NoteBox } from './NoteBox'
 import { applyChanges, applyNoteChanges, type TrackerChange } from './outbox'
+import { startRest, stopRest } from './rest-timer'
 import { addExerciseToWorkout, finishWorkout, syncWithPlan } from './server'
 
 const UNSENT_MESSAGE = 'Can’t reach the server. Your sets and notes are saved on this phone; try again in a moment, or once you’re back online.'
@@ -72,7 +73,6 @@ export function TrackerClient({
   const [isFinishing, startFinish] = useTransition()
   const [addingId, setAddingId] = useState<string | null>(null)
   const [isAdding, startAdding] = useTransition()
-  const timer = useRestTimer()
   const [noteTexts, setNoteTexts] = useState(notes?.current ?? {})
   const showUnsent = useCallback((unsent: TrackerChange[]) => {
     setSets((prev) => applyChanges(prev, unsent))
@@ -162,7 +162,7 @@ export function TrackerClient({
     setError(null)
     const isCompleted = !set.is_completed
     patchLocal(set.id, { is_completed: isCompleted })
-    if (isCompleted && restTimer.on) timer.start(restTimer.seconds)
+    if (isCompleted && restTimer.on) startRest(restTimer.seconds)
     if (isCompleted) celebrateRecord(set)
     void persistence.saveNow(set.id, { is_completed: isCompleted }).then((saved) => {
       if (!saved) patchLocal(set.id, { is_completed: set.is_completed })
@@ -223,6 +223,7 @@ export function TrackerClient({
       if (!(await persistence.flush())) return setError(UNSENT_MESSAGE)
       const result = await persistence.run(() => finishWorkout(day.id))
       if (result.ok) {
+        stopRest()
         setFinished(true)
         setSummaryOpen(true)
       }
@@ -230,7 +231,7 @@ export function TrackerClient({
   }
 
   return (
-    <div className={`space-y-5 ${timer.active ? 'pb-20' : ''}`}>
+    <div className="space-y-5">
       <div className="rounded-2xl border border-border bg-surface p-3.5">
         <div className="flex items-center justify-between gap-3 text-xs">
           <span className="flex items-center gap-2 font-bold text-foreground/80">
@@ -367,15 +368,6 @@ export function TrackerClient({
       </div>
 
       {record && <RecordNote key={record.setId} record={record} unit={weightUnit} onClose={() => setRecord(null)} />}
-
-      {timer.active && (
-        <RestTimerBar
-          secondsLeft={timer.secondsLeft}
-          total={timer.total}
-          onAdd={() => timer.addSeconds(30)}
-          onStop={timer.stop}
-        />
-      )}
 
       <Modal
         open={pickerOpen}
@@ -646,57 +638,6 @@ function RecordNote({ record, unit, onClose }: { record: NewRecord; unit: Weight
       >
         <X size={16} />
       </button>
-    </div>
-  )
-}
-
-function RestTimerBar({
-  secondsLeft,
-  total,
-  onAdd,
-  onStop,
-}: {
-  secondsLeft: number
-  total: number
-  onAdd: () => void
-  onStop: () => void
-}) {
-  return (
-    <div className="fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-lg animate-float-in overflow-hidden rounded-2xl border border-primary/50 bg-sunken/95 shadow-2xl backdrop-blur-md">
-      <div className="flex items-center justify-between p-3.5">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/20 text-primary">
-            <Timer size={22} className="animate-pulse" />
-          </div>
-          <div role="timer" aria-label="Rest time left">
-            <span className="block text-[10px] font-black uppercase tracking-wider text-muted">Rest between sets</span>
-            <span className="font-mono text-xl font-black text-white">{formatClock(secondsLeft)}</span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onAdd}
-            className="press rounded-xl bg-surface px-2.5 py-1.5 text-xs font-bold text-white hover:bg-surface-hover [--press-scale:0.88]"
-          >
-            +30s
-          </button>
-          <button
-            type="button"
-            onClick={onStop}
-            aria-label="Skip rest"
-            className="press flex h-8 w-8 items-center justify-center rounded-xl bg-surface text-foreground/60 hover:text-white [--press-scale:0.85]"
-          >
-            <X size={16} />
-          </button>
-        </div>
-      </div>
-      <div className="h-1 bg-surface">
-        <div
-          className="h-full bg-primary transition-[width] duration-1000 ease-linear"
-          style={{ width: `${total ? (secondsLeft / total) * 100 : 0}%` }}
-        />
-      </div>
     </div>
   )
 }

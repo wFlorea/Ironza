@@ -23,3 +23,10 @@ export function pageDirection(from: string, to: string): 'tab' | 'forward' | 'ba
   const change = depth(to) - depth(from)
   return change > 0 ? 'forward' : change < 0 ? 'back' : 'tab'
 }
+
+/** Pages without the bottom navigation: they also open for someone who isn't signed in. */
+const PAGES_WITHOUT_NAV = ['/login', '/welcome', '/privacy', '/terms', '/licences']
+
+export function hasBottomNav(pathname: string): boolean {
+  return !PAGES_WITHOUT_NAV.includes(pathname)
+}

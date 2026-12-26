@@ -2,7 +2,7 @@
 
 Fitness PWA: a workout schedule, a routine per workout type (split), a set-by-set workout tracker
 with a rest timer, streaks, gym history, a food log with barcode scanning and calorie and macro goals, and body stats (BMI, body fat, sex, activity level)
-with a goal weight (and a date to reach it by, which sets the pace) and weekly weigh-ins; the body stats set the daily calorie and macro goals (Mifflin–St Jeor BMR × activity level).
+with a goal weight (and a date to reach it by, which sets the pace) and weekly weigh-ins; the body stats set the daily calorie and macro goals (Mifflin–St Jeor BMR × activity level), and a weigh-in updates them unless they were typed by hand (read `hasOwnGoals()` before changing the formula).
 Settings: rest timer on/off and length, kg or lb (weights are always stored in kg), a Monday weigh-in push reminder, data export, removing body data, account deletion.
 Pro plan (given out by hand, no payments): scanning a photo of a meal with Claude.
 
@@ -25,7 +25,8 @@ Pro plan (given out by hand, no payments): scanning a photo of a meal with Claud
   auth/confirm (email links), admin/products, admin/pro, api/account/export, api/food/scan, api/food/entries, api/tracker, api/cron/weight-reminder, api/cron/cleanup
 - `src/lib/attempt.ts` = client components call server actions as `attempt(action())`, so a call that breaks off (no signal) comes back as an error to show; without it the error page replaces the page and what was typed.
   Forms with `useActionState` use `keepingForm(action)` from `src/app/login/keeping-form.ts` instead
-- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline or while the database is down; `hooks.ts` = rest timer and set saving;
+- `src/app/tracker/outbox.ts` = queues set and note changes in localStorage so the tracker works offline or while the database is down; `hooks.ts` = set saving;
+  `rest-timer.ts` = the rest countdown, which goes on outside the tracker (`src/components/RestTimerBar.tsx` shows it on every page);
   `server.ts` = the tracker's server calls: import these, not `actions.ts`, in tracker components; they switch to the `api/tracker` route when the page is older than the server
 - `src/app/tracker/NoteBox.tsx` = journal notes; saved through the outbox, like sets
 - `src/app/food/BarcodeScan.tsx` = barcode screen; `scanner.ts` = camera + barcode-detector (the phone's own reader, or ZXing WebAssembly loaded from jsDelivr);

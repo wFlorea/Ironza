@@ -1,7 +1,7 @@
 // Food log constants and helpers, and the daily goals from the body stats and the weight plan.
 import { maintenanceCaloriesFor } from './body'
 import { addDays, daysBetween, isIsoDate } from './date'
-import type { BodyStats, IsoDate, Meal, Nutrition, PlanPace, WeightPlan } from './types'
+import type { BodyStats, IsoDate, Meal, Nutrition, NutritionGoals, PlanPace, WeightPlan } from './types'
 
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'snack']
 
@@ -210,6 +210,15 @@ export function recommendedGoals(body: BodyStats, plan: WeightPlan, pace: PlanPa
   const maintenance = maintenanceCaloriesFor(body)
   if (maintenance === null || body.weight === null) return null
   return goalsForCalories(safePlanCalories(maintenance, plan, pace, body.sex), body.weight)
+}
+
+/**
+ * Whether the user set (or cleared) a daily goal by hand: it isn't what their stats and plan give. Nothing else records
+ * it, so if the way goals are worked out ever changes, the ones saved before that count as set by hand.
+ */
+export function hasOwnGoals(goals: NutritionGoals, body: BodyStats, plan: WeightPlan, pace: PlanPace): boolean {
+  const planned = recommendedGoals(body, plan, pace)
+  return (['calories', 'protein', 'carbs', 'fat'] as const).some((key) => goals[key] !== (planned?.[key] ?? null))
 }
 
 export function sumNutrition(items: Nutrition[]): Nutrition {
