@@ -36,6 +36,8 @@ export type SplitType =
   | 'Chest'
   | 'Back'
   | 'Shoulders'
+  | 'Chest & Back'
+  | 'Shoulders & Arms'
   | 'Cardio & Core'
   | 'Full Body'
   | 'Rest Day'
@@ -133,6 +135,25 @@ export type DatePlans = Record<IsoDate, SplitType>
 
 /** Split for each weekday, index 0 = Monday … 6 = Sunday. */
 export type WeeklyPlan = SplitType[]
+
+/** A ready-made week from the menu under Plan, like PPLUL. */
+export interface WeekSplit {
+  /** Used in the address of its page. */
+  id: string
+  name: string
+  /** The workouts it's made of, in a few words. */
+  summary: string
+  /** How much we'd recommend it to people who already train, out of 5: our own opinion, not votes. */
+  stars: 1 | 2 | 3 | 4 | 5
+  /** The one to start with for people who are new to the gym. */
+  forBeginners?: true
+  week: WeeklyPlan
+  about: string
+  /** Who it suits: the rest of a sentence that starts with "Best if". */
+  bestIf: string
+  pros: string[]
+  cons: string[]
+}
 
 export interface WorkoutSet {
   id: string

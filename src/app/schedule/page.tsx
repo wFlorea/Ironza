@@ -7,8 +7,8 @@ import { getToday } from '@/lib/data/session'
 import type { SplitType } from '@/lib/types'
 import { ScheduleClient } from './ScheduleClient'
 
-export default async function SchedulePage() {
-  const today = await getToday()
+export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ show?: string | string[] }> }) {
+  const [{ show }, today] = await Promise.all([searchParams, getToday()])
   const { weekStart, last } = planningWindow(today)
   const [weeklyPlan, datePlans, templates] = await Promise.all([
     getWeeklyPlan(),
@@ -26,7 +26,13 @@ export default async function SchedulePage() {
         title="Schedule"
         subtitle={`Pick a workout for each day, up to ${PLANNING_WEEKS} weeks ahead. Days you don't change follow your repeating week.`}
       />
-      <ScheduleClient today={today} weeklyPlan={weeklyPlan} datePlans={datePlans} exerciseCounts={exerciseCounts} />
+      <ScheduleClient
+        today={today}
+        weeklyPlan={weeklyPlan}
+        datePlans={datePlans}
+        exerciseCounts={exerciseCounts}
+        startWith={show === 'week' ? 'week' : 'dates'}
+      />
     </Page>
   )
 }
