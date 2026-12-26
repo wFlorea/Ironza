@@ -7,6 +7,15 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.12 (2026-12-26)
+
+- **Splits:** a new menu under Plan with six ready-made weeks: PPLUL, Full Body, Upper/Lower, PPLPPL, the Arnold Split and
+  the Bro Split. Each one shows what it means, which muscles it trains on which days, what's good and less good about it,
+  and how many stars we give it. Pick one and your repeating week fills in, with a way to undo it. Past days and dates you
+  planned yourself stay as they are.
+- **New accounts:** while nothing is planned yet, the dashboard and the Workout tab start with "Pick a split".
+- **Two new workout types:** Chest & Back, and Shoulders & Arms. The Arnold Split uses them, and you can put them on any day.
+
 ## v1.11.6 (2026-12-26)
 
 - **Finding exercises:** a search now goes through every exercise, so "curl" also finds the curls when you add to Push Day,
