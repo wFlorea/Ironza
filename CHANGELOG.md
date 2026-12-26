@@ -7,6 +7,10 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.17.2 (2026-12-26)
+
+- **Leg Day** has a picture from the front, with both legs next to each other. From the side, one leg hid the other.
+
 ## v1.17.1 (2026-12-26)
 
 - **Two shades of gold:** the pictures now show what a workout trains most in bright gold, and what helps in a darker one.
