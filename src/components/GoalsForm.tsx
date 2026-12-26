@@ -22,12 +22,14 @@ import {
   caloriesFromMacros,
   daysToGoal,
   goalsForCalories,
+  hasOwnGoals,
   isGoalDate,
   macrosForCalories,
   parseAmount,
   planCalories,
   planForDate,
   planForStats,
+  recommendedGoals,
   safePlanCalories,
   weeklyWeightChange,
 } from '@/lib/nutrition'
@@ -40,6 +42,12 @@ type Fields = Record<keyof Nutrition | 'goalWeight', string>
 
 const longDate = (date: IsoDate) => formatDate(date, { day: 'numeric', month: 'long', year: 'numeric' })
 const textOf = (value: number | null) => (value === null ? '' : String(value))
+
+/** A typed amount as a whole number; NaN when it isn't a number. */
+function wholeAmount(text: string): number | null {
+  const amount = parseAmount(text)
+  return amount === null ? null : Math.round(amount)
+}
 
 /**
  * The goal weight, the weight plan, and the daily calorie and macro goals. Picking a plan or its pace fills in the
@@ -93,6 +101,13 @@ export function GoalsForm({
   const maintenance = maintenanceCaloriesFor(body)
   const planned = maintenance === null ? null : safePlanCalories(maintenance, plan, pace, body.sex)
   const heldAtLimit = maintenance !== null && planned !== null && planned > planCalories(maintenance, plan, pace)
+  const typedGoals: NutritionGoals = {
+    calories: wholeAmount(fields.calories),
+    protein: wholeAmount(fields.protein),
+    carbs: wholeAmount(fields.carbs),
+    fat: wholeAmount(fields.fat),
+  }
+  const planGoals = recommendedGoals(body, plan, pace)
 
   const hasTarget = target !== null && target > 0
   const warning = underweightWarning(body, hasTarget ? target : null, plan)
@@ -173,18 +188,13 @@ export function GoalsForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const [calories, protein, carbs, fat] = (['calories', 'protein', 'carbs', 'fat'] as const).map((key) =>
-      parseAmount(fields[key])
-    )
-    if ([target, calories, protein, carbs, fat].some((amount) => Number.isNaN(amount))) {
+    if ([target, ...Object.values(typedGoals)].some((amount) => Number.isNaN(amount))) {
       return setError('Use numbers only, like 2200 or 72.5.')
     }
 
-    const round = (value: number | null) => (value === null ? null : Math.round(value))
-    const next: NutritionGoals = { calories: round(calories), protein: round(protein), carbs: round(carbs), fat: round(fat) }
     setError(null)
     startTransition(async () => {
-      const result = await attempt(saveGoals(target, date || null, plan, pace, next))
+      const result = await attempt(saveGoals(target, date || null, plan, pace, typedGoals))
       if (!result.ok) return setError(result.error)
       onSaved()
     })
@@ -285,6 +295,17 @@ export function GoalsForm({
             ? 'Add your weight and the macros fill in from your calories.'
             : `Protein is ${PROTEIN_PER_KG} g per kg you weigh, fat is ${FAT_SHARE * 100}% of the calories and carbs are the rest. Change a macro and the calories follow.`}
         </p>
+        {planGoals !== null &&
+          (hasOwnGoals(typedGoals, body, plan, pace) ? (
+            <>
+              <p className="text-[11px] leading-relaxed text-muted">You set these yourself, so a weigh-in won&apos;t change them.</p>
+              <button type="button" onClick={() => choosePlan(plan, pace)} className={`${buttonStyles.soft} w-full py-2 text-xs`}>
+                Use my plan&apos;s {formatKcal(planGoals.calories)} instead
+              </button>
+            </>
+          ) : (
+            <p className="text-[11px] leading-relaxed text-muted">These numbers come from your plan and adjust at every weigh-in.</p>
+          ))}
       </div>
 
       {error && <Alert>{error}</Alert>}

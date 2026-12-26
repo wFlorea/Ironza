@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { LogOut } from 'lucide-react'
 import { logout } from '@/app/login/actions'
 import { clearOutbox, sendChanges } from '@/app/tracker/outbox'
+import { stopRest } from '@/app/tracker/rest-timer'
 import { Alert } from '@/components/ui/Card'
 import { SubmitButton } from '@/components/ui/SubmitButton'
 import { buttonStyles } from '@/components/ui/styles'
@@ -24,7 +25,10 @@ export function SignOutForm() {
       setWarned(true)
       return setError(UNSENT_MESSAGE)
     }
-    const result = await attempt(logout(), clearOutbox)
+    const result = await attempt(logout(), () => {
+      clearOutbox()
+      stopRest()
+    })
     if (!result.ok) setError(result.error)
   }
 

@@ -3,6 +3,7 @@ import {
   caloriesFromMacros,
   daysToGoal,
   goalsForCalories,
+  hasOwnGoals,
   isGoalDate,
   macrosForCalories,
   nutritionFor,
@@ -113,6 +114,30 @@ describe('recommendedGoals', () => {
     // Maintenance 1400 kcal; a 20% cut would be 1100.
     const small: BodyStats = { weight: 55, height: 160, age: 40, sex: 'female', bodyFat: null, activity: 'sedentary' }
     expect(recommendedGoals(small, 'cut', 20)?.calories).toBe(1200)
+  })
+})
+
+describe('hasOwnGoals', () => {
+  const body: BodyStats = { weight: 80, height: 180, age: 30, sex: 'male', bodyFat: null, activity: 'moderate' }
+  const none = { calories: null, protein: null, carbs: null, fat: null }
+  // What `recommendedGoals` gives for this body and plan. If that changes, goals people saved before count as set by hand
+  // and stop following their weight, so update the saved ones in the same release.
+  const fromPlan = { calories: 2500, protein: 160, carbs: 310, fat: 69 }
+
+  it('is false for goals that came from the plan', () => {
+    expect(hasOwnGoals(fromPlan, body, 'cut', 10)).toBe(false)
+  })
+
+  it('is true once one of them was typed or cleared', () => {
+    expect(hasOwnGoals({ ...fromPlan, calories: 2150 }, body, 'cut', 10)).toBe(true)
+    expect(hasOwnGoals({ ...fromPlan, fat: null }, body, 'cut', 10)).toBe(true)
+    expect(hasOwnGoals(none, body, 'cut', 10)).toBe(true)
+  })
+
+  it('takes any goal as typed while the stats are incomplete', () => {
+    const incomplete = { ...body, weight: null }
+    expect(hasOwnGoals({ ...none, calories: 2000 }, incomplete, 'maintain', 10)).toBe(true)
+    expect(hasOwnGoals(none, incomplete, 'maintain', 10)).toBe(false)
   })
 })
 

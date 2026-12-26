@@ -25,7 +25,7 @@ as a PWA and works like a native app.
 - **Workout tracker:** today's routine opens ready to go. Every set is prefilled with the reps and weight
   you lifted last time, so you only change what's different.
 - **Rest timer:** ticking off a set starts a rest timer (90 seconds unless you pick 1 to 3 minutes in Settings, or
-  turn it off), and your phone vibrates when it's done.
+  turn it off). It stays on screen while you use the rest of the app, and your phone vibrates when it's done.
 - **Works without signal:** sets you log and notes you write in a basement gym are kept on your phone and sent
   once you're back online.
 - **Personal bests:** a note pops up when a set beats the heaviest weight you've lifted on that exercise.
@@ -53,7 +53,7 @@ as a PWA and works like a native app.
 - **Goals:** your daily calories are worked out from your body (Mifflin–St Jeor BMR times your activity level), and a
   plan to cut, maintain or bulk at one of four paces moves them up or down. The macros fill in by themselves (2 g of
   protein per kg you weigh, 25% of the calories from fat, the rest from carbs); change a macro and the calories
-  follow. The food log shows what you have left for the day.
+  follow. They adjust at every weigh-in, unless you typed your own. The food log shows what you have left for the day.
 - **Body and BMI:** add your weight, height and age on the dashboard to see your BMI next to your goal weight.
   Set your body fat on a dial with a figure that fills out as it goes up, and pick one of five activity levels.
 - **Goal date:** pick when you want to reach your goal weight, and the pace of your cut or bulk follows from it and

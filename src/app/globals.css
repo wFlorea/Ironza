@@ -217,9 +217,12 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-/* Bottom padding for pages, so content clears the bottom navigation. */
+/* Bottom padding for pages, so content clears the bottom navigation, and the rest timer while it's running. */
 @utility pb-page {
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6.5rem + var(--rest-timer-space, 0rem) + env(safe-area-inset-bottom));
+}
+body:has([data-rest-timer]) {
+  --rest-timer-space: 5rem;
 }
 
 @utility scrollbar-none {

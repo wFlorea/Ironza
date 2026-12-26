@@ -174,6 +174,9 @@ export default function PrivacyPage() {
             they&apos;re sent.
           </li>
           <li>
+            <strong>ironza:rest-timer</strong> in the same place holds when your rest between sets ends, until it does.
+          </li>
+          <li>
             A <strong>service worker</strong> receives the reminders, if you turn them on.
           </li>
         </LegalList>

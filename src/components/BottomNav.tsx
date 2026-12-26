@@ -4,7 +4,7 @@ import { startTransition, useOptimistic, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { CalendarDays, ClipboardList, Dumbbell, Home, User, Utensils } from 'lucide-react'
-import { tabPath } from '@/lib/navigation'
+import { hasBottomNav, tabPath } from '@/lib/navigation'
 
 const NAV_ITEMS = [
   { name: 'Home', href: '/dashboard', icon: Home },
@@ -21,7 +21,7 @@ export function BottomNav() {
   const [current, setCurrent] = useOptimistic(tabPath(pathname))
   // The tab the user tapped last; its icon jumps.
   const [tapped, setTapped] = useState<string | null>(null)
-  if (['/login', '/welcome', '/privacy', '/terms', '/licences'].includes(pathname)) return null
+  if (!hasBottomNav(pathname)) return null
 
   function onTap(href: string) {
     setTapped(href)
