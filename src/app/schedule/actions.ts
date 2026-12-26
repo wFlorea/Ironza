@@ -7,7 +7,7 @@ import { pastDates, planningWindow } from '@/lib/schedule'
 import { dbFail, fail, ok } from '@/lib/data/action-result'
 import { getSession, getToday } from '@/lib/data/session'
 import { getWeeklyPlan } from '@/lib/data/plans'
-import type { ActionResult, IsoDate, SplitType } from '@/lib/types'
+import type { ActionResult, IsoDate, SplitType, WeeklyPlan } from '@/lib/types'
 
 function revalidateSchedule() {
   revalidatePath('/schedule')
@@ -69,10 +69,10 @@ export async function resetScheduleDay(date: IsoDate): Promise<ActionResult<Spli
 }
 
 /**
- * Writes down what weekday `day` was on the dates already behind us, before it changes: the streak and the missed workouts
- * look at the plan of each date, so a new week would otherwise rewrite them. Answers with any error.
+ * Writes down what the weekdays in `days` were on the dates already behind us, before `week` changes: the streak and the
+ * missed workouts look at the plan of each date, so a new week would otherwise rewrite them. Answers with any error.
  */
-async function keepPastDays(day: number, split: SplitType) {
+async function keepPastDays(week: WeeklyPlan, days: number[]) {
   const [{ user, supabase }, today] = await Promise.all([getSession(), getToday()])
   // Nothing counts before the first day that was logged or planned.
   const { data: first, error } = await supabase
@@ -83,30 +83,46 @@ async function keepPastDays(day: number, split: SplitType) {
     .limit(1)
     .maybeSingle()
   if (error) return error
-  const dates = first ? pastDates(day, first.date, today) : []
-  if (dates.length === 0) return null
+  if (!first) return null
+  const past = days.flatMap((day) =>
+    pastDates(day, first.date, today).map((date) => ({ user_id: user.id, date, split: week[day] }))
+  )
+  if (past.length === 0) return null
 
   // Dates that have a plan of their own keep it.
-  const { error: saveError } = await supabase.from('workout_logs').upsert(
-    dates.map((date) => ({ user_id: user.id, date, split })),
-    { onConflict: 'user_id,date', ignoreDuplicates: true }
-  )
+  const { error: saveError } = await supabase
+    .from('workout_logs')
+    .upsert(past, { onConflict: 'user_id,date', ignoreDuplicates: true })
   return saveError
 }
 
-/** Sets the split a weekday uses from today on, whenever a date has no plan of its own. */
+/** Sets the splits weekdays use from today on, whenever a date has no plan of its own. */
+async function changeWeek(changes: { day: number; split: SplitType }[]): Promise<ActionResult> {
+  const [{ user, supabase }, week] = await Promise.all([getSession(), getWeeklyPlan()])
+  const changedDays = changes.filter(({ day, split }) => split !== week[day]).map(({ day }) => day)
+  const pastError = changedDays.length === 0 ? null : await keepPastDays(week, changedDays)
+  if (pastError) return dbFail('changeWeek', pastError, 'Could not save the weekly plan. Please try again.')
+  const { error } = await supabase.from('weekly_plans').upsert(
+    changes.map(({ day, split }) => ({ user_id: user.id, day_of_week: day, split })),
+    { onConflict: 'user_id,day_of_week' }
+  )
+  if (error) return dbFail('changeWeek', error, 'Could not save the weekly plan. Please try again.')
+
+  revalidateSchedule()
+  // The menu of splits marks the one the week follows.
+  revalidatePath('/plan', 'layout')
+  return ok()
+}
+
+/** Sets the split a weekday uses from today on. */
 export async function saveWeeklyDefault(day: number, split: SplitType): Promise<ActionResult> {
   if (!Number.isInteger(day) || day < 0 || day > 6) return fail('Invalid weekday.')
   if (!isSplitType(split)) return fail('Unknown workout type.')
+  return changeWeek([{ day, split }])
+}
 
-  const [{ user, supabase }, week] = await Promise.all([getSession(), getWeeklyPlan()])
-  const pastError = week[day] === split ? null : await keepPastDays(day, week[day])
-  if (pastError) return dbFail('saveWeeklyDefault', pastError, 'Could not save the weekly plan. Please try again.')
-  const { error } = await supabase
-    .from('weekly_plans')
-    .upsert({ user_id: user.id, day_of_week: day, split }, { onConflict: 'user_id,day_of_week' })
-  if (error) return dbFail('saveWeeklyDefault', error, 'Could not save the weekly plan. Please try again.')
-
-  revalidateSchedule()
-  return ok()
+/** Replaces the whole repeating week from today on, with a ready-made split or with the week from before it. */
+export async function saveWeek(week: WeeklyPlan): Promise<ActionResult> {
+  if (!Array.isArray(week) || week.length !== 7 || !week.every(isSplitType)) return fail('Invalid week.')
+  return changeWeek(week.map((split, day) => ({ day, split })))
 }
