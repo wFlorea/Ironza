@@ -863,21 +863,40 @@ export function getExercise(id: string): Exercise | undefined {
   return EXERCISE_BY_ID.get(id)
 }
 
+/** The words of a text in lowercase, without hyphens, brackets or apostrophes: "T-Bar Row" is t, bar, row. */
+const wordsOf = (text: string): string[] => text.toLowerCase().replace(/['’]/g, '').match(/[\p{L}\p{N}]+/gu) ?? []
+
+/** Whether a typed word begins one of `words`, or is the plural of one ("squats"). */
+const begins = (words: string[], typed: string) => words.some((word) => word.startsWith(typed) || `${word}s` === typed)
+
 /**
- * Exercises matching the query and filter, grouped by muscle group in `groupOrder`
- * (groups missing from it go last).
+ * How far from an exercise's name a typed word is found: 0 when it begins a word of the name, 1 when it's elsewhere in
+ * the name, spaces left out ("pushup" in Push-ups), or in the muscle group, 2 in the description, Infinity nowhere.
+ */
+function distanceOf(typed: string, exercise: Exercise): number {
+  const name = wordsOf(exercise.name)
+  if (begins(name, typed)) return 0
+  if (name.join('').includes(typed) || begins(wordsOf(MUSCLE_GROUP_LABELS[exercise.muscle_group]), typed)) return 1
+  return begins(wordsOf(exercise.description), typed) ? 2 : Infinity
+}
+
+/**
+ * Exercises that match the filter and every word of the query, the closest to their name first (see `distanceOf`), then
+ * grouped by muscle group in `groupOrder` (groups missing from it go last, in their usual order).
  */
 export function searchExercises(
   query: string,
   filter: (e: Exercise) => boolean = () => true,
   groupOrder: MuscleGroup[] = MUSCLE_GROUPS
 ): Exercise[] {
-  const q = query.trim().toLowerCase()
+  const typed = wordsOf(query)
   const rank = (e: Exercise) => {
     const index = groupOrder.indexOf(e.muscle_group)
-    return index === -1 ? groupOrder.length : index
+    return index === -1 ? groupOrder.length + MUSCLE_GROUPS.indexOf(e.muscle_group) : index
   }
-  return EXERCISES.filter(
-    (e) => filter(e) && (!q || e.name.toLowerCase().includes(q) || e.description.toLowerCase().includes(q))
-  ).sort((a, b) => rank(a) - rank(b))
+  return EXERCISES.filter(filter)
+    .map((exercise) => ({ exercise, distance: Math.max(0, ...typed.map((word) => distanceOf(word, exercise))) }))
+    .filter(({ distance }) => distance < Infinity)
+    .sort((a, b) => a.distance - b.distance || rank(a.exercise) - rank(b.exercise))
+    .map(({ exercise }) => exercise)
 }

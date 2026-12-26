@@ -7,6 +7,15 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.11.6 (2026-12-26)
+
+- **Finding exercises:** a search now goes through every exercise, so "curl" also finds the curls when you add to Push Day,
+  after the exercises for that day's muscles. "Push up", "squats" and "lat pull down" no longer come up empty.
+- **Rest timer:** it keeps counting down on screen, and beeps, while you use the rest of the app, and it's still there if your
+  phone reloads the app. It stops when you finish the workout.
+- **Your own calorie goals:** the weekly check-in no longer replaces calories or macros you typed yourself. Goals from your
+  plan still follow your weight. Under Goal you can see which of the two you have, and go back to your plan's.
+
 ## v1.11.5 (2026-12-26)
 
 - **Storage limits:** the database now limits how much one account can keep, at many times what normal use needs. You can

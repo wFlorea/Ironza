@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Card'
 import { Modal } from '@/components/ui/Modal'
 import { buttonStyles, inputStyles } from '@/components/ui/styles'
 import { clearOutbox } from '@/app/tracker/outbox'
+import { stopRest } from '@/app/tracker/rest-timer'
 import { attempt } from '@/lib/attempt'
 import { deleteAccount } from './actions'
 
@@ -30,7 +31,10 @@ export function DeleteAccount() {
     setError(null)
     startDeleting(async () => {
       // Only answers when it failed. Once it worked, the sets still waiting on this device go too.
-      const result = await attempt(deleteAccount(), clearOutbox)
+      const result = await attempt(deleteAccount(), () => {
+        clearOutbox()
+        stopRest()
+      })
       if (!result.ok) setError(result.error)
     })
   }

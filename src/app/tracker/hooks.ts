@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { ActionResult, SetValues, WorkoutSet } from '@/lib/types'
 import type { SetPatch } from './actions'
 import {
@@ -135,71 +135,4 @@ export function useSetPersistence(
   }, [queueTyping])
 
   return { pending, offline, run, createSet, saveLater, saveNow, deleteSet, saveNote, flush }
-}
-
-type AudioContextConstructor = typeof AudioContext
-
-/** Rest countdown based on an end time, so it stays correct while the phone is locked. */
-export function useRestTimer() {
-  const [endsAt, setEndsAt] = useState<number | null>(null)
-  const [total, setTotal] = useState(0)
-  const [now, setNow] = useState(0)
-  const audio = useRef<AudioContext | null>(null)
-
-  useEffect(() => {
-    if (endsAt === null) return
-    const id = setInterval(() => {
-      const time = Date.now()
-      if (time < endsAt) {
-        setNow(time)
-        return
-      }
-      setEndsAt(null)
-      if ('vibrate' in navigator) navigator.vibrate([200, 100, 200])
-      beep(audio.current)
-    }, 250)
-    return () => clearInterval(id)
-  }, [endsAt])
-
-  const start = useCallback((seconds: number) => {
-    // The audio context has to be created during a tap, or mobile browsers keep it muted.
-    const Ctor =
-      window.AudioContext ??
-      (window as unknown as { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext
-    if (!audio.current && Ctor) audio.current = new Ctor()
-    void audio.current?.resume().catch(() => {})
-
-    const time = Date.now()
-    setNow(time)
-    setTotal(seconds)
-    setEndsAt(time + seconds * 1000)
-  }, [])
-
-  const addSeconds = useCallback((seconds: number) => {
-    setEndsAt((end) => (end === null ? end : end + seconds * 1000))
-    setTotal((t) => t + seconds)
-  }, [])
-
-  const stop = useCallback(() => setEndsAt(null), [])
-
-  const secondsLeft = endsAt === null ? 0 : Math.max(0, Math.ceil((endsAt - now) / 1000))
-  return { active: endsAt !== null, secondsLeft, total, start, addSeconds, stop }
-}
-
-function beep(ctx: AudioContext | null) {
-  if (!ctx) return
-  try {
-    const osc = ctx.createOscillator()
-    const gain = ctx.createGain()
-    osc.type = 'sine'
-    osc.frequency.setValueAtTime(880, ctx.currentTime)
-    gain.gain.setValueAtTime(0.3, ctx.currentTime)
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6)
-    osc.connect(gain)
-    gain.connect(ctx.destination)
-    osc.start()
-    osc.stop(ctx.currentTime + 0.6)
-  } catch {
-    // Sound is a nice-to-have; the vibration and the UI still signal the end.
-  }
 }

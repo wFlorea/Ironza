@@ -21,6 +21,7 @@ import {
   MAX_CALORIES,
   MAX_MACRO_GRAMS,
   MIN_CALORIE_GOAL,
+  hasOwnGoals,
   isGoalDate,
   isPlanPace,
   isWeightPlan,
@@ -58,7 +59,7 @@ async function weightRange() {
   return weightRangeText((await getUserSettings()).weightUnit)
 }
 
-/** The daily goal columns for `goals`; none when the stats behind them are incomplete. */
+/** The daily goal columns for `goals`; none to leave them as they are, like when the stats behind them are incomplete. */
 const goalColumns = (goals: Nutrition | null) =>
   goals && { calorie_goal: goals.calories, protein_goal: goals.protein, carbs_goal: goals.carbs, fat_goal: goals.fat }
 
@@ -122,7 +123,7 @@ export async function saveBodyStats(body: BodyStats, consent: boolean): Promise<
 
 /**
  * Logs this week's weigh-in (checking in again the same week replaces it) and makes it the current weight, so the
- * BMI and the daily goals follow it as they do in `saveBodyStats`.
+ * BMI and the daily goals follow it as they do in `saveBodyStats`. Goals the user set by hand stay as they are.
  */
 export async function logWeeklyWeight(weight: number, consent: boolean): Promise<ActionResult> {
   if (!isAmount(weight, MIN_WEIGHT_KG, MAX_WEIGHT_KG)) {
@@ -134,7 +135,9 @@ export async function logWeeklyWeight(weight: number, consent: boolean): Promise
   const stats = { ...settings.body, weight: kg }
   const plan = planForStats(settings.body, stats, settings.goalWeight, settings.weightPlan)
   const next = planForDate(stats, settings.goalWeight, settings.goalDate, today, plan, settings.planPace)
-  const goals = recommendedGoals(stats, next.plan, next.pace)
+  const goals = hasOwnGoals(settings.nutritionGoals, settings.body, settings.weightPlan, settings.planPace)
+    ? null
+    : recommendedGoals(stats, next.plan, next.pace)
   const session = await getSession()
   const refused = await requireHealthConsent(session, consent)
   if (refused) return refused

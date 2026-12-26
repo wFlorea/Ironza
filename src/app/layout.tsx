@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google'
 import './globals.css'
 import { NewDay } from '@/components/NewDay'
 import { PageSwitch } from '@/components/PageSwitch'
+import { RestTimerBar } from '@/components/RestTimerBar'
 import { TimezoneSync } from '@/components/TimezoneSync'
 import { SITE_URL } from '@/lib/site'
 import { lora } from './fonts'
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body className={`${inter.className} ${lora.variable}`}>
         <PageSwitch>{children}</PageSwitch>
+        <RestTimerBar />
         <TimezoneSync />
         <NewDay />
       </body>
