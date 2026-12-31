@@ -7,6 +7,14 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.18.5 (2026-12-31)
+
+- **Upper Body** shows the front and the back next to each other, like Chest & Back, with the arms and shoulders in the
+  darker gold. Before, it looked almost like Push Day.
+- **Arms Day** and biceps are tidy between the biceps and the back: the chest and back muscles run straight to the raised
+  arm, and you no longer look into a dark hole under it.
+- The dark gaps at the armpits and elbows are gone from the other pictures too.
+
 ## v1.18.4 (2026-12-27)
 
 - Some muscles in the pictures weren't where they belong, so all pictures are made again. You see it most in
