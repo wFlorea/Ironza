@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { EXERCISES, searchExercises } from './exercises-data'
 import type { Exercise } from './types'
@@ -8,6 +9,11 @@ describe('EXERCISES', () => {
   it('has every id and every name only once', () => {
     expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length)
     expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length)
+  })
+
+  it('has the video and the picture of every exercise with a video, and no others', () => {
+    const files = EXERCISES.flatMap(({ video }) => (video ? [`${video}.mp4`, `${video}.webp`] : []))
+    expect(readdirSync('public/videos').sort()).toEqual(files.sort())
   })
 })
 

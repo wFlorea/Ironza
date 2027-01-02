@@ -134,7 +134,7 @@ export default function TermsPage() {
             <strong>Everyday foods:</strong> USDA FoodData Central, in the public domain.
           </li>
           <li>
-            <strong>Muscle pictures:</strong> made from{' '}
+            <strong>Muscle pictures and exercise videos:</strong> made from{' '}
             <a
               href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html"
               target="_blank"

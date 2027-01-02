@@ -23,7 +23,7 @@ as a PWA and works like a native app.
 - **Routines:** build a routine for every workout from the exercise library. Set how many sets each exercise
   gets, and drag routines and exercises into the order you want.
 - **Exercise library:** 130+ exercises you can search by name or filter by muscle group, each with a
-  short description of how to do it.
+  short description of how to do it. One of them, the incline dumbbell curl, also has a video.
 - **Your own exercises:** add the ones that are missing, with the muscle they train most. They work like the others in
   your routines, workouts and progress charts, and only you see them. Suggest one for everyone, and it joins the
   library once it's been checked.

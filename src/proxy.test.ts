@@ -1,9 +1,11 @@
+import { readdirSync } from 'node:fs'
+import { unstable_doesMiddlewareMatch as isChecked } from 'next/experimental/testing/server'
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://test.supabase.co')
 vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'public')
-const { proxy } = await import('./proxy')
+const { config, proxy } = await import('./proxy')
 
 const SESSION_COOKIE = 'sb-test-auth-token'
 /** A session that has to be refreshed first, which is when Supabase gets asked about it. */
@@ -66,5 +68,18 @@ describe('proxy', () => {
       expect(response.headers.get('x-middleware-next')).toBe('1')
       expect(response.headers.get('set-cookie')).toBeNull()
     })
+  })
+})
+
+describe('the addresses it checks', () => {
+  it('are the pages and the api', () => {
+    for (const url of ['/', '/food', '/exercises', '/api/account/export']) expect(isChecked({ config, url }), url).toBe(true)
+  })
+
+  it('are not the files in public, which everyone can get', () => {
+    const files = readdirSync('public', { recursive: true, withFileTypes: true }).filter((file) => file.isFile())
+    const urls = files.map((file) => `${file.parentPath.replace(/^public/, '')}/${file.name}`)
+    expect(urls).toContain('/sw.js')
+    expect(urls.filter((url) => isChecked({ config, url }))).toEqual([])
   })
 })

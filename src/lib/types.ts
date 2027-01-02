@@ -24,6 +24,8 @@ export interface Exercise {
   muscle_group: MuscleGroup
   /** How it's done; empty when someone left it out of their own exercise. */
   description: string
+  /** The name of its files in `public/videos` (an .mp4 and a .webp); only some of the app's own exercises have a video. */
+  video?: string
 }
 
 /** An exercise that someone added: one of the user's own, or one that was accepted for everyone (see custom-exercises.ts). */

@@ -7,6 +7,7 @@ import { isOwn, isSameName } from '@/lib/custom-exercises'
 import { EXERCISES, MUSCLE_GROUPS, MUSCLE_GROUP_LABELS, isMuscleGroup, searchExercises } from '@/lib/exercises-data'
 import type { CustomExercise, Exercise, MuscleGroup } from '@/lib/types'
 import { ExerciseForm } from './ExerciseForm'
+import { ExerciseVideo } from './ExerciseVideo'
 import { Modal } from './ui/Modal'
 import { buttonStyles, inputStyles, pillStyles } from './ui/styles'
 
@@ -14,8 +15,8 @@ type Filter = 'recommended' | 'all' | 'own' | MuscleGroup
 
 /**
  * Searchable, filterable exercise list, where people can also add their own. Used by the library page, which is where
- * those are edited, and by the pickers in Plan, Workout, Progress and past workouts (with `onAdd`, which a new exercise
- * goes to as well).
+ * those are edited and the videos are, and by the pickers in Plan, Workout, Progress and past workouts (with `onAdd`,
+ * which a new exercise goes to as well).
  */
 export function ExerciseBrowser({
   custom,
@@ -187,6 +188,8 @@ export function ExerciseBrowser({
                     </p>
                   )}
                 </div>
+
+                {exercise.video && !onAdd && <ExerciseVideo name={exercise.name} video={exercise.video} />}
 
                 {mine && !onAdd && (
                   <button type="button" onClick={() => openForm(mine)} aria-label={`Edit ${exercise.name}`} className={buttonStyles.icon}>

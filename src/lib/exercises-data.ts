@@ -622,7 +622,8 @@ export const EXERCISES: Exercise[] = [
     id: 'ex-042',
     name: 'Incline Dumbbell Curl',
     muscle_group: 'biceps',
-    description: 'Curls on a 60° incline bench that fully stretch the long head of the biceps.',
+    description: 'Curls on a bench set between 45° and 60°, which fully stretch the long head of the biceps.',
+    video: 'incline-dumbbell-curl',
   },
   {
     id: 'ex-043',
