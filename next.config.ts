@@ -34,10 +34,10 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        // The muscle and profile pictures: a phone keeps them for a day, and after that shows them while it looks for newer
-        // ones. When they change, raise `PICTURES_VERSION` in `MusclePicture.tsx` or `ProfilePicture.tsx`, so everyone gets
-        // the new ones straight away.
-        source: '/:folder(muscles|profile-pictures)/:picture',
+        // The muscle and profile pictures and the exercise videos: a phone keeps them for a day, and after that shows them
+        // while it looks for newer ones. When they change, raise `PICTURES_VERSION` in `MusclePicture.tsx` or
+        // `ProfilePicture.tsx`, or `VIDEOS_VERSION` in `ExerciseVideo.tsx`, so everyone gets the new ones straight away.
+        source: '/:folder(muscles|profile-pictures|videos)/:file',
         headers: [
           {
             key: 'Cache-Control',

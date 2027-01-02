@@ -7,6 +7,13 @@ bottom of the Profile page.
 - **Fixes only** raise the last number: v1.1.1, v1.1.2, …
 - **A big overhaul** raises the first number: v2.0
 
+## v1.19 (2027-01-02)
+
+- **The first exercise video:** the Ironza figure shows how to do the incline dumbbell curl, step by step: setting the
+  bench, placing your arms, keeping your wrists straight and curling. Find the exercise in the library and tap its picture.
+  The video has captions and no sound, so you can watch it in the gym.
+- The library now says to set the bench between 45° and 60° for that exercise, like the video. It used to say 60°.
+
 ## v1.18.5 (2026-12-31)
 
 - **Upper Body** shows the front and the back next to each other, like Chest & Back, with the arms and shoulders in the
